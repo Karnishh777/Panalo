@@ -53,7 +53,9 @@ jobs:
         run: node tools/build-supabase-all.mjs --check
 
   browser:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, where the Playwright in tools/qa
+    # can't install Chromium. Move on when Playwright supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
