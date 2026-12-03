@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "inspo": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "inspo-mcp"]
+    }
+  }
+}
