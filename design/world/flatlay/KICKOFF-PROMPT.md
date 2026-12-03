@@ -1,5 +1,7 @@
 I'm the owner of Panalo. I have chosen the design direction **Flat-lay** for the Panalo Students app, and I want it built properly and slowly. Quality matters more than speed. Work in phases, show me each phase, and wait for my go-ahead before starting the next one.
 
+**First:** the design files live on the branch `claude/pensive-ptolemy-92ks6n` and may not be on `main` yet. If `design/world/` is missing, fetch that branch and merge it into your working branch.
+
 ## Context: read these first, in this order
 
 1. `CLAUDE.md`: house rules, the reminder you give me at the start, and the checks you run before pushing.
