@@ -1,0 +1,1363 @@
+<title>Panalo World Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400..700&family=Newsreader:ital,opsz,wght@1,6..72,400..700&display=swap">
+<style>
+/* Layout: a crit wall. A sticky index, an opening that names the three ideas, the two references,
+   then one long sheet per concept (header, live mockups with a mode switch, reasoning, signature),
+   then the comparison. The chrome follows the viewer's theme; the mockups keep their own looks. */
+:root {
+  --paper: #f3eee4;
+  --sheet: #fffdf8;
+  --ink: #161412;
+  --muted: #685e54;
+  --line: rgba(22, 20, 18, 0.14);
+  --dots: rgba(22, 20, 18, 0.1);
+  --accent: #ff6a3d;
+  --accent-ink: #c2401a;
+  --butter: #ffe066;
+  --mint: #43c48b;
+  --sky: #3d9be9;
+  --rose: #ff8aa6;
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body: "Geist", "Inter", system-ui, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --f-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --f-wide: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121110; --sheet: #1b1916; --ink: #f2ece2; --muted: #a79c8e; --line: rgba(242, 236, 226, 0.14);
+    --dots: rgba(242, 236, 226, 0.06); --accent: #ff7a4a; --accent-ink: #ff9a72; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121110; --sheet: #1b1916; --ink: #f2ece2; --muted: #a79c8e; --line: rgba(242, 236, 226, 0.14);
+  --dots: rgba(242, 236, 226, 0.06); --accent: #ff7a4a; --accent-ink: #ff9a72; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 76px); }
+body {
+  margin: 0; color: var(--ink); font: 16px/1.55 var(--f-body);
+  background: radial-gradient(circle, var(--dots) 1.1px, transparent 1.6px) 0 0 / 22px 22px, var(--paper);
+  overflow-x: hidden;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); letter-spacing: -0.04em; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.eyebrow { font: 600 11.5px/1.2 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- index bar ---------- */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; padding-block: 10px; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar-in { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.bar-brand { font: 800 18px/1 var(--f-display); letter-spacing: -0.04em; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.bar-brand i { width: 26px; height: 26px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--butter); box-shadow: 2px 2px 0 var(--ink); display: inline-block; }
+.bar nav { display: flex; gap: 2px; flex-wrap: wrap; }
+.bar nav a { font: 600 13.5px var(--f-body); text-decoration: none; color: var(--muted); padding: 6px 10px; border-radius: 999px; }
+.bar nav a:hover { color: var(--ink); background: var(--line); }
+.bar .modes { margin-left: auto; }
+.modes { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; padding: 3px; gap: 2px; background: var(--sheet); box-shadow: 3px 3px 0 var(--ink); }
+.modes button { all: unset; cursor: pointer; font: 700 13px var(--f-body); padding: 7px 14px; border-radius: 999px; color: var(--muted); white-space: nowrap; }
+.modes button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.modes button[data-set-mode="world"][aria-pressed="true"] { background: var(--butter); color: #161412; }
+.modes button[data-set-mode="black"][aria-pressed="true"] { background: #0a0a0b; color: #f2f2f0; }
+.modes .lbl { font: 600 11px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); align-self: center; padding: 0 8px 0 10px; }
+
+/* ---------- opening ---------- */
+.open { padding-block: 56px 40px; display: grid; gap: 28px; }
+.open h1 { font-weight: 800; font-size: clamp(46px, 8.2vw, 118px); line-height: 0.9; letter-spacing: -0.055em; }
+.open h1 em { font-family: var(--f-serif); font-style: italic; font-weight: 600; color: var(--accent); letter-spacing: -0.03em; }
+.open h1 .stk { background: linear-gradient(transparent 70%, var(--butter) 70% 92%, transparent 92%); }
+.open .lede { max-width: 66ch; font-size: 18px; color: var(--muted); }
+.open .lede b { color: var(--ink); }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tri { display: grid; grid-template-rows: auto 1fr; text-decoration: none; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 22px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; transition: transform 160ms ease-out, box-shadow 160ms ease-out; min-width: 0; }
+.tri:hover { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--ink); }
+.tri-art { display: grid; grid-template-columns: 1fr 1fr; height: 150px; border-bottom: 2.5px solid var(--ink); }
+.tri-art > div { display: grid; place-items: center; }
+.tri-art .w { background: radial-gradient(circle, rgba(22,20,18,.14) 1px, transparent 1.5px) 0 0 / 14px 14px, #f6f1e7; }
+.tri-art .b { background: #0a0a0b; }
+.tri-art svg { width: 72%; height: 78%; }
+.tri-body { padding: 18px 20px 20px; display: grid; gap: 6px; align-content: start; }
+.tri-body .k { display: flex; gap: 8px; align-items: center; }
+.tri-body .k b { font: 800 13px var(--f-mono); width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%; display: grid; place-items: center; }
+.tri-body h2 { font-size: 30px; font-weight: 800; line-height: 1; }
+.tri-body p { color: var(--muted); font-size: 15px; }
+.tri-body .bm { font: 600 12px var(--f-mono); color: var(--ink); margin-top: 4px; }
+
+/* ---------- references ---------- */
+.refs { padding-block: 30px 50px; display: grid; gap: 20px; }
+.sec-h { display: flex; justify-content: space-between; align-items: end; gap: 12px 24px; flex-wrap: wrap; }
+.sec-h h2 { font-size: clamp(32px, 4.6vw, 56px); font-weight: 800; line-height: 0.95; }
+.sec-h h2 em { font-family: var(--f-serif); font-style: italic; font-weight: 600; color: var(--accent); letter-spacing: -0.02em; }
+.sec-h p { max-width: 56ch; color: var(--muted); }
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ref { margin: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; padding: 12px; display: grid; gap: 12px; min-width: 0; }
+.ref img { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+.ref figcaption { display: grid; gap: 8px; padding: 0 4px 4px; }
+.ref figcaption b { font: 800 20px/1.1 var(--f-display); letter-spacing: -0.03em; }
+.ref ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; display: grid; gap: 4px; }
+.shared { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.shared > div { border: 2px dashed var(--line); border-radius: 18px; padding: 16px 18px; display: grid; gap: 8px; }
+.shared ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14.5px; }
+
+/* ---------- concept sheet ---------- */
+.concept { padding-block: 40px 56px; border-top: 2.5px solid var(--ink); display: grid; gap: 26px; }
+.c-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 22px; align-items: end; }
+.c-num { font: 800 clamp(80px, 11vw, 150px)/0.78 var(--f-display); letter-spacing: -0.06em; -webkit-text-stroke: 2.5px var(--ink); color: transparent; }
+.c-head h2 { font-size: clamp(40px, 6vw, 84px); font-weight: 800; line-height: 0.9; }
+.c-head .tag { font: italic 600 clamp(20px, 2.2vw, 28px)/1.2 var(--f-serif); color: var(--accent-ink); margin-top: 6px; letter-spacing: -0.01em; }
+.c-head .mstack { display: grid; gap: 8px; justify-items: end; }
+.stage-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.frame-scroll { overflow-x: auto; overflow-y: hidden; border-radius: 20px; min-width: 0; }
+.frame { position: relative; width: 100%; aspect-ratio: 1280 / 800; }
+.frame.ph-f { aspect-ratio: 390 / 800; }
+.frame > .mock { position: absolute; left: 0; top: 0; transform: scale(var(--s, 0.5)); transform-origin: 0 0; }
+.ph-col { display: grid; gap: 10px; justify-items: center; }
+.ph-col .frame { width: 100%; max-width: 300px; }
+.cap { font: 600 12px var(--f-mono); color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; }
+.c-why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.c-why > div { display: grid; gap: 6px; align-content: start; }
+.c-why h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.c-why p { font-size: 15px; color: var(--muted); }
+.c-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.c-modes > div { border-radius: 18px; padding: 18px 20px; display: grid; gap: 6px; align-content: start; }
+.c-modes .mw { background: #f6f1e7; color: #161412; border: 2.5px solid #161412; box-shadow: 5px 5px 0 #161412; }
+.c-modes .mb { background: #0a0a0b; color: #e9e9e6; border: 1px solid rgba(255,255,255,.16); }
+.c-modes .mw h3 { font: 800 22px/1.1 var(--f-display); letter-spacing: -0.03em; }
+.c-modes .mb h3 { font: 600 20px/1.1 var(--f-wide); font-stretch: 125%; letter-spacing: -0.01em; }
+.c-modes .mb .eyebrow { color: #8a8a8f; }
+.c-modes .mw .eyebrow { color: #6b6157; }
+.c-modes p { font-size: 15px; }
+.c-modes .mb p { color: #b9b9bd; }
+.sig { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.sig > div { padding: 14px 18px 14px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; align-content: start; }
+.sig dt { font: 600 11px var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-ink); }
+.sig dd { margin: 0; font-size: 14.5px; }
+
+/* ---------- comparison ---------- */
+.compare { padding-block: 40px 30px; border-top: 2.5px solid var(--ink); display: grid; gap: 24px; }
+.tbox { overflow-x: auto; background: var(--sheet); border: 2.5px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
+table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+thead th { font: 800 20px/1.1 var(--f-display); letter-spacing: -0.03em; border-bottom: 2px solid var(--ink); }
+thead th small { display: block; font: 600 11px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+tbody th { font: 700 14px var(--f-body); width: 19%; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+td p { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+.dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+.dots i.on { background: var(--ink); }
+.dots + span { font: 700 12px var(--f-mono); margin-left: 6px; }
+.trade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.trade > div { display: grid; gap: 8px; align-content: start; }
+.trade h3 { font-size: 22px; font-weight: 800; }
+.trade ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14.5px; }
+.trade .plus::marker { content: "+  "; font-weight: 800; color: var(--mint); }
+.trade .minus::marker { content: "–  "; font-weight: 800; color: var(--accent); }
+.rec { background: var(--butter); color: #161412; border: 2.5px solid #161412; border-radius: 22px; box-shadow: 6px 6px 0 #161412; padding: 22px 24px; display: grid; gap: 10px; transform: rotate(-0.6deg); }
+.rec h3 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; }
+.rec p { max-width: 80ch; }
+.rec .eyebrow { color: #4a4036; }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-block: 10px 30px; }
+.notes > div { background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.notes h3 { font-size: 22px; font-weight: 800; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; }
+.notes code { font: 500 12.5px var(--f-mono); background: var(--line); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.foot { padding-block: 10px 60px; color: var(--muted); font-size: 13.5px; }
+
+@media (max-width: 1060px) {
+  .stage-row { grid-template-columns: minmax(0, 1fr); }
+  .trio, .c-why, .trade { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ref-grid, .shared, .c-modes, .notes { grid-template-columns: minmax(0, 1fr); }
+  .c-head { grid-template-columns: auto minmax(0, 1fr); }
+  .c-head .mstack { grid-column: 1 / -1; justify-items: start; }
+  .bar nav { display: none; }
+  .modes .lbl { display: none; }
+}
+
+/* =====================================================================
+   MOCKUPS. Every mock is a fixed canvas (1280x800 desktop, 390x800 phone)
+   scaled to its frame. The mode lives on the concept section:
+   [data-mode="world"] or [data-mode="black"]. Same markup, two philosophies.
+   ===================================================================== */
+.mock { overflow: hidden; color: #161412; font: 15px/1.4 var(--f-body); text-align: left; }
+.mock.desk { width: 1280px; height: 800px; border-radius: 22px; }
+.mock.ph { width: 390px; height: 800px; border-radius: 46px; }
+.mock *, .mock *::before, .mock *::after { transition: background-color 450ms, color 450ms, border-color 450ms, box-shadow 450ms, opacity 450ms, transform 650ms var(--spring), left 650ms var(--spring), top 650ms var(--spring), width 650ms var(--spring), height 650ms var(--spring), filter 450ms; }
+.mock b, .mock strong { font-weight: 700; }
+.mock h3, .mock h4, .mock p, .mock ol, .mock ul { margin: 0; padding: 0; }
+.mock ol, .mock ul { list-style: none; }
+.mock .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[data-mode="world"] .b-only { display: none !important; }
+[data-mode="black"] .w-only { display: none !important; }
+[data-mode="black"] .mock { color: #f2f2f0; }
+
+/* the room's colours, shared by every concept */
+.rv {
+  --rk: #161412; --rsw: 2.4; --rw: #fbe7cb; --rw2: #f6dcb8; --rf: #eccb9c; --rfl: rgba(22,20,18,.2); --rwood: #c8874a; --rwood2: #a8662e;
+  --rscreen: #3d9be9; --rshade: #ff6a3d; --rglow: rgba(255, 224, 102, 0.5); --rmug: #ff8aa6; --rchair: #2b2622; --rcork: #d8b48a;
+  --rn1: #ffe066; --rn2: #ff8aa6; --rn3: #43c48b; --rn4: #cfe0ff; --rpin: #ff6a3d; --rpaper: #fffdf8; --rb1: #ff6a3d; --rb2: #3d9be9; --rb3: #43c48b; --rb4: #ffe066;
+  --rwin: url(#pwDusk); --rsun: #ffe066; --rhill: #8fae3c; --rcurt: #ff8aa6; --rbulb: #ffe066; --rrug1: #ffe1c2; --rrug2: #43c48b; --rrug3: #ff8aa6;
+  --rbean: #ff6a3d; --rpot: #ff6a3d; --rleaf: #43c48b; --rbed: #3d9be9; --rbed2: #cfe0ff; --rcal: #ff6a3d;
+}
+[data-mode="black"] .rv {
+  --rk: rgba(242,242,240,.78); --rsw: 1.1; --rw: #0a0a0b; --rw2: #0a0a0b; --rf: #0a0a0b; --rfl: rgba(242,242,240,.12); --rwood: #0a0a0b; --rwood2: #0a0a0b;
+  --rscreen: #0a0a0b; --rshade: #ff7a3d; --rglow: rgba(255, 122, 61, 0.16); --rmug: #0a0a0b; --rchair: #0a0a0b; --rcork: #0a0a0b;
+  --rn1: #0a0a0b; --rn2: #0a0a0b; --rn3: #0a0a0b; --rn4: #0a0a0b; --rpin: rgba(242,242,240,.78); --rpaper: #0a0a0b; --rb1: #0a0a0b; --rb2: #0a0a0b; --rb3: #0a0a0b; --rb4: #0a0a0b;
+  --rwin: #0a0a0b; --rsun: #0a0a0b; --rhill: #0a0a0b; --rcurt: #0a0a0b; --rbulb: #0a0a0b; --rrug1: #0a0a0b; --rrug2: #0a0a0b; --rrug3: #0a0a0b;
+  --rbean: #0a0a0b; --rpot: #0a0a0b; --rleaf: #0a0a0b; --rbed: #0a0a0b; --rbed2: #0a0a0b; --rcal: #0a0a0b;
+}
+.room-svg { display: block; width: 100%; height: auto; }
+
+/* a dock for the phones, shared */
+.dock { position: absolute; left: 14px; right: 14px; bottom: 16px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; border-radius: 26px; background: #fffdf8; border: 2.5px solid #161412; box-shadow: 4px 4px 0 #161412; z-index: 6; }
+.dock span { display: grid; justify-items: center; gap: 2px; font: 600 10.5px var(--f-body); color: #6b6157; padding: 6px 0; border-radius: 18px; }
+.dock span.on { background: #ffe066; color: #161412; border: 2px solid #161412; padding: 4px 0; }
+[data-mode="black"] .dock { background: #0a0a0b; border: 0; border-top: 1px solid rgba(255,255,255,.12); box-shadow: none; left: 0; right: 0; bottom: 0; border-radius: 0 0 46px 46px; padding: 8px 14px 22px; }
+[data-mode="black"] .dock span { color: #8a8a8f; }
+[data-mode="black"] .dock span.on { background: none; border: 0; color: #f2f2f0; padding: 6px 0; box-shadow: inset 0 2px 0 #ff7a3d; border-radius: 0; }
+.ph .notch { position: absolute; top: 10px; left: 50%; width: 110px; height: 30px; margin-left: -55px; border-radius: 20px; background: #161412; z-index: 9; }
+.ph { box-shadow: 0 0 0 9px #161412, 0 0 0 10px #3a3530; }
+[data-mode="black"] .ph { box-shadow: 0 0 0 9px #1c1c1e, 0 0 0 10px #3a3a3c; }
+
+/* ================= 1 · CUTAWAY ================= */
+.m1 { background: radial-gradient(circle, rgba(22,20,18,.12) 1.2px, transparent 1.7px) 0 0 / 22px 22px, #f6f1e7; }
+.m1-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 96px; background: #fffdf8; border-right: 2.5px solid #161412; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 18px; z-index: 3; }
+.m1-logo { width: 46px; height: 46px; margin-bottom: 14px; }
+.m1-rail a { display: grid; justify-items: center; gap: 3px; width: 72px; padding: 9px 0 7px; border-radius: 16px; font: 600 11.5px var(--f-body); color: #6b6157; border: 2px solid transparent; }
+.m1-rail a.on { background: #ffe066; color: #161412; border-color: #161412; box-shadow: 3px 3px 0 #161412; }
+.m1-rail .me { margin-top: auto; margin-bottom: 18px; width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid #161412; background: #cfe0ff; display: grid; place-items: center; font: 800 17px var(--f-display); }
+.m1-top { position: absolute; left: 120px; right: 24px; top: 20px; height: 48px; display: flex; align-items: center; gap: 12px; }
+.kick { font: 700 12.5px var(--f-mono); letter-spacing: 0.13em; text-transform: uppercase; color: #6b6157; display: flex; gap: 10px; align-items: center; }
+.kick b { color: #161412; background: #cfe0ff; border: 2px solid #161412; border-radius: 999px; padding: 3px 10px; letter-spacing: 0.08em; }
+.kick b.p { background: #ffe1c2; }
+.batt { margin-left: auto; display: inline-flex; align-items: center; gap: 9px; font: 700 14px var(--f-body); background: #fffdf8; border: 2.5px solid #161412; border-radius: 999px; padding: 8px 15px; box-shadow: 3px 3px 0 #161412; }
+.cells { display: inline-flex; gap: 2px; padding: 2px; border: 2px solid currentColor; border-radius: 5px; position: relative; }
+.cells::after { content: ""; position: absolute; right: -5px; top: 50%; width: 3px; height: 7px; margin-top: -3.5px; background: currentColor; border-radius: 0 2px 2px 0; }
+.cells i { width: 6px; height: 12px; border-radius: 1.5px; background: rgba(22,20,18,.14); }
+.cells i.on { background: #43c48b; }
+.rbtn { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #fffdf8; border: 2.5px solid #161412; box-shadow: 3px 3px 0 #161412; }
+.m1-left { position: absolute; left: 120px; top: 92px; width: 300px; display: grid; gap: 16px; }
+.m1-hello { font: 800 66px/0.9 var(--f-display); letter-spacing: -0.055em; }
+.m1-hello em { font: italic 600 1em var(--f-serif); color: #ff6a3d; letter-spacing: -0.03em; background: linear-gradient(transparent 72%, #ffe066 72% 94%, transparent 94%); padding-right: 4px; }
+.m1-lede { font-size: 16px; color: #6b6157; }
+.m1-lede b { color: #161412; }
+.m1-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.m1-stats span { font: 600 13px var(--f-body); border: 2px solid #161412; border-radius: 12px; padding: 5px 10px; background: #fffdf8; box-shadow: 2px 2px 0 #161412; }
+.m1-stats span:nth-child(1) { background: #ffe1c2; transform: rotate(-2deg); }
+.m1-stats span:nth-child(3) { background: #cfe0ff; transform: rotate(1.5deg); }
+.m1-stats b { font: 800 17px var(--f-display); letter-spacing: -0.03em; }
+.plan { background: #fffdf8; border: 2.5px solid #161412; border-radius: 18px; box-shadow: 5px 5px 0 #161412; padding: 14px 16px 10px; transform: rotate(-1deg); }
+.plan header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.plan header b { font: 800 22px var(--f-display); letter-spacing: -0.03em; }
+.plan header small { font: 600 12px var(--f-mono); color: #6b6157; }
+.plan li { display: grid; grid-template-columns: 46px 22px 1fr; gap: 8px; align-items: center; padding: 6px 0; border-top: 1.5px dashed rgba(22,20,18,.18); }
+.plan li time { font: 600 12.5px var(--f-mono); color: #6b6157; }
+.plan li .tk { width: 20px; height: 20px; border: 2px solid #161412; border-radius: 6px; display: grid; place-items: center; }
+.plan li.done .tk { background: #43c48b; }
+.plan li.done .tk::after { content: ""; width: 9px; height: 5px; border-left: 2.5px solid #161412; border-bottom: 2.5px solid #161412; transform: rotate(-45deg) translate(1px, -1px); }
+.plan li span b { display: block; font: 700 14.5px/1.15 var(--f-body); }
+.plan li span small { font-size: 12px; color: #6b6157; }
+.plan li.done span b { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(22,20,18,.35); }
+.plan li.now { background: #ffe066; margin-inline: -8px; padding-inline: 8px; border-radius: 12px; border: 2px solid #161412; }
+.plan li.now .tk { background: #ff6a3d; border-radius: 50%; }
+.m1-stage { position: absolute; left: 440px; top: 84px; width: 816px; height: 530px; border: 2.5px solid #161412; border-radius: 26px; overflow: hidden; box-shadow: 6px 6px 0 #161412; background: #fbe7cb; }
+.m1-stage .room-svg { position: absolute; inset: -2px; width: calc(100% + 4px); }
+.leads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.leads line { stroke: #161412; stroke-width: 2.5; stroke-dasharray: 5 5; }
+.leads circle { fill: #ff6a3d; stroke: #161412; stroke-width: 2.5; }
+.co { position: absolute; background: #fffdf8; border: 2.5px solid #161412; border-radius: 16px; box-shadow: 4px 4px 0 #161412; padding: 10px 12px; }
+.co .ey { font: 700 10.5px var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #6b6157; display: flex; justify-content: space-between; gap: 8px; }
+.co h4 { font: 800 19px/1.05 var(--f-display); letter-spacing: -0.03em; margin-top: 3px; }
+.co p { font-size: 12.5px; color: #6b6157; }
+.co-cal { left: 10px; top: 12px; width: 196px; transform: rotate(-2deg); }
+.co-cal li { display: grid; grid-template-columns: 50px 1fr; gap: 6px; font-size: 13px; padding: 4px 0; border-top: 1.5px dashed rgba(22,20,18,.16); }
+.co-cal li:first-child { border-top: 0; }
+.co-cal li time { font: 700 11.5px var(--f-mono); }
+.co-cal li.hot b { background: #ffe1c2; border-radius: 4px; padding: 0 3px; }
+.co-life { left: 184px; top: 86px; width: 220px; height: 154px; background: none; border: 0; box-shadow: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.note { border: 2px solid #161412; border-radius: 6px; padding: 7px 8px; font-size: 12px; line-height: 1.2; box-shadow: 2px 3px 0 #161412; }
+.note b { display: block; font: 800 14px/1.05 var(--f-display); letter-spacing: -0.02em; margin-bottom: 2px; }
+.note:nth-child(1) { background: #ffe066; transform: rotate(-4deg); }
+.note:nth-child(2) { background: #ff8aa6; transform: rotate(3deg); }
+.note:nth-child(3) { background: #43c48b; transform: rotate(2deg); }
+.note:nth-child(4) { background: #cfe0ff; transform: rotate(-3deg); }
+.co-focus { left: 616px; top: 18px; width: 186px; }
+.co-focus .t { font: 800 44px/1 var(--f-display); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.co-focus .t small { font: 700 12px var(--f-body); letter-spacing: 0; color: #6b6157; }
+.co-focus .live { color: #c2401a; display: inline-flex; gap: 5px; align-items: center; }
+.co-focus .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ff6a3d; }
+.pbar { height: 12px; border: 2px solid #161412; border-radius: 999px; overflow: hidden; background: #fffdf8; margin: 7px 0 8px; }
+.pbar i { display: block; height: 100%; width: var(--w); border-right: 2px solid #161412; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.35) 0 5px, transparent 5px 10px), var(--tone, #ff6a3d); }
+.btns { display: flex; gap: 6px; }
+.btn { font: 700 12.5px var(--f-body); border: 2px solid #161412; border-radius: 999px; padding: 5px 11px; background: #fffdf8; box-shadow: 2px 2px 0 #161412; }
+.btn.hot { background: #ff6a3d; color: #fff; }
+.co-sky { left: 448px; top: 250px; padding: 6px 10px; border-radius: 999px; font: 700 12px var(--f-body); background: #161412; color: #f6f1e7; border-color: #161412; box-shadow: none; transform: rotate(-2deg); }
+.co-desk { left: 642px; top: 288px; width: 160px; padding: 8px 10px; }
+.co-desk .tg, .co-shelf .tg { font: 700 10px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; background: #ff6a3d; color: #161412; border: 2px solid #161412; border-radius: 999px; padding: 1px 7px; }
+.co-desk h4 { font-size: 16px; margin-top: 5px; }
+.co-shelf { left: 206px; top: 338px; padding: 6px 10px; display: flex; gap: 8px; align-items: center; font: 700 12.5px var(--f-body); border-radius: 999px; }
+.co-shelf .tg { background: #43c48b; }
+.m1-next { position: absolute; left: 440px; top: 636px; width: 816px; display: grid; grid-template-columns: 150px repeat(3, 1fr); gap: 20px; align-items: center; }
+.m1-next h4 { font: 800 22px/1 var(--f-display); letter-spacing: -0.03em; }
+.m1-next h4 small { display: block; font: 500 12px var(--f-body); color: #6b6157; letter-spacing: 0; margin-top: 4px; }
+.nx header { display: flex; justify-content: space-between; font: 700 13.5px var(--f-body); }
+.nx header span { font: 600 11.5px var(--f-mono); color: #6b6157; }
+.m1-ticker { position: absolute; left: -30px; right: -30px; top: 738px; height: 50px; background: #161412; color: #f6f1e7; transform: rotate(-1.2deg); display: flex; align-items: center; white-space: nowrap; overflow: hidden; border-block: 3px solid #161412; }
+.m1-ticker span { font: 800 21px var(--f-display); letter-spacing: -0.01em; text-transform: uppercase; padding-left: 130px; }
+.m1-ticker span i { display: inline-block; width: 13px; height: 13px; background: #ff6a3d; border: 2px solid #f6f1e7; transform: rotate(45deg); border-radius: 3px; margin: 0 18px; vertical-align: 2px; }
+
+/* 1 · black: Blueprint */
+[data-mode="black"] .m1 { background: #0a0a0b; }
+[data-mode="black"] .m1-rail { background: #0a0a0b; border-right: 1px solid rgba(255,255,255,.1); }
+[data-mode="black"] .m1-logo { filter: grayscale(1) invert(1) brightness(1.4); }
+[data-mode="black"] .m1-rail a { color: #77777c; font-family: var(--f-mono); font-weight: 500; letter-spacing: .04em; }
+[data-mode="black"] .m1-rail a.on { background: none; border-color: transparent; box-shadow: inset 2px 0 0 #ff7a3d; color: #f2f2f0; border-radius: 0; }
+[data-mode="black"] .m1-rail .me { background: none; border: 1px solid rgba(255,255,255,.3); font: 500 15px var(--f-wide); }
+[data-mode="black"] .kick { color: #77777c; font-weight: 500; }
+[data-mode="black"] .kick b { background: none; border: 0; padding: 0; color: #f2f2f0; }
+[data-mode="black"] .batt { background: none; border: 1px solid rgba(255,255,255,.16); box-shadow: none; font: 500 13px var(--f-mono); color: #f2f2f0; }
+[data-mode="black"] .cells i { background: rgba(255,255,255,.12); }
+[data-mode="black"] .cells i.on { background: #f2f2f0; }
+[data-mode="black"] .rbtn { background: none; border: 1px solid rgba(255,255,255,.16); box-shadow: none; }
+[data-mode="black"] .m1-hello { font: 600 52px/1 var(--f-wide); font-stretch: 125%; letter-spacing: -0.035em; }
+[data-mode="black"] .m1-hello em { font: inherit; color: #77777c; background: none; }
+[data-mode="black"] .m1-lede { color: #8a8a8f; font-size: 15px; }
+[data-mode="black"] .m1-lede b { color: #f2f2f0; font-weight: 500; }
+[data-mode="black"] .m1-stats span { background: none; border: 0; border-left: 1px solid rgba(255,255,255,.16); border-radius: 0; box-shadow: none; transform: none; padding: 0 12px; font: 500 11.5px var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: #8a8a8f; }
+[data-mode="black"] .m1-stats span:first-child { border-left: 0; padding-left: 0; }
+[data-mode="black"] .m1-stats b { display: block; font: 500 20px var(--f-wide); font-stretch: 112%; color: #f2f2f0; letter-spacing: -0.02em; text-transform: none; }
+[data-mode="black"] .plan { background: none; border: 0; border-top: 1px solid rgba(255,255,255,.16); border-radius: 0; box-shadow: none; transform: none; padding: 14px 0 0; }
+[data-mode="black"] .plan header b { font: 500 14px var(--f-wide); font-stretch: 125%; letter-spacing: .02em; text-transform: uppercase; }
+[data-mode="black"] .plan header small, [data-mode="black"] .plan li time { color: #77777c; }
+[data-mode="black"] .plan li { border-top: 1px solid rgba(255,255,255,.07); }
+[data-mode="black"] .plan li .tk { border: 1px solid rgba(255,255,255,.3); border-radius: 50%; width: 14px; height: 14px; }
+[data-mode="black"] .plan li.done { opacity: .42; }
+[data-mode="black"] .plan li.done .tk { background: #f2f2f0; }
+[data-mode="black"] .plan li.done .tk::after { display: none; }
+[data-mode="black"] .plan li.done span b { text-decoration: none; }
+[data-mode="black"] .plan li span b { font-weight: 500; }
+[data-mode="black"] .plan li span small { color: #77777c; }
+[data-mode="black"] .plan li.now { background: none; border: 0; margin-inline: 0; padding-inline: 0; }
+[data-mode="black"] .plan li.now time { color: #ff7a3d; }
+[data-mode="black"] .plan li.now .tk { background: #ff7a3d; border-color: #ff7a3d; }
+[data-mode="black"] .m1-stage { background: #0a0a0b; border: 1px solid rgba(255,255,255,.1); box-shadow: none; border-radius: 4px; }
+[data-mode="black"] .leads line { stroke: rgba(255,255,255,.4); stroke-width: 1; stroke-dasharray: none; }
+[data-mode="black"] .leads circle { fill: #0a0a0b; stroke: #f2f2f0; stroke-width: 1; }
+[data-mode="black"] .co { background: #0a0a0b; border: 1px solid rgba(255,255,255,.22); border-radius: 2px; box-shadow: none; transform: none; color: #f2f2f0; }
+[data-mode="black"] .co .ey { color: #77777c; font-weight: 500; }
+[data-mode="black"] .co h4 { font: 500 16px/1.1 var(--f-wide); font-stretch: 115%; letter-spacing: -0.01em; }
+[data-mode="black"] .co p { color: #8a8a8f; }
+[data-mode="black"] .co-cal li { border-top: 1px solid rgba(255,255,255,.07); }
+[data-mode="black"] .co-cal li time { color: #8a8a8f; font-weight: 500; }
+[data-mode="black"] .co-cal li.hot b { background: none; padding: 0; }
+[data-mode="black"] .co-life { background: none; border: 0; }
+[data-mode="black"] .note { background: #0a0a0b !important; border: 1px solid rgba(255,255,255,.22); border-radius: 2px; box-shadow: none; transform: none !important; color: #c9c9cc; font-family: var(--f-mono); font-size: 11px; }
+[data-mode="black"] .note b { font: 500 13px/1.1 var(--f-wide); font-stretch: 112%; color: #f2f2f0; }
+[data-mode="black"] .co-focus { border-color: #ff7a3d; }
+[data-mode="black"] .co-focus .t { font: 500 46px/1 var(--f-wide); font-stretch: 115%; color: #f2f2f0; }
+[data-mode="black"] .co-focus .t small { color: #77777c; font-family: var(--f-mono); font-weight: 400; }
+[data-mode="black"] .co-focus .live { color: #ff7a3d; }
+[data-mode="black"] .pbar { height: 2px; border: 0; background: rgba(255,255,255,.14); margin: 10px 0; border-radius: 0; }
+[data-mode="black"] .pbar i { background: #f2f2f0; border: 0; }
+[data-mode="black"] .co-focus .pbar i { background: #ff7a3d; }
+[data-mode="black"] .btn { background: none; border: 1px solid rgba(255,255,255,.22); box-shadow: none; color: #f2f2f0; font-weight: 500; }
+[data-mode="black"] .btn.hot { background: #f2f2f0; color: #0a0a0b; border-color: #f2f2f0; }
+[data-mode="black"] .co-sky { background: #0a0a0b; color: #c9c9cc; font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+[data-mode="black"] .co-desk .tg, [data-mode="black"] .co-shelf .tg { background: none; border: 0; padding: 0; color: #77777c; }
+[data-mode="black"] .co-shelf { font: 500 12px var(--f-mono); }
+[data-mode="black"] .m1-next h4 { font: 500 14px var(--f-wide); font-stretch: 125%; text-transform: uppercase; letter-spacing: .03em; }
+[data-mode="black"] .m1-next h4 small { color: #77777c; text-transform: none; font-family: var(--f-body); }
+[data-mode="black"] .nx header { font-weight: 500; }
+[data-mode="black"] .nx header span { color: #77777c; }
+[data-mode="black"] .m1-ticker { background: #0a0a0b; transform: none; left: 120px; right: 24px; border: 0; border-top: 1px solid rgba(255,255,255,.1); top: 748px; height: 40px; color: #77777c; }
+[data-mode="black"] .m1-ticker span { font: 500 11.5px var(--f-mono); letter-spacing: .12em; padding-left: 0; }
+[data-mode="black"] .m1-ticker span i { width: 4px; height: 4px; background: #44444a; border: 0; margin: 0 14px; vertical-align: 2px; }
+
+/* 1 · phone */
+.pm1 .m1-top { left: 20px; right: 20px; top: 50px; }
+.pm1 .p-hello { position: absolute; left: 20px; top: 112px; font: 800 44px/0.92 var(--f-display); letter-spacing: -0.05em; }
+.pm1 .p-hello em { font: italic 600 1em var(--f-serif); color: #ff6a3d; }
+.pm1 .p-room { position: absolute; left: 14px; right: 14px; top: 214px; height: 262px; border: 2.5px solid #161412; border-radius: 24px; overflow: hidden; box-shadow: 4px 4px 0 #161412; background: #fbe7cb; }
+.pm1 .p-room .room-svg { position: absolute; width: 640px; left: -258px; top: -70px; }
+.pm1 .co-focus { left: 10px; top: auto; bottom: 10px; width: 182px; }
+.pm1 .co-focus .t { font-size: 36px; }
+.pm1 .p-places { position: absolute; left: 14px; right: 0; top: 492px; display: flex; gap: 6px; overflow: hidden; white-space: nowrap; }
+.pm1 .p-places span { font: 700 12.5px var(--f-body); border: 2px solid #161412; border-radius: 999px; padding: 6px 11px; background: #fffdf8; box-shadow: 2px 2px 0 #161412; }
+.pm1 .p-places span.on { background: #161412; color: #f6f1e7; }
+.pm1 .plan { position: absolute; left: 16px; right: 16px; top: 540px; transform: none; padding-top: 10px; }
+.pm1 .plan header b { font-size: 18px; }
+[data-mode="black"] .pm1 .p-hello { font: 600 34px/1.02 var(--f-wide); font-stretch: 125%; letter-spacing: -0.03em; }
+[data-mode="black"] .pm1 .p-hello em { font: inherit; color: #77777c; }
+[data-mode="black"] .pm1 .p-room { background: #0a0a0b; border: 1px solid rgba(255,255,255,.1); box-shadow: none; border-radius: 4px; }
+[data-mode="black"] .pm1 .p-places span { background: none; border: 1px solid rgba(255,255,255,.16); box-shadow: none; color: #8a8a8f; font: 500 11px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; }
+[data-mode="black"] .pm1 .p-places span.on { color: #f2f2f0; border-color: #f2f2f0; background: none; }
+[data-mode="black"] .pm1 .plan { padding-top: 12px; }
+
+/* ================= 2 · TODAY, IN PANELS ================= */
+.m2 { background: radial-gradient(circle, rgba(22,20,18,.09) 1px, transparent 1.4px) 0 0 / 6px 6px, #f7f0df; }
+.m2-mast { position: absolute; left: 24px; right: 24px; top: 16px; height: 82px; display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 20px; border-bottom: 3px solid #161412; }
+.m2-brand { display: grid; line-height: 1; }
+.m2-brand b { font: 800 30px var(--f-display); letter-spacing: -0.05em; }
+.m2-brand small { font: 700 11px var(--f-mono); letter-spacing: 0.3em; text-transform: uppercase; background: #161412; color: #f7f0df; padding: 3px 6px; justify-self: start; margin-top: 4px; }
+.m2-title { text-align: center; }
+.m2-title small { font: 700 11.5px var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #6b6157; }
+.m2-title h3 { font: 800 50px/0.95 var(--f-display); letter-spacing: -0.05em; text-transform: uppercase; transform: skewX(-6deg); }
+.m2-title h3 em { font-style: normal; color: #ff6a3d; -webkit-text-stroke: 2px #161412; }
+.m2-nav { display: flex; gap: 6px; align-items: center; }
+.m2-nav a { font: 800 13px var(--f-display); text-transform: uppercase; letter-spacing: 0.02em; padding: 6px 10px; border: 2px solid #161412; background: #fffdf8; }
+.m2-nav a.on { background: #ffe066; box-shadow: 3px 3px 0 #161412; }
+.m2-grid { position: absolute; left: 24px; right: 24px; top: 112px; bottom: 18px; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); gap: 12px; }
+.pn { position: relative; background: #fffdf8; border: 3px solid #161412; border-radius: 6px; box-shadow: 5px 5px 0 #161412; padding: 30px 16px 14px; overflow: hidden; min-width: 0; }
+.pn .cp { position: absolute; left: -3px; top: -3px; font: 800 12.5px/1 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; background: #ffe066; border: 3px solid #161412; padding: 6px 10px; z-index: 2; }
+.pn .tc { position: absolute; left: 12px; top: 10px; font: 500 10.5px var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #77777c; }
+.pn h4 { font: 800 24px/1 var(--f-display); letter-spacing: -0.035em; position: relative; z-index: 1; }
+.pn p { font-size: 13.5px; color: #4a4036; margin-top: 5px; position: relative; z-index: 1; }
+.pn.done { background: radial-gradient(circle, rgba(22,20,18,.16) 1.4px, transparent 1.8px) 0 0 / 8px 8px, #bfe8d3; }
+.pn.done.b2 { background: radial-gradient(circle, rgba(22,20,18,.16) 1.4px, transparent 1.8px) 0 0 / 8px 8px, #cfe0ff; }
+.sfx { position: absolute; right: 10px; bottom: 6px; font: 800 italic 34px/1 var(--f-display); color: #ffe066; -webkit-text-stroke: 2px #161412; text-shadow: 3px 3px 0 #161412; transform: rotate(-8deg); letter-spacing: -0.02em; }
+.p-a { grid-column: 1 / 4; grid-row: 1 / 3; }
+.p-b { grid-column: 1 / 4; grid-row: 3 / 5; }
+.p-c { grid-column: 4 / 10; grid-row: 1 / 5; }
+.p-d { grid-column: 10 / 13; grid-row: 1 / 4; }
+.p-e { grid-column: 1 / 4; grid-row: 5 / 7; }
+.p-f { grid-column: 4 / 7; grid-row: 5 / 7; }
+.p-g { grid-column: 7 / 10; grid-row: 5 / 7; }
+.p-h { grid-column: 10 / 13; grid-row: 4 / 7; }
+.p-c { background: repeating-conic-gradient(from 0deg at 72% 58%, #ffe066 0 5deg, #fff6c9 5deg 10deg); padding: 40px 26px 20px; }
+.p-c .cp { background: #fffdf8; font-size: 14px; }
+.p-c .sub { font: 700 12px var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #4a4036; }
+.p-c h4 { font-size: 46px; margin-top: 6px; }
+.p-c .big { font: 800 158px/0.85 var(--f-display); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; margin-top: 14px; color: #fffdf8; -webkit-text-stroke: 4px #161412; text-shadow: 8px 8px 0 #161412; position: relative; z-index: 1; }
+.p-c .left { font: 700 15px var(--f-body); margin-top: 16px; position: relative; z-index: 1; }
+.p-c .pbar { width: 62%; height: 16px; margin: 10px 0 14px; position: relative; z-index: 1; }
+.p-c .btns { position: relative; z-index: 1; }
+.p-c .btn { font-size: 14px; padding: 8px 16px; box-shadow: 3px 3px 0 #161412; }
+.p-c .tik { position: absolute; right: 36px; top: 120px; font: 800 italic 30px var(--f-display); transform: rotate(10deg); color: #161412; z-index: 1; }
+.p-c .tik span { display: block; margin-left: 26px; font-size: 22px; }
+.burst { position: absolute; right: 28px; bottom: 26px; width: 150px; height: 150px; display: grid; place-items: center; z-index: 2; transform: rotate(-8deg); }
+.burst svg { position: absolute; inset: 0; }
+.burst span { position: relative; font: 800 22px/0.95 var(--f-display); text-align: center; letter-spacing: -0.03em; text-transform: uppercase; }
+.burst span b { display: block; font-size: 40px; }
+.p-d { background: #cfe0ff; padding: 30px 12px 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+.p-d .rm { border: 2.5px solid #161412; border-radius: 8px; overflow: hidden; background: #fbe7cb; min-height: 0; }
+.p-d p { margin: 0; font-size: 13px; }
+.p-d .pbar { margin: 4px 0 0; }
+.p-e { padding: 30px 10px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mini { border: 2px solid #161412; border-radius: 4px; padding: 6px 8px; font-size: 11.5px; line-height: 1.2; background: #fffdf8; }
+.mini b { display: block; font: 800 14px/1.05 var(--f-display); letter-spacing: -0.02em; }
+.mini.y { background: #ffe066; } .mini.p { background: #ff8aa6; } .mini.g { background: #43c48b; } .mini.s { background: #cfe0ff; }
+.p-f { background: #ffe1c2; }
+.p-f .when, .p-g .when { font: 800 34px/1 var(--f-display); letter-spacing: -0.04em; margin-bottom: 4px; }
+.p-g { background: #27306b; color: #f7f0df; }
+.p-g p { color: #cfd5f5; }
+.p-g .moon { position: absolute; right: 18px; top: 16px; width: 44px; height: 44px; border-radius: 50%; background: #ffe066; border: 3px solid #161412; box-shadow: inset -12px -4px 0 #e8c440; }
+.p-g .st { position: absolute; width: 5px; height: 5px; background: #fffdf8; border-radius: 50%; }
+.p-h .cal { display: grid; gap: 0; margin-top: 4px; }
+.p-h .cal li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 8px 0; border-top: 2px dashed rgba(22,20,18,.2); font-size: 14px; }
+.p-h .cal li:first-child { border-top: 0; }
+.p-h .cal time { font: 800 13px var(--f-display); text-transform: uppercase; }
+.p-h .cal small { display: block; font-size: 12px; color: #6b6157; }
+.p-h .wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+.p-h .wk span { aspect-ratio: 1; border: 2px solid #161412; display: grid; place-items: center; font: 700 11px var(--f-mono); background: #fffdf8; }
+.p-h .wk span.t { background: #ffe066; }
+.p-h .wk span.x { background: #ff8aa6; }
+
+/* 2 · black: Storyboard */
+[data-mode="black"] .m2 { background: #0a0a0b; }
+[data-mode="black"] .m2-mast { border-bottom: 1px solid rgba(255,255,255,.12); }
+[data-mode="black"] .m2-brand b { font: 600 24px var(--f-wide); font-stretch: 118%; letter-spacing: -0.03em; }
+[data-mode="black"] .m2-brand small { background: none; color: #77777c; padding: 0; font-weight: 500; letter-spacing: .24em; }
+[data-mode="black"] .m2-title small { color: #77777c; font-weight: 500; }
+[data-mode="black"] .m2-title h3 { font: 600 40px/1 var(--f-wide); font-stretch: 125%; text-transform: none; transform: none; letter-spacing: -0.035em; }
+[data-mode="black"] .m2-title h3 em { color: #77777c; -webkit-text-stroke: 0; }
+[data-mode="black"] .m2-nav a { font: 500 13px var(--f-body); text-transform: none; border: 0; background: none; color: #8a8a8f; padding: 6px 8px; }
+[data-mode="black"] .m2-nav a.on { color: #f2f2f0; box-shadow: inset 0 -2px 0 #ff7a3d; background: none; }
+[data-mode="black"] .m2-grid { gap: 8px; }
+[data-mode="black"] .pn { background: #111113 !important; border: 1px solid rgba(255,255,255,.1); border-radius: 3px; box-shadow: none; color: #f2f2f0; padding-top: 34px; }
+[data-mode="black"] .pn h4 { font: 500 20px/1.1 var(--f-wide); font-stretch: 112%; letter-spacing: -0.015em; }
+[data-mode="black"] .pn p { color: #8a8a8f; }
+[data-mode="black"] .pn.done { opacity: 0.42; }
+[data-mode="black"] .p-c { border-color: rgba(242,242,240,.85); padding-top: 44px; }
+[data-mode="black"] .p-c .sub { color: #77777c; font-weight: 500; }
+[data-mode="black"] .p-c h4 { font-size: 34px; }
+[data-mode="black"] .p-c .big { font: 400 150px/0.9 var(--f-wide); font-stretch: 110%; color: #f2f2f0; -webkit-text-stroke: 0; text-shadow: none; letter-spacing: -0.05em; }
+[data-mode="black"] .p-c .left { font: 500 13px var(--f-mono); color: #8a8a8f; letter-spacing: .04em; }
+[data-mode="black"] .p-c .pbar i { background: #ff7a3d; }
+[data-mode="black"] .p-c .live { position: absolute; right: 16px; top: 12px; font: 500 11px var(--f-mono); letter-spacing: .14em; color: #ff7a3d; }
+[data-mode="black"] .p-d .rm { border: 1px solid rgba(255,255,255,.1); border-radius: 2px; background: #0a0a0b; }
+[data-mode="black"] .mini { background: none !important; border: 1px solid rgba(255,255,255,.14); border-radius: 2px; color: #8a8a8f; font-family: var(--f-mono); font-size: 10.5px; }
+[data-mode="black"] .mini b { font: 500 13px/1.1 var(--f-wide); font-stretch: 110%; color: #f2f2f0; }
+[data-mode="black"] .p-f .when, [data-mode="black"] .p-g .when { font: 400 28px/1 var(--f-mono); letter-spacing: -0.02em; }
+[data-mode="black"] .p-g .moon { background: none; border: 1px solid rgba(255,255,255,.4); box-shadow: inset -9px -3px 0 rgba(255,255,255,.18); width: 34px; height: 34px; }
+[data-mode="black"] .p-g .st { display: none; }
+[data-mode="black"] .p-h .cal li { border-top: 1px solid rgba(255,255,255,.08); }
+[data-mode="black"] .p-h .cal time { font: 500 12px var(--f-mono); color: #8a8a8f; }
+[data-mode="black"] .p-h .cal small { color: #77777c; }
+[data-mode="black"] .p-h .wk span { border: 1px solid rgba(255,255,255,.14); background: none !important; color: #8a8a8f; font-weight: 400; }
+[data-mode="black"] .p-h .wk span.t { color: #0a0a0b; background: #f2f2f0 !important; }
+[data-mode="black"] .p-h .wk span.x { border-color: #f2f2f0; color: #f2f2f0; }
+
+/* 2 · phone */
+.pm2 .m2-mast { left: 16px; right: 16px; top: 48px; height: 70px; grid-template-columns: 1fr; gap: 0; text-align: left; }
+.pm2 .m2-title { text-align: left; }
+.pm2 .m2-title h3 { font-size: 34px; transform-origin: 0 50%; }
+.pm2 .pstack { position: absolute; left: 16px; right: 16px; top: 132px; display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+.pm2 .pstack .pn { grid-column: auto; grid-row: auto; min-width: 0; }
+.pm2 .p-c { height: 318px; padding: 38px 18px 16px; }
+.pm2 .p-c h4 { font-size: 32px; }
+.pm2 .p-c .big { font-size: 96px; margin-top: 8px; text-shadow: 5px 5px 0 #161412; -webkit-text-stroke-width: 3px; }
+.pm2 .p-c .pbar { width: 100%; }
+.pm2 .burst { width: 96px; height: 96px; right: 10px; bottom: auto; top: 112px; }
+.pm2 .burst span { font-size: 14px; } .pm2 .burst span b { font-size: 26px; }
+.pm2 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; height: 132px; }
+.pm2 .row2 .pn { padding: 30px 12px 10px; }
+.pm2 .row2 .when { font-size: 24px; }
+.pm2 .row2 h4 { font-size: 17px; }
+.pm2 .strip { height: 96px; padding: 30px 12px 10px; }
+.pm2 .strip h4 { font-size: 16px; }
+[data-mode="black"] .pm2 .m2-title h3 { font-size: 27px; }
+[data-mode="black"] .pm2 .p-c .big { font-size: 92px; }
+[data-mode="black"] .pm2 .row2 .when { font-size: 20px; }
+
+/* ================= 3 · FLAT-LAY ================= */
+.m3 { background: repeating-linear-gradient(180deg, transparent 0 158px, rgba(90,50,20,.35) 158px 160px), repeating-linear-gradient(90deg, #dcae74 0 3px, #d5a56b 3px 9px, #e0b57c 9px 14px, #d8aa70 14px 22px); }
+.m3 .o { position: absolute; transform: rotate(var(--r, 0deg)); }
+.ruler { position: absolute; font: 500 9.5px var(--f-mono); color: #55555a; }
+.ruler.top { left: 0; right: 0; top: 0; height: 26px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 1px, transparent 1px 20px) 0 18px / 100% 8px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.38) 0 1px, transparent 1px 100px) 0 12px / 100% 14px no-repeat; border-bottom: 1px solid rgba(255,255,255,.1); }
+.ruler.top span { position: absolute; top: 2px; }
+.ruler.side { left: 0; top: 26px; bottom: 0; width: 26px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.22) 0 1px, transparent 1px 20px) 18px 0 / 8px 100% no-repeat; border-right: 1px solid rgba(255,255,255,.1); }
+.o-planner { left: 64px; top: 78px; width: 704px; height: 556px; --r: -2deg; display: grid; grid-template-columns: 1fr 1fr; border: 2.5px solid #161412; border-radius: 12px; box-shadow: 9px 10px 0 rgba(22,20,18,.85); background: #fffdf8; }
+.pg { position: relative; padding: 26px 26px 20px; background: radial-gradient(circle, rgba(22,20,18,.13) 1px, transparent 1.4px) 0 0 / 18px 18px; min-width: 0; }
+.pg-l { border-right: 1px solid rgba(22,20,18,.15); box-shadow: inset -18px 0 22px -18px rgba(22,20,18,.35); border-radius: 10px 0 0 10px; }
+.pg-r { box-shadow: inset 18px 0 22px -18px rgba(22,20,18,.35); border-radius: 0 10px 10px 0; }
+.tabs { position: absolute; left: 30px; top: -38px; display: flex; gap: 6px; }
+.tabs span { font: 800 13.5px var(--f-display); letter-spacing: -0.01em; padding: 8px 14px 14px; border: 2.5px solid #161412; border-bottom: 0; border-radius: 10px 10px 0 0; background: #cfe0ff; position: relative; top: 6px; }
+.tabs span:nth-child(2) { background: #43c48b; } .tabs span:nth-child(3) { background: #ff8aa6; } .tabs span:nth-child(4) { background: #ffe1c2; } .tabs span:nth-child(5) { background: #fffdf8; }
+.tabs span.on { background: #ffe066; top: 0; }
+.pg .d { font: 700 12px var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6b6157; }
+.pg h3 { font: 800 52px/0.92 var(--f-display); letter-spacing: -0.055em; margin-top: 8px; }
+.pg .nt { font: italic 600 18px/1.3 var(--f-serif); color: #c2401a; margin-top: 8px; }
+.chk { margin-top: 16px; display: grid; gap: 0; }
+.chk li { display: grid; grid-template-columns: 22px 46px 1fr; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1.5px solid rgba(61,155,233,.35); font-size: 14px; }
+.chk li .bx { width: 18px; height: 18px; border: 2px solid #161412; border-radius: 4px; position: relative; }
+.chk li.done .bx::after { content: ""; position: absolute; left: 2px; top: -4px; width: 9px; height: 14px; border-right: 3px solid #c2401a; border-bottom: 3px solid #c2401a; transform: rotate(40deg); }
+.chk li time { font: 600 12px var(--f-mono); color: #6b6157; }
+.chk li.done span { color: #8a8078; text-decoration: line-through; text-decoration-color: rgba(194,64,26,.6); text-decoration-thickness: 2px; }
+.chk li.now span { background: linear-gradient(transparent 18%, rgba(255,224,102,.95) 18% 86%, transparent 86%); font-weight: 700; padding: 0 3px; margin-left: -3px; }
+.chk li span small { color: #6b6157; font-weight: 400; }
+.mon { margin-top: 10px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.mon span { font: 600 12px/26px var(--f-mono); position: relative; }
+.mon .dw { font-size: 10px; color: #6b6157; line-height: 18px; }
+.mon .td { background: #161412; color: #fffdf8; border-radius: 50%; }
+.mon .cr::after { content: ""; position: absolute; inset: -2px 3px; border: 2.5px solid #c2401a; border-radius: 50% 46% 52% 44%; transform: rotate(-12deg); }
+.mon .cb::after { content: ""; position: absolute; inset: -2px 3px; border: 2.5px solid #3d9be9; border-radius: 48% 52% 44% 50%; transform: rotate(10deg); }
+.up { margin-top: 14px; display: grid; }
+.up li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1.5px solid rgba(61,155,233,.35); font-size: 14px; }
+.up li time { font: 700 12px var(--f-mono); }
+.up li small { display: block; font-size: 12px; color: #6b6157; }
+.tape { position: absolute; width: 90px; height: 24px; background: repeating-linear-gradient(-45deg, rgba(255,138,166,.85) 0 6px, rgba(255,170,190,.85) 6px 12px); transform: rotate(-6deg); }
+.stk { position: absolute; right: 26px; bottom: 26px; font: 800 15px/1 var(--f-display); text-transform: uppercase; letter-spacing: -0.01em; border: 2.5px solid #161412; border-radius: 999px; background: #43c48b; padding: 10px 14px; transform: rotate(-7deg); box-shadow: 3px 3px 0 #161412; }
+.o-sticky { left: 670px; top: 36px; width: 128px; height: 112px; --r: 5deg; background: #ffe066; border: 2px solid #161412; padding: 12px; font: italic 600 16px/1.2 var(--f-serif); box-shadow: 3px 4px 0 rgba(22,20,18,.7); }
+.o-timer { left: 822px; top: 56px; width: 214px; height: 214px; --r: 7deg; border-radius: 50%; background: #43c48b; border: 3px solid #161412; box-shadow: 7px 8px 0 rgba(22,20,18,.85); display: grid; place-items: center; text-align: center; }
+.o-timer::before { content: ""; position: absolute; left: 50%; top: -14px; width: 34px; height: 16px; margin-left: -17px; background: #161412; border-radius: 6px 6px 2px 2px; }
+.o-timer .tks { position: absolute; inset: 10px; border-radius: 50%; background: repeating-conic-gradient(#161412 0 1.4deg, transparent 1.4deg 6deg); -webkit-mask: radial-gradient(circle, transparent 0 calc(50% - 9px), #000 calc(50% - 9px)); mask: radial-gradient(circle, transparent 0 calc(50% - 9px), #000 calc(50% - 9px)); }
+.o-timer .arc { position: absolute; inset: 24px; border-radius: 50%; background: conic-gradient(#ff6a3d 0 64%, rgba(22,20,18,.12) 64%); -webkit-mask: radial-gradient(circle, transparent 0 calc(50% - 9px), #000 calc(50% - 9px)); mask: radial-gradient(circle, transparent 0 calc(50% - 9px), #000 calc(50% - 9px)); }
+.o-timer .in { position: relative; display: grid; gap: 2px; }
+.o-timer .in small { font: 700 10.5px var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.o-timer .in b { font: 800 46px/1 var(--f-display); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.o-timer .in span { font-size: 12px; font-weight: 600; }
+.o-tag { left: 870px; top: 270px; --r: -6deg; display: flex; gap: 6px; }
+.o-box { left: 812px; top: 318px; width: 236px; height: 178px; --r: -4deg; background: #e9c79a; border: 2.5px solid #161412; border-radius: 6px; padding: 14px; box-shadow: 7px 8px 0 rgba(22,20,18,.85); }
+.o-box::before, .o-box::after { content: ""; position: absolute; left: 10px; right: 10px; height: 18px; background: #d8b07c; border: 2.5px solid #161412; }
+.o-box::before { top: -20px; transform: perspective(200px) rotateX(40deg); transform-origin: bottom; }
+.o-box::after { bottom: -20px; transform: perspective(200px) rotateX(-40deg); transform-origin: top; }
+.o-box .rm { border: 2.5px solid #161412; border-radius: 4px; overflow: hidden; background: #fbe7cb; height: 100%; }
+.o-box .lb { position: absolute; right: -16px; bottom: -14px; font: italic 700 17px var(--f-serif); background: #fffdf8; border: 2px solid #161412; padding: 3px 10px; transform: rotate(5deg); z-index: 2; }
+.o-receipt { left: 1072px; top: 26px; width: 186px; height: 472px; --r: 3deg; background: #fffdf8; padding: 18px 14px 26px; font: 500 11.2px/1.5 var(--f-mono); color: #2a2622; box-shadow: 5px 6px 0 rgba(22,20,18,.55); -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; }
+.o-receipt h5 { margin: 0; text-align: center; font: 700 13px/1.3 var(--f-mono); letter-spacing: 0.1em; }
+.o-receipt .c { text-align: center; color: #6b6157; }
+.o-receipt hr { border: 0; border-top: 1.5px dashed #6b6157; margin: 7px 0; }
+.o-receipt .r { display: flex; justify-content: space-between; gap: 6px; }
+.o-receipt .r b { font-weight: 700; }
+.o-receipt .end { text-align: center; margin-top: 8px; font-weight: 700; }
+.pol { width: 158px; height: 190px; background: #fffdf8; padding: 10px 10px 0; border: 1.5px solid rgba(22,20,18,.25); box-shadow: 5px 6px 0 rgba(22,20,18,.6); }
+.pol .ph { height: 126px; border: 2px solid #161412; position: relative; overflow: hidden; }
+.pol figcaption { font: italic 600 15px/1.15 var(--f-serif); padding: 8px 2px; text-align: center; }
+.pol figure, figure.pol { margin: 0; }
+.ph.fb { background: repeating-linear-gradient(90deg, #43c48b 0 22px, #3bb47e 22px 44px); }
+.ph.fb::after { content: ""; position: absolute; left: 58px; top: 44px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #161412 0 5px, transparent 5.5px), #fffdf8; border: 2.5px solid #161412; }
+.ph.fb::before { content: ""; position: absolute; left: 0; right: 0; top: 60px; height: 2.5px; background: rgba(255,255,255,.8); }
+.ph.pi { background: repeating-linear-gradient(90deg, transparent 0 12px, #161412 12px 20px, transparent 20px 22px) 0 0 / 100% 58% no-repeat, repeating-linear-gradient(90deg, #fffdf8 0 20px, #161412 20px 22px); }
+.ph.bk { background: #ff6a3d; display: grid; place-items: center; text-align: center; color: #161412; }
+.ph.bk b { font: 800 19px/0.95 var(--f-display); letter-spacing: -0.02em; text-transform: uppercase; }
+.ph.bk small { display: block; font: 600 11px var(--f-mono); margin-top: 6px; }
+.ph.cd { background: #161412; padding: 12px; display: grid; gap: 7px; align-content: start; }
+.ph.cd i { display: block; height: 7px; border-radius: 4px; background: var(--c); width: var(--w); }
+.o-p1 { left: 790px; top: 536px; --r: -8deg; }
+.o-p2 { left: 940px; top: 572px; --r: 5deg; }
+.o-p3 { left: 1086px; top: 520px; --r: -3deg; }
+.o-p4 { left: 660px; top: 640px; --r: 8deg; }
+.o-fan { left: 74px; top: 618px; width: 300px; height: 180px; }
+.sw { position: absolute; left: 0; bottom: 0; width: 46px; height: 150px; border: 2.5px solid #161412; border-radius: 6px; background: var(--sw); transform-origin: 23px 140px; transform: translateX(60px) rotate(calc(var(--i) * 11deg - 58deg)); box-shadow: 2px 2px 0 rgba(22,20,18,.6); display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; }
+.sw span { font: 700 9px var(--f-mono); writing-mode: vertical-rl; transform: rotate(180deg); background: #fffdf8; border: 1.5px solid #161412; padding: 3px 1px; border-radius: 3px; }
+.sw.on { height: 166px; z-index: 2; }
+.sw.on span { background: #ffe066; }
+.o-pencil { left: 420px; top: 690px; width: 310px; height: 16px; --r: -11deg; background: linear-gradient(90deg, #ff8aa6 0 18px, #c9c9c9 18px 30px, #ffe066 30px 270px, #f2d6a8 270px 296px, #161412 296px); border: 2px solid #161412; border-radius: 4px 0 0 4px; clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%); }
+.o-ring { left: 520px; top: 618px; width: 118px; height: 118px; border-radius: 50%; border: 7px solid rgba(110,62,24,.28); box-shadow: inset 0 0 0 3px rgba(110,62,24,.12); }
+
+/* 3 · black: Squared away */
+[data-mode="black"] .m3 { background: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px) 26px 26px / 20px 20px, linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px) 26px 26px / 20px 20px, linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px) 26px 26px / 100px 100px, linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px) 26px 26px / 100px 100px, #0a0a0b; }
+[data-mode="black"] .m3 .o { --r: 0deg; }
+[data-mode="black"] .o-planner { left: 66px; top: 106px; width: 720px; height: 520px; background: #0a0a0b; border: 1px solid rgba(255,255,255,.18); border-radius: 0; box-shadow: none; }
+[data-mode="black"] .pg { background: none; box-shadow: none; border-radius: 0; }
+[data-mode="black"] .pg-l { border-right: 1px solid rgba(255,255,255,.1); }
+[data-mode="black"] .tabs { left: 0; top: -36px; gap: 22px; }
+[data-mode="black"] .tabs span { background: none !important; border: 0; padding: 6px 0; top: 0; font: 500 13px var(--f-body); color: #77777c; }
+[data-mode="black"] .tabs span.on { color: #f2f2f0; box-shadow: inset 0 -2px 0 #ff7a3d; }
+[data-mode="black"] .pg .d { color: #77777c; font-weight: 500; }
+[data-mode="black"] .pg h3 { font: 600 42px/1 var(--f-wide); font-stretch: 125%; letter-spacing: -0.035em; }
+[data-mode="black"] .pg .nt { font: 400 14px/1.4 var(--f-body); color: #8a8a8f; }
+[data-mode="black"] .chk li, [data-mode="black"] .up li { border-bottom: 1px solid rgba(255,255,255,.08); }
+[data-mode="black"] .chk li .bx { border: 1px solid rgba(255,255,255,.3); border-radius: 50%; width: 14px; height: 14px; }
+[data-mode="black"] .chk li.done { opacity: .42; }
+[data-mode="black"] .chk li.done .bx { background: #f2f2f0; }
+[data-mode="black"] .chk li.done .bx::after { display: none; }
+[data-mode="black"] .chk li.done span { text-decoration: none; color: inherit; }
+[data-mode="black"] .chk li time, [data-mode="black"] .up li small, [data-mode="black"] .chk li span small { color: #77777c; }
+[data-mode="black"] .chk li.now span { background: none; font-weight: 600; }
+[data-mode="black"] .chk li.now time { color: #ff7a3d; }
+[data-mode="black"] .chk li.now .bx { background: #ff7a3d; border-color: #ff7a3d; }
+[data-mode="black"] .mon .dw { color: #55555a; }
+[data-mode="black"] .mon span { color: #8a8a8f; }
+[data-mode="black"] .mon .td { background: #f2f2f0; color: #0a0a0b; }
+[data-mode="black"] .mon .cr::after, [data-mode="black"] .mon .cb::after { border: 1px solid rgba(255,255,255,.55); border-radius: 50%; transform: none; inset: 0 4px; }
+[data-mode="black"] .mon .cr, [data-mode="black"] .mon .cb { color: #f2f2f0; }
+[data-mode="black"] .up li time { font-weight: 500; color: #8a8a8f; }
+[data-mode="black"] .o-timer { left: 826px; top: 106px; width: 180px; height: 180px; background: none; border: 1px solid rgba(255,255,255,.14); box-shadow: none; }
+[data-mode="black"] .o-timer::before { display: none; }
+[data-mode="black"] .o-timer .tks { background: repeating-conic-gradient(rgba(255,255,255,.3) 0 0.8deg, transparent 0.8deg 6deg); }
+[data-mode="black"] .o-timer .arc { background: conic-gradient(#ff7a3d 0 64%, rgba(255,255,255,.08) 64%); -webkit-mask: radial-gradient(circle, transparent 0 calc(50% - 2px), #000 calc(50% - 2px)); mask: radial-gradient(circle, transparent 0 calc(50% - 2px), #000 calc(50% - 2px)); }
+[data-mode="black"] .o-timer .in small { color: #ff7a3d; font-weight: 500; }
+[data-mode="black"] .o-timer .in b { font: 400 38px/1 var(--f-wide); font-stretch: 110%; }
+[data-mode="black"] .o-timer .in span { color: #8a8a8f; font-weight: 400; font-size: 11px; }
+[data-mode="black"] .o-tag { left: 826px; top: 302px; }
+[data-mode="black"] .o-box { left: 826px; top: 366px; width: 180px; height: 150px; background: none; border: 1px solid rgba(255,255,255,.14); border-radius: 0; box-shadow: none; padding: 10px; }
+[data-mode="black"] .o-box::before, [data-mode="black"] .o-box::after { display: none; }
+[data-mode="black"] .o-box .rm { border: 1px solid rgba(255,255,255,.1); border-radius: 0; background: #0a0a0b; }
+[data-mode="black"] .o-box .lb { background: #0a0a0b; border: 0; font: 500 10.5px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: #8a8a8f; transform: none; right: 0; left: 0; bottom: -26px; padding: 0; }
+[data-mode="black"] .o-receipt { left: 1046px; top: 106px; width: 200px; height: 520px; background: #0a0a0b; color: #c9c9cc; border: 1px solid rgba(255,255,255,.14); box-shadow: none; -webkit-mask: none; mask: none; }
+[data-mode="black"] .o-receipt .c { color: #77777c; }
+[data-mode="black"] .o-receipt hr { border-top: 1px dashed rgba(255,255,255,.2); }
+[data-mode="black"] .o-receipt .r b { color: #f2f2f0; font-weight: 500; }
+[data-mode="black"] .pol { width: 166px; height: 128px; background: #0a0a0b; border: 1px solid rgba(255,255,255,.14); box-shadow: none; padding: 8px 8px 0; }
+[data-mode="black"] .pol .ph { height: 78px; border: 0; filter: grayscale(1) brightness(.62) contrast(1.15); }
+[data-mode="black"] .pol figcaption { font: 500 10.5px/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: #8a8a8f; text-align: left; }
+[data-mode="black"] .o-p1 { left: 66px; top: 650px; }
+[data-mode="black"] .o-p2 { left: 251px; top: 650px; }
+[data-mode="black"] .o-p3 { left: 436px; top: 650px; }
+[data-mode="black"] .o-p4 { left: 621px; top: 650px; }
+[data-mode="black"] .o-fan { left: 826px; top: 650px; width: 420px; height: 128px; }
+[data-mode="black"] .sw { transform: none; left: calc(var(--i) * 52px); top: 0; bottom: auto; height: 100px; width: 44px; border: 1px solid rgba(255,255,255,.14); border-radius: 0; box-shadow: none; filter: grayscale(1) brightness(.7); }
+[data-mode="black"] .sw.on { height: 100px; filter: grayscale(1) brightness(1); border-color: #f2f2f0; }
+[data-mode="black"] .sw span { background: #0a0a0b; border: 0; color: #c9c9cc; font-weight: 400; }
+[data-mode="black"] .sw.on span { background: #f2f2f0; color: #0a0a0b; }
+[data-mode="black"] .o-sticky, [data-mode="black"] .o-pencil, [data-mode="black"] .o-ring, [data-mode="black"] .tape, [data-mode="black"] .stk { opacity: 0; transform: scale(.6); pointer-events: none; }
+.mat-lab { position: absolute; font: 500 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #55555a; }
+
+/* 3 · phone */
+.pm3 .o-planner { left: 16px; top: 108px; width: 336px; height: 452px; --r: -1.5deg; grid-template-columns: 1fr; }
+.pm3 .pg-l { border-right: 0; box-shadow: none; border-radius: 10px; padding: 20px 18px; }
+.pm3 .pg h3 { font-size: 40px; }
+.pm3 .tabs { left: 14px; top: -36px; gap: 4px; }
+.pm3 .tabs span { font-size: 12px; padding: 7px 9px 12px; }
+.pm3 .chk li { font-size: 13px; grid-template-columns: 20px 42px 1fr; }
+.pm3 .o-timer { left: 238px; top: 46px; width: 124px; height: 124px; --r: 9deg; }
+.pm3 .o-timer .in b { font-size: 28px; }
+.pm3 .o-timer .in span { display: none; }
+.pm3 .o-timer::before { top: -12px; width: 24px; height: 13px; margin-left: -12px; }
+.pm3 .o-timer .tks { inset: 7px; }
+.pm3 .o-timer .arc { inset: 16px; }
+.pm3 .o-p1 { left: 10px; top: 586px; --r: -6deg; }
+.pm3 .o-p2 { left: 150px; top: 600px; --r: 4deg; }
+.pm3 .o-p3 { left: 286px; top: 588px; --r: -2deg; }
+.pm3 .pol { width: 132px; height: 162px; }
+.pm3 .pol .ph { height: 104px; }
+[data-mode="black"] .pm3 .o-planner { left: 16px; top: 120px; width: 358px; height: 438px; }
+[data-mode="black"] .pm3 .pg h3 { font-size: 30px; }
+[data-mode="black"] .pm3 .o-timer { left: 300px; top: 30px; width: 64px; height: 64px; }
+[data-mode="black"] .pm3 .o-timer .in small { display: none; }
+[data-mode="black"] .pm3 .o-timer .in b { font-size: 0; }
+[data-mode="black"] .pm3 .o-timer .in b::after { content: "18:42"; font-size: 13px; }
+[data-mode="black"] .pm3 .tabs { left: 0; top: -34px; gap: 14px; }
+[data-mode="black"] .pm3 .pol { width: 112px; height: 108px; }
+[data-mode="black"] .pm3 .pol .ph { height: 62px; }
+[data-mode="black"] .pm3 .o-p1 { left: 16px; top: 576px; }
+[data-mode="black"] .pm3 .o-p2 { left: 139px; top: 576px; }
+[data-mode="black"] .pm3 .o-p3 { left: 262px; top: 576px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="pwDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d86d6"/><stop offset=".55" stop-color="#ff9a8a"/><stop offset="1" stop-color="#ffd08a"/></linearGradient>
+    <symbol id="pw-room" viewBox="0 0 800 520">
+      <g style="stroke:var(--rk);stroke-width:var(--rsw);stroke-linejoin:round;stroke-linecap:round">
+        <polygon points="160,360 640,360 800,520 0,520" style="fill:var(--rf)"/>
+        <g style="stroke:var(--rfl);stroke-width:1.2">
+          <line x1="200" y1="360" x2="66.7" y2="520"/><line x1="240" y1="360" x2="133.3" y2="520"/><line x1="280" y1="360" x2="200" y2="520"/>
+          <line x1="320" y1="360" x2="266.7" y2="520"/><line x1="360" y1="360" x2="333.3" y2="520"/><line x1="400" y1="360" x2="400" y2="520"/>
+          <line x1="440" y1="360" x2="466.7" y2="520"/><line x1="480" y1="360" x2="533.3" y2="520"/><line x1="520" y1="360" x2="600" y2="520"/>
+          <line x1="560" y1="360" x2="666.7" y2="520"/><line x1="600" y1="360" x2="733.3" y2="520"/>
+          <line x1="100" y1="420" x2="700" y2="420"/><line x1="40" y1="480" x2="760" y2="480"/>
+        </g>
+        <polygon points="0,20 160,60 160,360 0,520" style="fill:var(--rw2)"/>
+        <polygon points="800,20 640,60 640,360 800,520" style="fill:var(--rw2)"/>
+        <rect x="160" y="60" width="480" height="300" style="fill:var(--rw)"/>
+        <polygon points="40,142 120,137.5 120,225 40,255" style="fill:var(--rpaper)"/>
+        <polygon points="40,142 120,137.5 120,155 40,165" style="fill:var(--rcal)"/>
+        <g style="stroke-width:1"><line x1="52" y1="190" x2="108" y2="181"/><line x1="52" y1="208" x2="108" y2="197"/><line x1="52" y1="226" x2="108" y2="213"/></g>
+        <rect x="186" y="96" width="196" height="128" rx="4" style="fill:var(--rcork)"/>
+        <rect x="198" y="108" width="40" height="34" style="fill:var(--rn1)"/><rect x="248" y="104" width="44" height="38" style="fill:var(--rn2)"/>
+        <rect x="304" y="110" width="40" height="32" style="fill:var(--rn3)"/><rect x="200" y="158" width="46" height="38" style="fill:var(--rn4)"/>
+        <rect x="258" y="162" width="42" height="40" style="fill:var(--rpaper)"/><rect x="316" y="154" width="50" height="42" style="fill:var(--rn1)"/>
+        <rect x="424" y="96" width="18" height="150" rx="5" style="fill:var(--rcurt)"/>
+        <rect x="436" y="104" width="158" height="128" style="fill:var(--rwin)"/>
+        <circle cx="560" cy="198" r="14" style="fill:var(--rsun)"/>
+        <path d="M436,214 Q480,196 520,208 T594,204 V232 H436 Z" style="fill:var(--rhill)"/>
+        <line x1="515" y1="104" x2="515" y2="232"/><line x1="436" y1="168" x2="594" y2="168"/>
+        <rect x="430" y="232" width="170" height="8" style="fill:var(--rwood)"/>
+        <rect x="588" y="96" width="18" height="150" rx="5" style="fill:var(--rcurt)"/>
+        <rect x="206" y="232" width="10" height="30" style="fill:var(--rb1)"/><rect x="218" y="228" width="12" height="34" style="fill:var(--rb2)"/>
+        <rect x="232" y="236" width="9" height="26" style="fill:var(--rb3)"/><rect x="243" y="230" width="12" height="32" style="fill:var(--rb4)"/>
+        <rect x="257" y="234" width="10" height="28" style="fill:var(--rb1)"/><rect x="269" y="226" width="14" height="36" style="fill:var(--rb3)"/>
+        <rect x="285" y="232" width="10" height="30" style="fill:var(--rb2)"/><rect x="297" y="229" width="11" height="33" style="fill:var(--rb4)"/>
+        <rect x="310" y="235" width="9" height="27" style="fill:var(--rb1)"/>
+        <rect x="200" y="262" width="160" height="7" style="fill:var(--rwood)"/>
+        <polygon points="216,314 238,314 233,302 242,288 212,288 221,302" style="fill:var(--rsun)"/>
+        <rect x="300" y="292" width="42" height="22" style="fill:var(--rb2)"/>
+        <rect x="200" y="314" width="160" height="7" style="fill:var(--rwood)"/>
+        <circle cx="400" cy="250" r="17" style="fill:var(--rpaper)"/><line x1="400" y1="250" x2="400" y2="239"/><line x1="400" y1="250" x2="408" y2="254"/>
+        <path d="M168,72 Q234,104 300,80 Q370,104 440,78 Q520,104 632,74" style="fill:none"/>
+        <g style="stroke-width:1.5">
+          <circle cx="201" cy="90" r="5" style="fill:var(--rbulb)"/><circle cx="234" cy="96" r="5" style="fill:var(--rbulb)"/><circle cx="267" cy="94" r="5" style="fill:var(--rbulb)"/>
+          <circle cx="335" cy="94" r="5" style="fill:var(--rbulb)"/><circle cx="370" cy="97" r="5" style="fill:var(--rbulb)"/><circle cx="405" cy="93" r="5" style="fill:var(--rbulb)"/>
+          <circle cx="482" cy="93" r="5" style="fill:var(--rbulb)"/><circle cx="528" cy="96" r="5" style="fill:var(--rbulb)"/><circle cx="578" cy="91" r="5" style="fill:var(--rbulb)"/>
+        </g>
+        <polygon points="612,248 636,244 680,372 552,372" style="fill:var(--rglow);stroke:none"/>
+        <polygon points="450,282 630,282 642,294 438,294" style="fill:var(--rwood)"/>
+        <rect x="438" y="294" width="204" height="8" style="fill:var(--rwood2)"/>
+        <rect x="444" y="302" width="9" height="74" style="fill:var(--rwood2)"/>
+        <rect x="574" y="302" width="64" height="74" style="fill:var(--rwood2)"/>
+        <line x1="590" y1="326" x2="622" y2="326"/><line x1="590" y1="352" x2="622" y2="352"/>
+        <rect x="478" y="244" width="60" height="38" rx="3" style="fill:var(--rscreen)"/>
+        <rect x="470" y="281" width="76" height="5" rx="2" style="fill:var(--rpaper)"/>
+        <rect x="552" y="268" width="13" height="15" rx="3" style="fill:var(--rmug)"/>
+        <ellipse cx="612" cy="283" rx="13" ry="4" style="fill:var(--rk)"/>
+        <polyline points="612,283 600,254 616,238" style="fill:none"/>
+        <polygon points="604,236 628,228 636,246 612,250" style="fill:var(--rshade)"/>
+        <polygon points="486,342 550,342 558,354 478,354" style="fill:var(--rchair)"/>
+        <rect x="490" y="306" width="56" height="34" rx="9" style="fill:var(--rchair)"/>
+        <line x1="484" y1="354" x2="482" y2="388"/><line x1="552" y1="354" x2="555" y2="388"/>
+        <ellipse cx="350" cy="456" rx="170" ry="40" style="fill:var(--rrug1)"/>
+        <ellipse cx="350" cy="456" rx="122" ry="29" style="fill:var(--rrug2)"/>
+        <ellipse cx="350" cy="456" rx="76" ry="18" style="fill:var(--rrug3)"/>
+        <ellipse cx="350" cy="456" rx="30" ry="7" style="fill:var(--rrug1)"/>
+        <path d="M160,452 C150,414 200,398 238,408 C272,418 276,454 252,468 C226,482 172,480 160,452 Z" style="fill:var(--rbean)"/>
+        <polygon points="585,470 790,470 795,505 582,505" style="fill:var(--rbed)"/>
+        <polygon points="602,398 760,398 790,470 585,470" style="fill:var(--rbed2)"/>
+        <rect x="612" y="384" width="54" height="22" rx="9" style="fill:var(--rpaper)"/>
+        <line x1="596" y1="436" x2="776" y2="436"/>
+        <ellipse cx="104" cy="410" rx="9" ry="24" transform="rotate(-30 104 410)" style="fill:var(--rleaf)"/>
+        <ellipse cx="126" cy="406" rx="9" ry="25" transform="rotate(28 126 406)" style="fill:var(--rleaf)"/>
+        <ellipse cx="115" cy="398" rx="8" ry="27" style="fill:var(--rleaf)"/>
+        <polygon points="96,436 132,436 127,472 101,472" style="fill:var(--rpot)"/>
+        <circle cx="52" cy="494" r="15" style="fill:var(--rpaper)"/>
+        <polygon points="52,487 58,492 56,499 48,499 46,492" style="fill:var(--rk);stroke:none"/>
+      </g>
+    </symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-study" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></symbol>
+    <symbol id="i-world" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 48 48"><path d="M6 31 24 23l18 8-18 8z" style="fill:#ff6a3d;fill-opacity:.25"/><path d="M6 15 24 7l18 8v16L24 39 6 31z M6 15l18 8 18-8 M24 23v16" style="fill:none;stroke:#161412;stroke-width:3;stroke-linejoin:round"/><rect x="11" y="18" width="7" height="7" style="fill:#ffe066;stroke:#161412;stroke-width:2"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="bar-brand" href="#top"><i aria-hidden="true"></i>Panalo World · directions</a>
+    <nav aria-label="Sections">
+      <a href="#references">References</a><a href="#cutaway">1 Cutaway</a><a href="#panels">2 Panels</a><a href="#flatlay">3 Flat-lay</a><a href="#compare">Compare</a>
+    </nav>
+    <div class="modes" role="group" aria-label="Mode for every mockup">
+      <span class="lbl">All mockups</span>
+      <button type="button" id="all-world" data-set-mode="world" data-all="1" aria-pressed="true">Panalo World</button>
+      <button type="button" id="all-black" data-set-mode="black" data-all="1" aria-pressed="false">Panalo / Black</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap open" aria-labelledby="open-h">
+    <span class="eyebrow">Design exploration · Thursday 3 December 2026 · nothing here is built yet</span>
+    <h1 id="open-h">One room.<br><em>Two</em> moods. <span class="stk">Three ideas.</span></h1>
+    <p class="lede">Every concept keeps the same pages (<b>Today, Study, World, Plan, Files</b>) and the same blocks: greeting and date, today's plan, the live focus block, calendar, life beyond study, the room, and progress. Each comes in <b>Panalo World</b>, the warm original, and <b>Panalo / Black</b>, the minimal one. The three differ in what holds the page together: a place, a sequence, or a set of objects.</p>
+    <div class="trio">
+      <a class="tri" href="#cutaway">
+        <div class="tri-art" aria-hidden="true">
+          <div class="w"><svg viewBox="0 0 100 80"><polygon points="20,10 80,10 80,55 20,55" fill="#fbe7cb" stroke="#161412" stroke-width="3"/><polygon points="0,0 20,10 20,55 0,75" fill="#f6dcb8" stroke="#161412" stroke-width="3"/><polygon points="100,0 80,10 80,55 100,75" fill="#f6dcb8" stroke="#161412" stroke-width="3"/><polygon points="20,55 80,55 100,75 0,75" fill="#eccb9c" stroke="#161412" stroke-width="3"/><rect x="52" y="18" width="20" height="16" fill="#cfe0ff" stroke="#161412" stroke-width="2.5"/><rect x="48" y="44" width="28" height="4" fill="#c8874a" stroke="#161412" stroke-width="2"/><circle cx="72" cy="38" r="4" fill="#ff6a3d" stroke="#161412" stroke-width="2"/></svg></div>
+          <div class="b"><svg viewBox="0 0 100 80" fill="none" stroke="rgba(242,242,240,.8)" stroke-width="1.2"><polygon points="20,10 80,10 80,55 20,55"/><polygon points="0,0 20,10 20,55 0,75"/><polygon points="100,0 80,10 80,55 100,75"/><polygon points="20,55 80,55 100,75 0,75"/><rect x="52" y="18" width="20" height="16"/><rect x="48" y="44" width="28" height="4"/><circle cx="72" cy="38" r="4" fill="#ff7a3d" stroke="none"/></svg></div>
+        </div>
+        <div class="tri-body"><span class="k"><b>1</b><span class="eyebrow">Space</span></span><h2>Cutaway</h2><p>The room is the dashboard. Each block is pinned to the thing in your room that it grows.</p><span class="bm">Black mode: Blueprint</span></div>
+      </a>
+      <a class="tri" href="#panels">
+        <div class="tri-art" aria-hidden="true">
+          <div class="w"><svg viewBox="0 0 100 80"><rect x="4" y="4" width="26" height="34" fill="#bfe8d3" stroke="#161412" stroke-width="3"/><rect x="34" y="4" width="62" height="50" fill="#ffe066" stroke="#161412" stroke-width="3"/><rect x="4" y="42" width="26" height="34" fill="#cfe0ff" stroke="#161412" stroke-width="3"/><rect x="34" y="58" width="30" height="18" fill="#ffe1c2" stroke="#161412" stroke-width="3"/><rect x="68" y="58" width="28" height="18" fill="#27306b" stroke="#161412" stroke-width="3"/><text x="48" y="36" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="16" fill="#fff" stroke="#161412" stroke-width="1.5">18:42</text></svg></div>
+          <div class="b"><svg viewBox="0 0 100 80" fill="none" stroke="rgba(242,242,240,.35)" stroke-width="1.2"><rect x="4" y="4" width="26" height="34"/><rect x="34" y="4" width="62" height="50" stroke="rgba(242,242,240,.9)"/><rect x="4" y="42" width="26" height="34"/><rect x="34" y="58" width="30" height="18"/><rect x="68" y="58" width="28" height="18"/><text x="46" y="35" font-family="Archivo, sans-serif" font-size="14" fill="#f2f2f0" stroke="none">18:42</text><circle cx="90" cy="10" r="2" fill="#ff7a3d" stroke="none"/></svg></div>
+        </div>
+        <div class="tri-body"><span class="k"><b>2</b><span class="eyebrow">Time</span></span><h2>Today, in Panels</h2><p>Your day reads like a comic page. The bigger the panel, the closer it is to now.</p><span class="bm">Black mode: Storyboard</span></div>
+      </a>
+      <a class="tri" href="#flatlay">
+        <div class="tri-art" aria-hidden="true">
+          <div class="w" style="background:repeating-linear-gradient(90deg,#dcae74 0 3px,#d5a56b 3px 9px)"><svg viewBox="0 0 100 80"><g transform="rotate(-4 40 40)"><rect x="6" y="12" width="56" height="50" fill="#fffdf8" stroke="#161412" stroke-width="3"/><line x1="34" y1="12" x2="34" y2="62" stroke="#161412" stroke-width="1.5"/></g><circle cx="78" cy="22" r="14" fill="#43c48b" stroke="#161412" stroke-width="3"/><g transform="rotate(8 80 58)"><rect x="66" y="44" width="24" height="28" fill="#fffdf8" stroke="#161412" stroke-width="2.5"/><rect x="69" y="47" width="18" height="15" fill="#ff6a3d"/></g></svg></div>
+          <div class="b" style="background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/10px 10px,#0a0a0b"><svg viewBox="0 0 100 80" fill="none" stroke="rgba(242,242,240,.7)" stroke-width="1.2"><rect x="6" y="12" width="56" height="50"/><line x1="34" y1="12" x2="34" y2="62"/><circle cx="80" cy="24" r="13"/><path d="M80 11 A13 13 0 1 1 69 31" stroke="#ff7a3d" stroke-width="2"/><rect x="68" y="46" width="24" height="18"/></svg></div>
+        </div>
+        <div class="tri-body"><span class="k"><b>3</b><span class="eyebrow">Objects</span></span><h2>Flat-lay</h2><p>Your desk, seen from above. Planner, timer, receipt, polaroids, and your room in a shoebox.</p><span class="bm">Black mode: Squared away</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap refs" id="references" aria-labelledby="ref-h">
+    <div class="sec-h"><h2 id="ref-h">Where it <em>starts</em></h2><p>The restored baseline sets the warm identity. The live minimal app sets the black one. Both screenshots were taken today in a real browser.</p></div>
+    <div class="ref-grid">
+      <figure class="ref">
+        <img src="refs/ref-a-world.jpg" alt="The restored Panalo World page: chunky ink-edged top bar, the headline You built this room, and the 3D bedroom with a callout for the oak desk." width="1200" height="794">
+        <figcaption><b>A · Panalo World, restored</b>
+          <ul>
+            <li>Bricolage Grotesque at 800, with one serif italic word in orange</li>
+            <li>Cream paper with a dot grid; 2.5px ink edges; hard shadows that sink when pressed</li>
+            <li>Orange, butter, mint, sky and pink, all outlined in ink</li>
+            <li>A three.js room that grows from what you did; a ticker band, stickers, confetti</li>
+          </ul></figcaption>
+      </figure>
+      <figure class="ref">
+        <img src="refs/ref-b-minimal.jpg" alt="The Panalo Students Now page in black: a wide greeting, a next step card with a Start button, today's plan in time order, and a 24-hour orbit dial." width="1200" height="750">
+        <figcaption><b>B · Panalo minimal, the Now page</b>
+          <ul>
+            <li>Near-black ground (#07080D); a wide display face over Geist</li>
+            <li>Geist Mono for every time and number</li>
+            <li>One orange accent, for the next step and the current tab</li>
+            <li>Panels that are barely there; the next step first, then today in time order; a 24-hour dial</li>
+          </ul></figcaption>
+      </figure>
+    </div>
+    <div class="shared">
+      <div><span class="eyebrow">Every Panalo World mode keeps</span><ul><li>Bricolage Grotesque as the voice, Newsreader italic for one word, Geist for reading</li><li>Ink outlines and hard shadows; things look pressable</li><li>The five accents, the dot-grid paper, the room as the heart</li><li>Lots on the page, on purpose</li></ul></div>
+      <div><span class="eyebrow">Every Panalo / Black mode keeps</span><ul><li>One orange, only for what is happening now</li><li>A wide display face (Archivo here, standing in for Panalo Display) and Geist Mono for numbers</li><li>Hairlines instead of fills; no texture, no rotation, no shadow</li><li>The same metaphor as its World mode, stripped to its structure</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ===================== CONCEPT 1 ===================== -->
+  <section class="wrap concept" id="cutaway" data-mode="world" aria-labelledby="c1-h">
+    <div class="c-head">
+      <span class="c-num" aria-hidden="true">1</span>
+      <div><span class="eyebrow">Space</span><h2 id="c1-h">Cutaway</h2><p class="tag">The room is the dashboard.</p></div>
+      <div class="mstack"><div class="modes" role="group" aria-label="Cutaway mode"><button type="button" id="c1-world" data-set-mode="world" aria-pressed="true">Panalo World</button><button type="button" id="c1-black" data-set-mode="black" aria-pressed="false">Panalo / Black</button></div></div>
+    </div>
+
+    <div class="stage-row">
+      <div class="frame-scroll"><div class="frame" data-min=".55">
+        <div class="mock desk m1 rv" role="img" aria-label="Cutaway dashboard mockup: a cutaway bedroom with the focus block pinned to the desk lamp, the calendar on the wall, life notes on the corkboard, and today's plan beside it.">
+          <nav class="m1-rail">
+            <svg class="m1-logo"><use href="#i-logo"/></svg>
+            <a class="on"><svg class="ic"><use href="#i-today"/></svg>Today</a>
+            <a><svg class="ic"><use href="#i-study"/></svg>Study</a>
+            <a><svg class="ic"><use href="#i-world"/></svg>World</a>
+            <a><svg class="ic"><use href="#i-plan"/></svg>Plan</a>
+            <a><svg class="ic"><use href="#i-files"/></svg>Files</a>
+            <span class="me">A</span>
+          </nav>
+          <header class="m1-top">
+            <span class="kick"><b>Your room</b> Thursday 3 December <b class="p w-only">Class 12 · JEE</b><span class="b-only">· Class 12 · JEE</span></span>
+            <span class="batt"><span class="cells"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>47 min today</span>
+            <span class="rbtn"><svg class="ic" style="width:18px;height:18px"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+          </header>
+          <section class="m1-left">
+            <h3 class="m1-hello">Evening,<br><em>Aarav.</em></h3>
+            <p class="m1-lede">Three blocks done. <b>The lamp stays on</b> until 20:20.</p>
+            <div class="m1-stats"><span><b>14h 20m</b> studied</span><span><b>9</b> books</span><span><b>6</b> levelled</span></div>
+            <div class="plan">
+              <header><b>Today's plan</b><small>3 of 7 done</small></header>
+              <ol>
+                <li class="done"><time>16:25</time><span class="tk"></span><span><b>Quick check: Kinematics</b><small>4 of 5 right</small></span></li>
+                <li class="done"><time>17:00</time><span class="tk"></span><span><b>Football training</b><small>90 min</small></span></li>
+                <li class="done"><time>18:45</time><span class="tk"></span><span><b>Piano</b><small>scales, then one piece</small></span></li>
+                <li class="now"><time>19:30</time><span class="tk"></span><span><b>Projectiles</b><small>JEE Physics · 50 min · now</small></span></li>
+                <li><time>20:40</time><span class="tk"></span><span><b>Mole concept</b><small>Chemistry · 30 min</small></span></li>
+                <li><time>21:20</time><span class="tk"></span><span><b>Yours</b><small>kept free on purpose</small></span></li>
+                <li><time>22:30</time><span class="tk"></span><span><b>Lights out</b><small>8 h 30 before school</small></span></li>
+              </ol>
+            </div>
+          </section>
+          <section class="m1-stage">
+            <svg class="room-svg" viewBox="0 0 800 520" aria-hidden="true"><use href="#pw-room"/></svg>
+            <svg class="leads" viewBox="0 0 816 530" aria-hidden="true">
+              <line x1="104" y1="134" x2="82" y2="160"/><circle cx="82" cy="160" r="5"/>
+              <line x1="640" y1="214" x2="630" y2="238"/><circle cx="630" cy="238" r="5"/>
+              <line x1="660" y1="292" x2="612" y2="296"/><circle cx="612" cy="296" r="5"/>
+              <line x1="282" y1="340" x2="282" y2="324"/><circle cx="282" cy="324" r="5"/>
+            </svg>
+            <div class="co co-cal">
+              <span class="ey">Wall calendar <span>Dec</span></span>
+              <ol>
+                <li class="hot"><time>MON 7</time><span><b>Physics unit test</b></span></li>
+                <li><time>SAT 12</time><span>Mock JEE, paper 1</span></li>
+                <li><time>FRI 18</time><span>Winter break starts</span></li>
+              </ol>
+            </div>
+            <div class="co co-life">
+              <div class="note"><b>Football</b>Tue and Thu, 17:00</div>
+              <div class="note"><b>Piano</b>Grade 5 in March</div>
+              <div class="note"><b>The Martian</b>page 142 of 369</div>
+              <div class="note"><b>Weather app</b>4 of 7 milestones</div>
+            </div>
+            <div class="co co-focus">
+              <span class="ey"><span class="live">Focus · live</span><span>19:30</span></span>
+              <h4>Projectiles</h4>
+              <div class="t"><span class="tick" data-tick="1122">18:42</span> <small>left</small></div>
+              <div class="pbar"><i style="--w:64%"></i></div>
+              <div class="btns"><span class="btn">Pause</span><span class="btn hot">Done early</span></div>
+            </div>
+            <span class="co co-sky">Slept 7 h 50 · the sky stays clear</span>
+            <div class="co co-desk"><span class="tg">Desk · oak</span><h4>Level 4 of 8</h4><div class="pbar" style="margin-bottom:2px"><i style="--w:29%"></i></div><p>10 h 40 m to walnut</p></div>
+            <span class="co co-shelf"><span class="tg">Shelf</span>9 books · level 3</span>
+          </section>
+          <section class="m1-next">
+            <h4>Up next<small>Pieces closest to their next level</small></h4>
+            <div class="nx"><header>Kit corner → 3<span>2 more sessions</span></header><div class="pbar"><i style="--w:66%;--tone:#3d9be9"></i></div></div>
+            <div class="nx"><header>Whiteboard → 4<span>6 more problems</span></header><div class="pbar"><i style="--w:45%;--tone:#ffe066"></i></div></div>
+            <div class="nx"><header>Beanbag → 4<span>3 rested nights</span></header><div class="pbar"><i style="--w:70%;--tone:#ff8aa6"></i></div></div>
+          </section>
+          <div class="m1-ticker" aria-hidden="true"><span>Physics grew the desk<i></i>Reading filled the shelf<i></i>Football built the kit corner<i></i>Sleep cleared the sky<i></i>Nothing here is ever taken away<i></i></span></div>
+        </div>
+      </div></div>
+      <div class="ph-col">
+        <div class="frame ph-f">
+          <div class="mock ph m1 pm1 rv" role="img" aria-label="Cutaway on a phone: the room cropped to the desk and window, with the focus card on it, place chips below, then today's plan.">
+            <span class="notch"></span>
+            <header class="m1-top"><svg class="m1-logo" style="width:38px;height:38px;margin:0"><use href="#i-logo"/></svg><span class="batt"><span class="cells"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>47 min</span></header>
+            <h3 class="p-hello">Evening,<br><em>Aarav.</em></h3>
+            <div class="p-room">
+              <svg class="room-svg" viewBox="0 0 800 520" aria-hidden="true"><use href="#pw-room"/></svg>
+              <div class="co co-focus"><span class="ey"><span class="live">Focus · live</span></span><h4>Projectiles</h4><div class="t"><span class="tick" data-tick="1122">18:42</span> <small>left</small></div><div class="pbar"><i style="--w:64%"></i></div></div>
+            </div>
+            <div class="p-places"><span class="on">Desk</span><span>Calendar</span><span>Corkboard</span><span>Shelf</span><span>Window</span></div>
+            <div class="plan"><header><b>On the desk: today</b><small>3 of 7</small></header><ol>
+              <li class="now"><time>19:30</time><span class="tk"></span><span><b>Projectiles</b><small>50 min · now</small></span></li>
+              <li><time>20:40</time><span class="tk"></span><span><b>Mole concept</b><small>Chemistry · 30 min</small></span></li>
+              <li><time>22:30</time><span class="tk"></span><span><b>Lights out</b><small>8 h 30</small></span></li>
+            </ol></div>
+            <nav class="dock"><span class="on"><svg class="ic"><use href="#i-today"/></svg>Today</span><span><svg class="ic"><use href="#i-study"/></svg>Study</span><span><svg class="ic"><use href="#i-world"/></svg>World</span><span><svg class="ic"><use href="#i-plan"/></svg>Plan</span><span><svg class="ic"><use href="#i-files"/></svg>Files</span></nav>
+          </div>
+        </div>
+        <p class="cap">Phone · 390 wide</p>
+      </div>
+    </div>
+
+    <div class="c-why">
+      <div><h3>The idea</h3><p>You open Panalo and you are standing in your own room. The plan sits beside the desk, the focus block lights the lamp, the calendar hangs on the wall, life beyond study fills the corkboard, and last night's sleep sets the sky in the window.</p></div>
+      <div><h3>The philosophy</h3><p>Things live where they belong. After a week you stop reading labels and look where the thing is, the way you find your charger in your own room without thinking.</p></div>
+      <div><h3>Why it fits Panalo World</h3><p>It turns the room from a reward you visit into the place you work, which is what "you built this room" promised. In production it builds on the three.js room you already have: callouts follow the objects, and the room already flies to a piece when you tap it.</p></div>
+    </div>
+    <div class="c-modes">
+      <div class="mw"><span class="eyebrow">Panalo World</span><h3>The full toy-box</h3><p>Ink outlines, hard shadows, dusk through the window, string lights, a ticker band. Callouts are pressable ink cards with dashed leaders and orange pins. The busiest of the three by design.</p></div>
+      <div class="mb"><span class="eyebrow">Panalo / Black</span><h3>Blueprint</h3><p>The same room drawn in one white hairline on black, like an architect's section. Every callout becomes a measured label on a leader line. The lamp and the live timer are the only colour, because they are the only things happening now.</p></div>
+    </div>
+    <dl class="sig">
+      <div><dt>Typography</dt><dd>Bricolage at 800 for the greeting with Newsreader italic on the name; in Black, Archivo wide and Geist Mono measurements.</dd></div>
+      <div><dt>Illustration</dt><dd>One cutaway bedroom in one-point perspective. In the app, the existing three.js room, with an edges-only render for Black.</dd></div>
+      <div><dt>Layout</dt><dd>A narrow column for the greeting and plan; the room takes two-thirds of the screen; progress runs under it.</dd></div>
+      <div><dt>Component shapes</dt><dd>Callout cards with pins and leaders, sticky notes on the corkboard, round pill tags on furniture.</dd></div>
+      <div><dt>Background</dt><dd>Dot-grid paper around a framed room. Black: pure black, nothing else.</dd></div>
+      <div><dt>Decoration</dt><dd>Ticker band, string lights, sticky notes. Black: only the leader lines.</dd></div>
+      <div><dt>Interaction</dt><dd>Tap an object and its card comes forward while the camera flies to it. Drag to look around. Arrow keys and place chips do the same without dragging.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ===================== CONCEPT 2 ===================== -->
+  <section class="wrap concept" id="panels" data-mode="world" aria-labelledby="c2-h">
+    <div class="c-head">
+      <span class="c-num" aria-hidden="true">2</span>
+      <div><span class="eyebrow">Time</span><h2 id="c2-h">Today, in Panels</h2><p class="tag">Your day reads like a comic page.</p></div>
+      <div class="mstack"><div class="modes" role="group" aria-label="Today, in Panels mode"><button type="button" id="c2-world" data-set-mode="world" aria-pressed="true">Panalo World</button><button type="button" id="c2-black" data-set-mode="black" aria-pressed="false">Panalo / Black</button></div></div>
+    </div>
+
+    <div class="stage-row">
+      <div class="frame-scroll"><div class="frame" data-min=".55">
+        <div class="mock desk m2 rv" role="img" aria-label="Today, in Panels dashboard mockup: a comic page with finished blocks in small panels on the left, the live focus block as the big splash panel, the room and the coming week on the right, and the evening in the bottom row.">
+          <header class="m2-mast">
+            <div class="m2-brand"><b>panalo</b><small>world</small></div>
+            <div class="m2-title"><small class="w-only">No. 337 · Thursday 3 December · evening edition</small><small class="b-only">Scene 337 · Thu 03 Dec · Class 12 · JEE</small><h3>Aarav's <em>Thursday</em></h3></div>
+            <nav class="m2-nav"><a class="on">Today</a><a>Study</a><a>World</a><a>Plan</a><a>Files</a></nav>
+          </header>
+          <div class="m2-grid">
+            <article class="pn done p-a"><span class="cp w-only">16:25</span><span class="tc b-only">01 · 16:25 · done</span><h4>Quick check: Kinematics</h4><p>4 of 5 right. The one you missed comes back on Saturday.</p><span class="sfx w-only">Done!</span></article>
+            <article class="pn done b2 p-b"><span class="cp w-only">17:00</span><span class="tc b-only">02 · 17:00 · done</span><h4>Football training</h4><p>90 minutes. The kit corner felt it.</p><span class="sfx w-only">Thud!</span></article>
+            <article class="pn p-c">
+              <span class="cp w-only">Meanwhile, at 19:30…</span><span class="tc b-only">03 · 19:30 · now</span><span class="live b-only">● Live</span>
+              <span class="sub">JEE Physics · chapter 4</span>
+              <h4>Projectiles</h4>
+              <div class="big tick" data-tick="1122">18:42</div>
+              <p class="left">left of 50 minutes · 32 in</p>
+              <div class="pbar"><i style="--w:64%"></i></div>
+              <div class="btns"><span class="btn">Pause</span><span class="btn hot">Done early</span></div>
+              <span class="tik w-only">tik…<span>tik…</span></span>
+              <div class="burst w-only"><svg viewBox="0 0 116 116" aria-hidden="true"><polygon points="114,58 103.4,64 112.1,72.5 100.7,75.4 105.7,86.5 94,86 94.5,97.7 83.4,92.7 80.5,104.1 72,95.4 66,106 59.9,94.3 50,106 47.5,94.5 34.5,104.2 34.2,92.5 21,95 25.6,84.3 13.9,83 21.5,74.2 10.7,69.6 20.6,64 12,58 20.6,52 10.7,46.4 21.5,41.8 13.9,33 25.6,31.7 21,21 34.2,23.5 34.5,11.8 47.5,21.5 50,10 59.9,21.7 66,10 72,20.6 80.5,11.9 83.4,23.3 94.5,18.3 94,30 105.7,29.5 100.7,40.6 112.1,43.5 103.4,52" fill="#ff8aa6" stroke="#161412" stroke-width="3" stroke-linejoin="round"/></svg><span><b>47</b>min today</span></div>
+            </article>
+            <article class="pn p-d"><span class="cp w-only">Back at your room</span><span class="tc b-only">World · level 4</span>
+              <div class="rm"><svg class="room-svg" viewBox="0 0 800 520" aria-hidden="true"><use href="#pw-room"/></svg></div>
+              <div><p>The desk turned oak. <b>10 h 40 m</b> to walnut.</p><div class="pbar"><i style="--w:29%"></i></div></div>
+            </article>
+            <article class="pn p-e"><span class="cp w-only">Also today</span><span class="tc b-only">Beyond study</span>
+              <div class="mini g"><b>Football</b>90 min</div><div class="mini y"><b>Piano</b>20 min</div>
+              <div class="mini p"><b>The Martian</b>p. 142 of 369</div><div class="mini s"><b>Sleep</b>7 h 50 last night</div>
+            </article>
+            <article class="pn p-f"><span class="cp w-only">Next</span><span class="tc b-only">04 · next</span><div class="when">20:40</div><h4>Mole concept</h4><p>Chemistry · 30 min. Learn it, then six questions.</p></article>
+            <article class="pn p-g"><span class="cp w-only">Later</span><span class="tc b-only">05 · later</span><span class="moon"></span><span class="st" style="left:150px;top:30px"></span><span class="st" style="left:200px;top:60px"></span><span class="st" style="left:240px;top:24px"></span><div class="when">22:30</div><h4>Lights out</h4><p>8 h 30 before school. Phone on the shelf.</p></article>
+            <article class="pn p-h"><span class="cp w-only">Next issue</span><span class="tc b-only">Coming up</span>
+              <ol class="cal">
+                <li><time>Mon 7</time><span><b>Physics unit test</b><small>4 days · chapters 1 to 4</small></span></li>
+                <li><time>Sat 12</time><span><b>Mock JEE, paper 1</b><small>3 hours · 9:00</small></span></li>
+                <li><time>Fri 18</time><span><b>Winter break starts</b><small>the plan gets lighter</small></span></li>
+              </ol>
+              <div class="wk" aria-hidden="true"><span class="t">3</span><span>4</span><span>5</span><span>6</span><span class="x">7</span><span>8</span><span>9</span></div>
+            </article>
+          </div>
+        </div>
+      </div></div>
+      <div class="ph-col">
+        <div class="frame ph-f">
+          <div class="mock ph m2 pm2 rv" role="img" aria-label="Today, in Panels on a phone: the live panel fills the top, the next two panels sit side by side, finished blocks shrink into a strip below.">
+            <span class="notch"></span>
+            <header class="m2-mast"><div class="m2-title"><small class="w-only">No. 337 · Thu 3 Dec</small><small class="b-only">Scene 337 · Thu 03 Dec</small><h3>Aarav's <em>Thursday</em></h3></div></header>
+            <div class="pstack">
+              <article class="pn p-c"><span class="cp w-only">Meanwhile, at 19:30…</span><span class="tc b-only">03 · 19:30 · now</span><span class="live b-only">● Live</span><span class="sub">JEE Physics</span><h4>Projectiles</h4><div class="big tick" data-tick="1122">18:42</div><div class="pbar"><i style="--w:64%"></i></div><div class="btns"><span class="btn">Pause</span><span class="btn hot">Done early</span></div>
+                <div class="burst w-only"><svg viewBox="0 0 116 116" aria-hidden="true"><circle cx="58" cy="58" r="50" fill="#ff8aa6" stroke="#161412" stroke-width="3"/></svg><span><b>47</b>min</span></div></article>
+              <div class="row2">
+                <article class="pn p-f"><span class="cp w-only">Next</span><span class="tc b-only">04</span><div class="when">20:40</div><h4>Mole concept</h4></article>
+                <article class="pn p-g"><span class="cp w-only">Later</span><span class="tc b-only">05</span><span class="moon" style="width:28px;height:28px;right:10px;top:10px"></span><div class="when">22:30</div><h4>Lights out</h4></article>
+              </div>
+              <article class="pn done strip"><span class="cp w-only">Earlier</span><span class="tc b-only">01–02 · done</span><h4>Kinematics check · Football · Piano</h4></article>
+            </div>
+            <nav class="dock"><span class="on"><svg class="ic"><use href="#i-today"/></svg>Today</span><span><svg class="ic"><use href="#i-study"/></svg>Study</span><span><svg class="ic"><use href="#i-world"/></svg>World</span><span><svg class="ic"><use href="#i-plan"/></svg>Plan</span><span><svg class="ic"><use href="#i-files"/></svg>Files</span></nav>
+          </div>
+        </div>
+        <p class="cap">Phone · read top to bottom</p>
+      </div>
+    </div>
+
+    <div class="c-why">
+      <div><h3>The idea</h3><p>The dashboard is a comic page about today, in reading order. What you finished sits in small panels on the left, the block you are in now is the splash panel, and what comes next waits in the bottom row. The room has its own panel, and the week ahead is the "next issue".</p></div>
+      <div><h3>The philosophy</h3><p>Time is the spine. The bigger the panel, the closer it is to now, so the page answers "what am I doing?" before you read a word. The issue number is the day of the year.</p></div>
+      <div><h3>Why it fits Panalo World</h3><p>Ink, bursts and lettering are already in the original. Comics make a finished block feel like a scene you lived, not a row you ticked. Kept to graphic-novel restraint (one sound effect per page), it reads as 16+, not as a children's comic.</p></div>
+    </div>
+    <div class="c-modes">
+      <div class="mw"><span class="eyebrow">Panalo World</span><h3>Graphic novel</h3><p>Newsprint dots, ink gutters, caption boxes ("Meanwhile, at 19:30…"), action lines behind the live timer, a pink burst for today's minutes, and a night panel in deep blue.</p></div>
+      <div class="mb"><span class="eyebrow">Panalo / Black</span><h3>Storyboard</h3><p>Frames on black with numbered timecodes. Finished frames dim, the live frame is outlined in white and carries the only orange. The masthead becomes a slate. The closest relative of the live minimal app.</p></div>
+    </div>
+    <dl class="sig">
+      <div><dt>Typography</dt><dd>Bricolage set like comic lettering: uppercase captions, a skewed masthead, a 158px outlined timer. Black: Archivo wide titles, Geist Mono timecodes.</dd></div>
+      <div><dt>Illustration</dt><dd>Action lines and halftone in the live panel only; the room appears as one panel; a moon for the night.</dd></div>
+      <div><dt>Layout</dt><dd>A 12-column panel grid. Past on the left, now in the middle, future on the bottom row and right column.</dd></div>
+      <div><dt>Component shapes</dt><dd>Square-ish panels with thick gutters, caption boxes that bite the panel edge, bursts.</dd></div>
+      <div><dt>Background</dt><dd>Newsprint with a fine dot screen. Black: black with 1px frames.</dd></div>
+      <div><dt>Decoration</dt><dd>One sound effect per finished panel, one "tik… tik…" for the live block. Black: none.</dd></div>
+      <div><dt>Interaction</dt><dd>When a block ends, its panel shrinks into the left column and the next one grows into the splash. On a phone it is a vertical strip, read top to bottom.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ===================== CONCEPT 3 ===================== -->
+  <section class="wrap concept" id="flatlay" data-mode="world" aria-labelledby="c3-h">
+    <div class="c-head">
+      <span class="c-num" aria-hidden="true">3</span>
+      <div><span class="eyebrow">Objects</span><h2 id="c3-h">Flat-lay</h2><p class="tag">Your desk, seen from above.</p></div>
+      <div class="mstack"><div class="modes" role="group" aria-label="Flat-lay mode"><button type="button" id="c3-world" data-set-mode="world" aria-pressed="true">Panalo World</button><button type="button" id="c3-black" data-set-mode="black" aria-pressed="false">Panalo / Black</button></div></div>
+    </div>
+
+    <div class="stage-row">
+      <div class="frame-scroll"><div class="frame" data-min=".55">
+        <div class="mock desk m3 rv" role="img" aria-label="Flat-lay dashboard mockup: a desk from above with an open planner showing today's plan and December, a kitchen timer for the focus block, a till receipt of the day's totals, polaroids of life beyond study, the room in a shoebox, and wood swatches for progress.">
+          <div class="ruler top b-only" aria-hidden="true"><span style="left:30px">0</span><span style="left:126px">10</span><span style="left:226px">20</span><span style="left:326px">30</span><span style="left:426px">40</span><span style="left:526px">50</span><span style="left:626px">60</span><span style="left:726px">70</span><span style="left:826px">80</span><span style="left:926px">90</span><span style="left:1022px">100</span><span style="left:1122px">110</span><span style="left:1222px">120</span></div>
+          <div class="ruler side b-only" aria-hidden="true"></div>
+          <span class="mat-lab b-only" style="left:1046px;top:640px">Cutting mat · A2 · squared away</span>
+          <div class="o o-ring w-only" aria-hidden="true"></div>
+          <div class="o o-planner">
+            <div class="tabs"><span class="on">Today</span><span>Study</span><span>World</span><span>Plan</span><span>Files</span></div>
+            <div class="pg pg-l">
+              <span class="d">Thursday · 3 December</span>
+              <h3>Evening,<br>Aarav.</h3>
+              <p class="nt">Three down. The big one is on now.</p>
+              <ol class="chk">
+                <li class="done"><span class="bx"></span><time>16:25</time><span>Quick check: Kinematics</span></li>
+                <li class="done"><span class="bx"></span><time>17:00</time><span>Football training</span></li>
+                <li class="done"><span class="bx"></span><time>18:45</time><span>Piano, 20 min</span></li>
+                <li class="now"><span class="bx"></span><time>19:30</time><span>Projectiles <small>· 50 min</small></span></li>
+                <li><span class="bx"></span><time>20:40</time><span>Mole concept <small>· 30 min</small></span></li>
+                <li><span class="bx"></span><time>21:20</time><span>Yours <small>· kept free</small></span></li>
+                <li><span class="bx"></span><time>22:30</time><span>Lights out</span></li>
+              </ol>
+            </div>
+            <div class="pg pg-r">
+              <span class="d">December</span>
+              <div class="mon" aria-hidden="true">
+                <span class="dw">M</span><span class="dw">T</span><span class="dw">W</span><span class="dw">T</span><span class="dw">F</span><span class="dw">S</span><span class="dw">S</span>
+                <span></span><span>1</span><span>2</span><span class="td">3</span><span>4</span><span>5</span><span>6</span>
+                <span class="cr">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span class="cr">12</span><span>13</span>
+                <span>14</span><span>15</span><span>16</span><span>17</span><span class="cb">18</span><span>19</span><span>20</span>
+                <span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+              </div>
+              <ol class="up">
+                <li><time>Mon 7</time><span>Physics unit test<small>4 days away</small></span></li>
+                <li><time>Sat 12</time><span>Mock JEE, paper 1<small>9:00, 3 hours</small></span></li>
+                <li><time>Fri 18</time><span>Winter break starts<small>lighter plan from here</small></span></li>
+              </ol>
+              <span class="tape w-only" style="right:60px;bottom:66px" aria-hidden="true"></span>
+              <span class="stk w-only">First 10 hours</span>
+            </div>
+          </div>
+          <div class="o o-sticky w-only">ask Ms Rao about Q7 before Monday</div>
+          <div class="o o-timer">
+            <span class="tks" aria-hidden="true"></span><span class="arc" aria-hidden="true"></span>
+            <div class="in"><small>Focus · live</small><b class="tick" data-tick="1122">18:42</b><span>Projectiles · 32 of 50</span></div>
+          </div>
+          <div class="o o-tag"><span class="btn">Pause</span><span class="btn hot">Done early</span></div>
+          <div class="o o-receipt">
+            <h5>PANALO WORLD</h5>
+            <div class="c">THU 03 DEC 2026 · 19:48</div>
+            <hr>
+            <div class="r"><span>FOCUS</span><b>47 MIN</b></div>
+            <div class="r"><span>BLOCKS DONE</span><b>3 / 7</b></div>
+            <div class="r"><span>QUICK CHECK</span><b>4 / 5</b></div>
+            <div class="r"><span>FOOTBALL</span><b>90 MIN</b></div>
+            <div class="r"><span>PIANO</span><b>20 MIN</b></div>
+            <div class="r"><span>READING</span><b>18 PAGES</b></div>
+            <div class="r"><span>SLEPT</span><b>7 H 50</b></div>
+            <hr>
+            <div class="r"><span>DESK</span><b>OAK 4/8</b></div>
+            <div class="r"><span>TO WALNUT</span><b>10 H 40</b></div>
+            <div class="r"><span>SHELF</span><b>9 BOOKS</b></div>
+            <div class="r"><span>STUDIED, ALL TIME</span><b>14 H 20</b></div>
+            <hr>
+            <div class="end">NOTHING IN YOUR ROOM<br>IS EVER TAKEN AWAY</div>
+            <div class="c" style="margin-top:6px">* * *</div>
+          </div>
+          <div class="o o-box"><div class="rm"><svg class="room-svg" viewBox="0 0 800 520" aria-hidden="true"><use href="#pw-room"/></svg></div><span class="lb">your room →</span></div>
+          <figure class="o pol o-p1"><div class="ph fb"></div><figcaption>Football · 90 min</figcaption></figure>
+          <figure class="o pol o-p2"><div class="ph pi"></div><figcaption>Piano · Grade 5 in March</figcaption></figure>
+          <figure class="o pol o-p3"><div class="ph bk"><span><b>The<br>Martian</b><small>p. 142 / 369</small></span></div><figcaption>Reading, 18 pages</figcaption></figure>
+          <figure class="o pol o-p4"><div class="ph cd"><i style="--c:#ff8aa6;--w:60%"></i><i style="--c:#ffe066;--w:80%"></i><i style="--c:#43c48b;--w:45%"></i><i style="--c:#3d9be9;--w:70%"></i><i style="--c:#ff6a3d;--w:35%"></i></div><figcaption>Weather app · 4 of 7</figcaption></figure>
+          <div class="o o-fan" aria-hidden="true">
+            <span class="sw" style="--i:0;--sw:repeating-linear-gradient(0deg,#d8b48a 0 3px,#cfa678 3px 6px)"><span>Cardboard</span></span>
+            <span class="sw" style="--i:1;--sw:repeating-linear-gradient(90deg,#e8c99b 0 4px,#dcb985 4px 7px)"><span>Plywood</span></span>
+            <span class="sw" style="--i:2;--sw:repeating-linear-gradient(80deg,#f1cf8c 0 5px,#e2b870 5px 7px)"><span>Pine</span></span>
+            <span class="sw on" style="--i:3;--sw:repeating-linear-gradient(80deg,#c8874a 0 5px,#b47640 5px 8px)"><span>Oak · here</span></span>
+            <span class="sw" style="--i:4;--sw:repeating-linear-gradient(80deg,#7a4a2a 0 5px,#68402a 5px 8px)"><span>Walnut</span></span>
+            <span class="sw" style="--i:5;--sw:repeating-linear-gradient(80deg,#a8662e 0 4px,#8e5626 4px 7px)"><span>Teak</span></span>
+            <span class="sw" style="--i:6;--sw:linear-gradient(135deg,#f6d36b,#c99a2e 60%,#f6e19a)"><span>Brass</span></span>
+            <span class="sw" style="--i:7;--sw:linear-gradient(135deg,#fbfaf7 0 40%,#d9d4cc 42%,#fbfaf7 46% 70%,#cfc9bf 72%,#fbfaf7 75%)"><span>Marble</span></span>
+          </div>
+          <div class="o o-pencil w-only" aria-hidden="true"></div>
+        </div>
+      </div></div>
+      <div class="ph-col">
+        <div class="frame ph-f">
+          <div class="mock ph m3 pm3 rv" role="img" aria-label="Flat-lay on a phone: the planner page fills the screen with index tabs on top, the timer sits on its corner, polaroids lie along the bottom.">
+            <span class="notch"></span>
+            <div class="o o-timer"><span class="tks" aria-hidden="true"></span><span class="arc" aria-hidden="true"></span><div class="in"><small>Focus</small><b class="tick" data-tick="1122">18:42</b></div></div>
+            <div class="o o-planner">
+              <div class="tabs"><span class="on">Today</span><span>Study</span><span>World</span><span>Plan</span><span>Files</span></div>
+              <div class="pg pg-l">
+                <span class="d">Thu · 3 December</span>
+                <h3>Evening,<br>Aarav.</h3>
+                <p class="nt">Three down. The big one is on now.</p>
+                <ol class="chk">
+                  <li class="done"><span class="bx"></span><time>18:45</time><span>Piano, 20 min</span></li>
+                  <li class="now"><span class="bx"></span><time>19:30</time><span>Projectiles <small>· 50 min</small></span></li>
+                  <li><span class="bx"></span><time>20:40</time><span>Mole concept</span></li>
+                  <li><span class="bx"></span><time>21:20</time><span>Yours</span></li>
+                  <li><span class="bx"></span><time>22:30</time><span>Lights out</span></li>
+                </ol>
+              </div>
+            </div>
+            <figure class="o pol o-p1"><div class="ph fb"></div><figcaption>Football</figcaption></figure>
+            <figure class="o pol o-p2"><div class="ph pi"></div><figcaption>Piano</figcaption></figure>
+            <figure class="o pol o-p3"><div class="ph bk"><span><b>The<br>Martian</b></span></div><figcaption>p. 142</figcaption></figure>
+          </div>
+        </div>
+        <p class="cap">Phone · planner page first</p>
+      </div>
+    </div>
+
+    <div class="c-why">
+      <div><h3>The idea</h3><p>The dashboard is your desk, shot from above. The planner is open to today, a kitchen timer runs the focus block, a till receipt totals the day, polaroids hold the life beyond study, wood swatches show how far the desk has come, and your room sits in a shoebox diorama. The planner's index tabs are the navigation.</p></div>
+      <div><h3>The philosophy</h3><p>Real objects, each with one job. Every module is something you would find on a 17-year-old's desk, so nothing needs explaining.</p></div>
+      <div><h3>Why it fits Panalo World</h3><p>It is the most personal and the most bedroom of the three, and it gives Black mode a story: switching to Black tidies the desk. Press the switch and watch every object square up on a black cutting mat.</p></div>
+    </div>
+    <div class="c-modes">
+      <div class="mw"><span class="eyebrow">Panalo World</span><h3>Desk, as you left it</h3><p>Warm wood, paper, washi tape, a highlighter stroke on the live block, doodled circles round the test dates, a pencil and a coffee ring. Objects overlap and sit at angles.</p></div>
+      <div class="mb"><span class="eyebrow">Panalo / Black</span><h3>Squared away</h3><p>The same objects, straightened and aligned to the grid of a black cutting mat, with ruler marks along the edges. Paper turns into hairline panels; the receipt stays a receipt, because a receipt is already minimal.</p></div>
+    </div>
+    <dl class="sig">
+      <div><dt>Typography</dt><dd>Bricolage on the planner, Newsreader italic for notes and captions, Geist Mono on the receipt. Black: Archivo wide and mono.</dd></div>
+      <div><dt>Illustration</dt><dd>Everything is a CSS-built object: dial timer, zigzag receipt, polaroids, a fan of wood swatches, a shoebox room.</dd></div>
+      <div><dt>Layout</dt><dd>A free composition around the open planner. Black: a strict grid on the mat, with the same objects in the same order.</dd></div>
+      <div><dt>Component shapes</dt><dd>Paper sheets, tabs, a round dial, the zigzag edge, polaroid frames.</dd></div>
+      <div><dt>Background</dt><dd>Wood grain. Black: a cutting-mat grid with ruler ticks.</dd></div>
+      <div><dt>Decoration</dt><dd>Washi tape, highlighter, doodled circles, a sticker, a sticky note. Black: removed, like clearing the desk.</dd></div>
+      <div><dt>Interaction</dt><dd>Switching mode animates every object rotating to 0° and snapping to the grid. Tapping an object lifts it off the desk into a full view.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ===================== COMPARE ===================== -->
+  <section class="wrap compare" id="compare" aria-labelledby="cmp-h">
+    <div class="sec-h"><h2 id="cmp-h">Side by <em>side</em></h2><p>Scores are out of five and are my judgement from building the mockups, not user research. They are not weighted; a single strong reason can outweigh a total.</p></div>
+    <div class="tbox">
+      <table>
+        <thead><tr><th scope="col">Criterion</th><th scope="col">1 · Cutaway<small>Space</small></th><th scope="col">2 · Today, in Panels<small>Time</small></th><th scope="col">3 · Flat-lay<small>Objects</small></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Strength of Panalo's original identity</th>
+            <td><span class="dots" aria-label="5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>The room was always the hero. This makes it the whole page.</p></td>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Ink, bursts and lettering pushed further; the room shrinks to one panel.</p></td>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>The palette and ink survive; the room becomes one object among many.</p></td></tr>
+          <tr><th scope="row">Comfort and personality</th>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Being in your room is cosy, but a dashboard in it can feel like a game.</p></td>
+            <td><span class="dots" aria-label="3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><p>Lively more than cosy. The personality is in the voice of the captions.</p></td>
+            <td><span class="dots" aria-label="5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>The most lived-in: tape, receipts, a note to yourself.</p></td></tr>
+          <tr><th scope="row">Visual richness</th>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Rich in the room, plain around it.</p></td>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Bold and graphic, but it needs restraint to stay readable.</p></td>
+            <td><span class="dots" aria-label="5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>Something to look at in every corner.</p></td></tr>
+          <tr><th scope="row">Information hierarchy</th>
+            <td><span class="dots" aria-label="3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><p>Where things are is clear; which one matters now is less so.</p></td>
+            <td><span class="dots" aria-label="5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>Panel size is priority. Now is the biggest thing on the page.</p></td>
+            <td><span class="dots" aria-label="3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><p>The planner leads, but six objects compete for second place.</p></td></tr>
+          <tr><th scope="row">Teen suitability, 16 to 18</th>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Feels like their space. Risk: reads as a game rather than a tool.</p></td>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Graphic-novel reads older. Risk: tips into kiddy if the sound effects multiply.</p></td>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Close to desk-setup and study-with-me culture. Risk: busy on a bad day.</p></td></tr>
+          <tr><th scope="row">Distinction between the two modes</th>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Toy-box against blueprint: a strong contrast with the same drawing.</p></td>
+            <td><span class="dots" aria-label="4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Comic against storyboard: clear, and Black is very close to the live app.</p></td>
+            <td><span class="dots" aria-label="5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>The switch itself tells a story: the desk tidies itself.</p></td></tr>
+          <tr><th scope="row">Usability</th>
+            <td><span class="dots" aria-label="3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><p>Callouts over a scene are harder to scan, and they rely on the room loading.</p></td>
+            <td><span class="dots" aria-label="5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>Plain reading order. Every panel is a normal, focusable block.</p></td>
+            <td><span class="dots" aria-label="3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><p>Rotated, overlapping objects slow scanning and complicate focus order.</p></td></tr>
+          <tr><th scope="row">Responsiveness</th>
+            <td><span class="dots" aria-label="2 of 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><p>The room loses its sense of place when cropped; the phone needs place chips to work.</p></td>
+            <td><span class="dots" aria-label="5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>Comics already have a phone form: a vertical strip.</p></td>
+            <td><span class="dots" aria-label="3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><p>Needs a second composition for phones, not just a reflow.</p></td></tr>
+          <tr><th scope="row">Feasibility in the existing code</th>
+            <td><span class="dots" aria-label="3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><p>room3d.js can place callouts by projecting object positions. Black needs an edges-only render path and a WebGL fallback for the whole page.</p></td>
+            <td><span class="dots" aria-label="5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>A CSS grid over today's blocks. room3d.js drops into one panel unchanged; Black is mostly a token swap.</p></td>
+            <td><span class="dots" aria-label="2 of 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><p>The most bespoke art, two layouts per screen, and the most accessibility work.</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="trade">
+      <div><h3>Cutaway</h3><ul><li class="plus">The purest form of "you built this room".</li><li class="plus">Reuses the three.js room and its fly-to.</li><li class="minus">The dashboard is only as good as the 3D load; a slow phone gets the fallback for everything.</li><li class="minus">Callouts fight the furniture for space as features grow.</li></ul></div>
+      <div><h3>Today, in Panels</h3><ul><li class="plus">The clearest "what now?" of the three.</li><li class="plus">Easiest to build, test and keep accessible.</li><li class="minus">The room becomes a panel, not the place you are in.</li><li class="minus">Comic tone needs an editor's hand to stay 16+.</li></ul></div>
+      <div><h3>Flat-lay</h3><ul><li class="plus">The most personal and the most beautiful at rest.</li><li class="plus">The best story for Black mode.</li><li class="minus">Hardest to scan and to make fully keyboard friendly.</li><li class="minus">The most new art to draw and keep consistent.</li></ul></div>
+    </div>
+
+    <div class="rec">
+      <span class="eyebrow">My recommendation · the choice is yours</span>
+      <h3>Today, in Panels, with two things borrowed</h3>
+      <p>It answers "what now?" fastest, it reflows to a phone without losing its idea, and its Black mode sits closest to the live minimal app, so the two modes feel like one product. It is also the cheapest to build on the restored baseline. I would carry two things over from the others: the Cutaway's pinned callouts inside the room panel, and the Flat-lay's receipt as the day's totals. If the room being the whole page matters more to you than speed of reading, choose the Cutaway.</p>
+    </div>
+  </section>
+
+  <section class="wrap notes" aria-label="Limitations and files">
+    <div>
+      <h3>What I found along the way</h3>
+      <ul>
+        <li>The ZIP itself never reached this session. Your artifact "Panalo World Remix" holds the same four files (index.html, ui.js, adapt.js, room3d.js), and I restored from that. If your ZIP differs, send it and I will compare.</li>
+        <li>The restored page runs: the room renders, the charge, the block that logs itself, the sky and the dark theme all work, with no console errors. It needs a network connection for three.js, GSAP, Lenis and the fonts.</li>
+        <li>The live <code>/students/#/now</code> asks for a sign-in, so Reference B was rendered from the same code on this branch with the test database.</li>
+        <li>The cream editorial redesign planned work on a <code>claude/panalo-world</code> branch that is not on GitHub, so its uncommitted changes could not be saved. Its canvas screens are backed up.</li>
+        <li>These mockups are static HTML with a CSS and SVG room, not the three.js room. Archivo stands in for Panalo Display in the Black modes.</li>
+        <li>All names and numbers are examples (Aarav, Class 12, JEE).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Where things are</h3>
+      <ul>
+        <li>Restored baseline: <code>design/world/baseline/index.html</code> with <code>ui.js</code>, <code>adapt.js</code>, <code>room3d.js</code></li>
+        <li>Backup of the cream editorial screens: <code>design/world/backup-cream-editorial/</code></li>
+        <li>This showcase: <code>design/world/showcase/index.html</code></li>
+        <li>The production app in <code>students/</code> is untouched.</li>
+      </ul>
+    </div>
+  </section>
+  <p class="wrap foot">Example data throughout. Nothing here is wired to the app, and nothing will be built until you choose a direction.</p>
+</main>
+
+<script>
+(() => {
+  const frames = [...document.querySelectorAll(".frame")];
+  const fit = (f) => {
+    const m = f.firstElementChild;
+    const base = m.offsetWidth;
+    const min = parseFloat(f.dataset.min || "0");
+    const holder = f.parentElement.classList.contains("frame-scroll") ? f.parentElement : null;
+    const avail = (holder || f).clientWidth;
+    const s = Math.max(avail / base, min);
+    if (holder) f.style.width = s * base + "px";
+    f.style.setProperty("--s", s);
+  };
+  const ro = new ResizeObserver(() => frames.forEach(fit));
+  frames.forEach((f) => ro.observe(f.parentElement));
+  frames.forEach(fit);
+
+  const sections = [...document.querySelectorAll(".concept")];
+  const sync = () => {
+    const modes = new Set(sections.map((s) => s.dataset.mode));
+    document.querySelectorAll('[data-all="1"]').forEach((b) => b.setAttribute("aria-pressed", String(modes.size === 1 && modes.has(b.dataset.setMode))));
+  };
+  const setMode = (sec, mode) => {
+    sec.dataset.mode = mode;
+    sec.querySelectorAll("[data-set-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setMode === mode)));
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-set-mode]");
+    if (!b) return;
+    const mode = b.dataset.setMode;
+    if (b.dataset.all) sections.forEach((s) => setMode(s, mode));
+    else setMode(b.closest(".concept"), mode);
+    sync();
+  });
+
+  // the focus block keeps running in every mockup
+  let left = 1122;
+  setInterval(() => {
+    left = left > 0 ? left - 1 : 1122;
+    const t = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    document.querySelectorAll(".tick").forEach((n) => (n.textContent = t));
+  }, 1000);
+})();
+</script>
