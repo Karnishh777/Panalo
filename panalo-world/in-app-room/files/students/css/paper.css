@@ -1,0 +1,449 @@
+/* Panalo Students — Paper (js/looks.js): cream editorial, the default look.
+ *
+ * Cream page, warm white cards, ink type, one terracotta accent. Sage,
+ * amber and a slate blue carry the data hues. A serif for titles, Geist
+ * for everything you read and press. Soft paper shadows instead of glow.
+ * Loaded after every other stylesheet, so it wins over the base and the
+ * phone layout; its motion lives in css/motion.css.
+ *
+ * Paper is the inside of Panalo (body.in-app). The outside -- the welcome,
+ * signing in and the setup -- is a night sky with photographs, so under
+ * Paper it keeps the night tokens until it gets its own cream design.
+ *
+ * Contrast: --text-3 clears 4.5:1 on --surface-3; the accent fill
+ * (#C4502E) clears 4.5:1 under white words; --accent-text clears 5:1 on
+ * the page. Subject colours on Paper come from art.js PAPER_GUARDIANS.
+ */
+
+/* ===== Tokens ============================================================ */
+
+html[data-look="paper"] {
+  color-scheme: light;
+
+  --void: #f3eee6;
+  --bg: #faf7f2;
+  --bg-2: #f5f0e8;
+  --surface: #fffdf9;
+  --surface-2: #fffdf9;
+  --surface-3: #f3ede3;
+  --line: rgba(26, 24, 22, 0.1);
+  --line-2: rgba(26, 24, 22, 0.16);
+  --line-3: rgba(26, 24, 22, 0.3);
+
+  --text: #1a1816;
+  --text-2: #4a443d;
+  --text-3: #6b645b;
+
+  --accent: #c4502e;
+  --accent-hi: #d95d39;
+  --accent-text: #b4431f;
+  --accent-soft: rgba(217, 93, 57, 0.12);
+  --accent-line: rgba(196, 80, 46, 0.42);
+  --on-accent: #fffdf9;
+  --accent-fill: var(--accent);
+  --accent-glow: 0 8px 20px -10px rgba(196, 80, 46, 0.55);
+  --ring: #c4502e;
+
+  /* Data hues, darkened to read on cream (each clears 4.5:1 on the page).
+     No indigo or purple: people and rooms are teal, rest is rose. */
+  --time: #a85503;
+  --focus: #3f6a8a;
+  --signal: #2b6f73;
+  --world: #2d6a4f;
+  --archive: #7a6440;
+  --drift: #b0486a;
+  --alert: #b3261e;
+
+  /* Titles in a book serif the device already has: nothing to download. */
+  --f-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --f-serif: var(--f-display);
+
+  --r-2: 14px;
+  --r-3: 20px;
+
+  /* Paper shadows: a contact line and a long soft fall, warm not grey. */
+  --shadow-1: 0 1px 2px rgba(26, 24, 22, 0.05), 0 12px 28px -18px rgba(60, 40, 20, 0.28);
+  --shadow-2: 0 1px 2px rgba(26, 24, 22, 0.06), 0 28px 60px -28px rgba(60, 40, 20, 0.4);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* The bar, the floating dock, the sheet's scrim, and the solid fallback
+     when there is no blur. */
+  --paper-bar: rgba(250, 247, 242, 0.86);
+  --paper-float: rgba(255, 253, 249, 0.9);
+  --paper-scrim: rgba(40, 30, 20, 0.28);
+  --paper-solid: rgba(250, 247, 242, 0.98);
+  --paper-grain: 0.35;
+}
+
+/* ===== Paper, dark: lamplight ============================================
+ * The same paper after dark: warm espresso, not blue-black. Cream ink,
+ * a brighter terracotta, and the data hues lifted to read on the dark
+ * (each clears 4.5:1 on the cards). No indigo or purple. Chosen in
+ * Settings or the Look menu: Light, Dark, or Match device (data-mode,
+ * set before the first paint by boot.js). */
+html[data-look="paper"][data-mode="dark"] {
+  color-scheme: dark;
+
+  --void: #100d0b;
+  --bg: #15120f;
+  --bg-2: #1a1613;
+  --surface: #1e1a16;
+  --surface-2: #231e1a;
+  --surface-3: #2b251f;
+  --line: rgba(243, 237, 227, 0.09);
+  --line-2: rgba(243, 237, 227, 0.15);
+  --line-3: rgba(243, 237, 227, 0.28);
+
+  --text: #f3ede3;
+  --text-2: #d3c9ba;
+  --text-3: #a89e8f;
+
+  --accent: #e06a43;
+  --accent-hi: #ec8058;
+  --accent-text: #f2906a;
+  --accent-soft: rgba(224, 106, 67, 0.16);
+  --accent-line: rgba(236, 128, 88, 0.45);
+  --on-accent: #1a0c06;
+  --accent-glow: 0 10px 26px -10px rgba(224, 106, 67, 0.55);
+  --ring: #ec8058;
+
+  --time: #e9a65a;
+  --focus: #8fb6d0;
+  --signal: #6cc0b8;
+  --world: #86c9a2;
+  --archive: #d2bb8c;
+  --drift: #e891ad;
+  --alert: #f08a7e;
+
+  --shadow-1: 0 1px 0 rgba(255, 240, 220, 0.04) inset, 0 14px 30px -18px rgba(0, 0, 0, 0.7);
+  --shadow-2: 0 1px 0 rgba(255, 240, 220, 0.05) inset, 0 30px 60px -28px rgba(0, 0, 0, 0.85);
+
+  --paper-bar: rgba(21, 18, 15, 0.84);
+  --paper-float: rgba(35, 30, 26, 0.9);
+  --paper-scrim: rgba(0, 0, 0, 0.5);
+  --paper-solid: rgba(21, 18, 15, 0.98);
+  --paper-grain: 0.5;
+}
+
+/* The outside keeps the night: the same tokens as Glass (tokens.css and
+   looks.css), so its photographs and white type read as they always did.
+   So does Plan's guardian stage: a night scene framed on the page. */
+html[data-look="paper"] :is(body:not(.in-app), body.in-app .pl-stage) {
+  color-scheme: dark;
+  --void: #04050a;
+  --bg: #07080d;
+  --bg-2: #0b0d14;
+  --surface: rgba(255, 255, 255, 0.05);
+  --surface-2: rgba(18, 21, 30, 0.88);
+  --surface-3: rgba(34, 38, 50, 0.96);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --line-3: rgba(255, 255, 255, 0.3);
+  --text: #eef0f6;
+  --text-2: #bcc2d0;
+  --text-3: #959cae;
+  --accent: #ff7a2f;
+  --accent-hi: #ffa255;
+  --accent-text: #ffa86b;
+  --accent-soft: rgba(255, 122, 47, 0.14);
+  --accent-line: rgba(255, 140, 70, 0.45);
+  --on-accent: #1c0900;
+  --accent-fill: linear-gradient(100deg, #ff6a26, var(--accent) 45%, var(--accent-hi));
+  --accent-glow: 0 10px 28px -10px rgba(255, 106, 38, 0.6);
+  --ring: var(--accent-hi);
+  --time: #ffc47a;
+  --focus: #9ad8ff;
+  --signal: #b9a3ff;
+  --world: #86e8b4;
+  --archive: #e7d19b;
+  --drift: #ff9fc6;
+  --alert: #ff8f80;
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -12px rgba(2, 3, 8, 0.7);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px -20px rgba(2, 3, 8, 0.85);
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ===== The page ========================================================== */
+
+html[data-look="paper"] body.in-app {
+  background: var(--bg);
+  color: var(--text);
+}
+/* A faint paper grain, fixed so it never scrolls. */
+html[data-look="paper"] body.in-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--paper-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* The night behind the app (the starfield, the painted wall on phones)
+   belongs to the dark looks: on paper its warm stars read as stains. */
+html[data-look="paper"] body.in-app :is(.sky, .wall) {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+
+/* ===== The bar =========================================================== */
+
+html[data-look="paper"] body.in-app .bar {
+  background: var(--paper-bar);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
+html[data-look="paper"] body.in-app .wm-name {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+html[data-look="paper"] body.in-app .bar-nav a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ===== Headings ========================================================== */
+
+html[data-look="paper"] body.in-app .s-head h1 {
+  font: 600 clamp(32px, 4.4vw, 54px) / 1.04 var(--f-display);
+  letter-spacing: -0.015em;
+}
+html[data-look="paper"] body.in-app .panel-head h2 {
+  font-family: var(--f-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+html[data-look="paper"] body.in-app .kicker {
+  color: var(--text-3);
+}
+
+/* ===== Cards ============================================================= */
+
+html[data-look="paper"] body.in-app .panel {
+  position: relative;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+html[data-look="paper"] body.in-app .panel + .panel {
+  margin-top: 16px;
+}
+/* A card that belongs to a part of the day carries its hue as a thin
+   strip of tape along the top, never as a fill. */
+html[data-look="paper"] body.in-app .panel[class*="tone-"]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 22px;
+  width: 36px;
+  height: 4px;
+  border-radius: 0 0 3px 3px;
+  background: var(--tone);
+  opacity: 0.85;
+}
+
+/* ===== Buttons, chips, fields ============================================ */
+
+html[data-look="paper"] body.in-app .btn-ghost {
+  background: var(--surface);
+  border-color: var(--line-2);
+}
+html[data-look="paper"] body.in-app .btn-toned {
+  background: color-mix(in srgb, var(--tone, var(--text-3)) 9%, var(--surface));
+}
+html[data-look="paper"] body.in-app .chip {
+  background: var(--surface);
+  border-color: var(--line-2);
+}
+html[data-look="paper"] body.in-app .chip[aria-pressed="true"],
+html[data-look="paper"] body.in-app .chip[aria-selected="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface);
+}
+html[data-look="paper"] body.in-app :is(.input, .field input, .field select, .field textarea) {
+  /* background-color only: a select draws its arrow as a background image. */
+  background-color: var(--surface);
+  border-color: var(--line-2);
+  color: var(--text);
+}
+html[data-look="paper"] body.in-app input[type="checkbox"] {
+  accent-color: var(--world);
+}
+html[data-look="paper"] body.in-app .meter {
+  background: var(--surface-3);
+}
+html[data-look="paper"] body.in-app .meter i {
+  background: var(--tone, var(--world));
+}
+
+/* ===== Sheets, menus, toasts ============================================= */
+
+html[data-look="paper"] body.in-app :is(dialog.sheet, .menu, .look-menu, .toast) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+}
+html[data-look="paper"] body.in-app dialog.sheet::backdrop {
+  background: var(--paper-scrim);
+}
+html[data-look="paper"] .look-opt.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+/* ===== The world's controls ============================================== */
+
+html[data-look="paper"] body.in-app .globe-dock {
+  background: var(--paper-float);
+  border-color: var(--line);
+  box-shadow: var(--shadow-1);
+}
+html[data-look="paper"] body.in-app .gd-btn:hover {
+  background: var(--surface-3);
+}
+
+/* ===== The phone dock: a paper tab bar floating above the page ========== */
+
+@media (max-width: 899px) {
+  html[data-look="paper"] body.in-app .dock {
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom));
+    height: var(--dock-h);
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--paper-float);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--shadow-2);
+  }
+  html[data-look="paper"] body.in-app :is(.dock a, .dock button) {
+    border-radius: 18px;
+    color: var(--text-3);
+  }
+  /* The page you're on: a tinted pill in its own hue behind the icon. */
+  html[data-look="paper"] body.in-app .dock a[aria-current="page"] {
+    color: var(--text);
+    background: color-mix(in srgb, var(--tone, var(--accent)) 14%, transparent);
+  }
+  html[data-look="paper"] body.in-app .dock a[aria-current="page"] .dock-glyph {
+    color: var(--tone, var(--accent));
+  }
+  /* The page scrolls clear of the floating dock. */
+  html[data-look="paper"] body.in-app .stage {
+    padding-bottom: calc(var(--dock-h) + 36px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Without the blur (lite mode, older browsers) the bars are solid cream. */
+html[data-look="paper"][data-lite] body.in-app :is(.bar, .dock, .globe-dock) {
+  background: var(--paper-solid) !important;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-look="paper"] body.in-app :is(.bar, .dock, .globe-dock) {
+    background: var(--paper-solid) !important;
+  }
+}
+
+/* ===== The switcher: Paper's swatch and its cut ========================= */
+
+.look-opt-paper .look-swatch,
+.look-btn[data-now="paper"] .look-swatch {
+  background: #faf7f2;
+  box-shadow: inset 0 0 0 1px rgba(26, 24, 22, 0.14);
+}
+.look-opt-paper .look-swatch i:nth-child(1),
+.look-btn[data-now="paper"] .look-swatch i:nth-child(1) {
+  inset: 30% 16% 16% 16%;
+  border-radius: 5px;
+  background: #fffdf9;
+  box-shadow: 0 3px 6px -2px rgba(60, 40, 20, 0.35);
+}
+.look-opt-paper .look-swatch i:nth-child(2),
+.look-btn[data-now="paper"] .look-swatch i:nth-child(2) {
+  left: 16%;
+  top: 16%;
+  width: 36%;
+  height: 8%;
+  border-radius: 2px;
+  background: #d95d39;
+}
+/* Switching to Paper: a sheet of cream slides up over the swap. */
+.look-cut-paper i:nth-child(1) {
+  background: #faf7f2;
+  animation: cut-paper 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes cut-paper {
+  0% { transform: translateY(100%); }
+  35% { transform: translateY(0); }
+  65% { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
+}
+
+/* ===== Light, Dark, Match device ========================================= */
+
+.mode-picker {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+.mode-picker[hidden] {
+  display: none;
+}
+.mode-opt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  color: var(--text-2);
+  font: 600 13px var(--f-body);
+  cursor: pointer;
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out), transform 180ms var(--ease-spring);
+}
+.mode-opt:active {
+  transform: scale(0.95);
+}
+.mode-opt.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+}
+.mode-opt:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.look-menu .mode-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 8px;
+}
+.look-menu .mode-picker[hidden] {
+  display: none;
+}
+.look-menu .mode-opt {
+  justify-content: center;
+  padding: 0 8px;
+}
+/* Paper's swatch after dark. */
+html[data-mode="dark"] .look-opt-paper .look-swatch,
+html[data-mode="dark"] .look-btn[data-now="paper"] .look-swatch {
+  background: #1e1a16;
+  box-shadow: inset 0 0 0 1px rgba(243, 237, 227, 0.18);
+}
+html[data-mode="dark"] .look-opt-paper .look-swatch i:nth-child(1),
+html[data-mode="dark"] .look-btn[data-now="paper"] .look-swatch i:nth-child(1) {
+  background: #2b251f;
+}

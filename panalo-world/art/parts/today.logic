@@ -1,0 +1,14 @@
+  renderVals() {
+    const ACTIVE = 'today';
+@@TABS@@
+    return {
+      rows: [
+        { time: '17:00', title: 'Football training', meta: '90 min · counts as your hour of movement', dot: '#5FD3A0' },
+        { time: '18:45', title: 'Piano', meta: 'Scales, then one piece · 20 min', dot: '#F5B85C' },
+        { time: '19:30', title: 'Limits and continuity', meta: 'JEE Maths · learn it, then a short check', dot: '#A99CFF' },
+        { time: '22:30', title: 'Sleep', meta: '8 h 30 planned · screens off at 22:00', dot: '#6F8EF0' }
+      ],
+      tabs: TABS
+    };
+  }
+}

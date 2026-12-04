@@ -1,0 +1,54 @@
+  <div style="padding: 2px 16px 0; display: flex; flex-direction: column; gap: 14px;">
+    <div>
+      <p style="margin: 0 0 2px; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #5E574E;">Wed 2 December</p>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 38px; line-height: 1; letter-spacing: -0.035em;">Evening, Alex.</h1>
+      <p style="margin: 6px 0 0; font-family: 'Newsreader', serif; font-style: italic; font-size: 17px; color: #3D3832;">Two things left, and your day is mostly logged already.</p>
+    </div>
+
+    <section aria-labelledby="t-check" style="background: #FFFDF8; border: 2px solid #161412; border-radius: 20px; box-shadow: 4px 4px 0 #161412; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
+      <span style="display: flex; align-items: center; gap: 8px;">
+        <span style="padding: 2px 10px; border: 2px solid #161412; border-radius: 999px; background: #C8EBD2; font-weight: 700; font-size: 12px;">Football</span>
+        <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #5E574E;">ended 18:30 · from your plan</span>
+      </span>
+      <h2 id="t-check" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.1;">{{ checkTitle }}</h2>
+      <sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}">
+        <div role="group" aria-labelledby="t-check" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
+          <sc-for list="{{ outcomes }}" as="o" hint-placeholder-count="3">
+            <button type="button" onClick="{{ o.pick }}" style="min-height: 44px; border: 2px solid #161412; border-radius: 999px; background: {{ o.fill }}; color: #161412; font: 700 14px 'Geist', sans-serif;">{{ o.label }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ logged }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 2px dashed #161412; border-radius: 14px; background: #F6F1E7;">
+          <span style="font-size: 14px;">{{ loggedLine }}</span>
+          <button type="button" onClick="{{ undo }}" style="min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: #B8401C; font: 700 14px 'Geist', sans-serif; text-decoration: underline;">Undo</button>
+        </div>
+      </sc-if>
+    </section>
+
+    <section aria-labelledby="t-mood" style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 id="t-mood" style="margin: 0; font-size: 15px; font-weight: 700;">{{ moodTitle }}</h2>
+      <div role="group" aria-labelledby="t-mood" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;">
+        <sc-for list="{{ moods }}" as="m" hint-placeholder-count="5">
+          <button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 58px; padding: 6px 0; border: 2px solid #161412; border-radius: 16px; background: {{ m.fill }}; box-shadow: {{ m.shadow }}; color: #161412; font: 600 12px 'Geist', sans-serif;">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9 10h.01 M15 10h.01 {{ m.mouth }}"/></svg>
+            {{ m.label }}
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-next" style="background: #FFFDF8; border: 2px solid #161412; border-radius: 20px; box-shadow: 4px 4px 0 #161412; padding: 14px 16px; display: flex; align-items: center; gap: 12px;">
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #5E574E;">Up next · 19:30 · JEE Maths</span>
+        <h2 id="t-next" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.1;">Limits and continuity</h2>
+        <span style="font-size: 13px; color: #5E574E;">Learn it, then a short check · 45 min</span>
+      </span>
+      <a href="Practice.dc.html" style="display: grid; place-items: center; min-width: 84px; min-height: 48px; border: 2px solid #161412; border-radius: 999px; background: #FF6A3D; box-shadow: 3px 3px 0 #161412; font-weight: 700; font-size: 16px; text-decoration: none;">Start</a>
+    </section>
+
+    <div style="display: flex; gap: 8px;">
+      <button type="button" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 2px solid #161412; border-radius: 999px; background: #DCEBF0; color: #161412; font: 600 14px 'Geist', sans-serif;">A breathing minute</button>
+      <button type="button" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 2px solid #161412; border-radius: 999px; background: #FFE066; color: #161412; font: 600 14px 'Geist', sans-serif;">Question of the day</button>
+    </div>
+  </div>

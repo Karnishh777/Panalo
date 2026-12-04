@@ -1,0 +1,54 @@
+  constructor(props) {
+    super(props);
+    this.state = { picked: null };
+  }
+  renderVals() {
+    const ACTIVE = 'practice';
+@@TABS@@
+    const course = (label, on) => ({
+      label, pressed: on ? 'true' : 'false',
+      fill: on ? 'rgba(123,108,246,0.22)' : 'rgba(255,255,255,0.03)',
+      line: on ? 'rgba(169,156,255,0.5)' : 'rgba(255,255,255,0.10)',
+      ink: on ? '#C9C0FF' : '#C9C5D8'
+    });
+    const RIGHT = 'B';
+    const picked = this.state.picked;
+    const answered = picked !== null;
+    const gotIt = picked === RIGHT;
+    const options = [['A', '0.61 s'], ['B', '1.22 s'], ['C', '1.63 s'], ['D', '2.45 s']].map(([letter, text]) => {
+      const showRight = answered && letter === RIGHT;
+      const showWrong = answered && letter === picked && letter !== RIGHT;
+      return {
+        letter, text,
+        pressed: letter === picked ? 'true' : 'false',
+        fill: showRight ? 'rgba(95,211,160,0.16)' : showWrong ? 'rgba(255,122,122,0.14)' : 'rgba(255,255,255,0.03)',
+        line: showRight ? 'rgba(95,211,160,0.6)' : showWrong ? 'rgba(255,122,122,0.55)' : 'rgba(255,255,255,0.12)',
+        opacity: answered && !showRight && !showWrong ? '0.5' : '1',
+        mark: showRight ? 'Right' : showWrong ? 'Yours' : '',
+        markInk: showRight ? '#5FD3A0' : '#FF9A9A',
+        pick: () => { if (this.state.picked === null) this.setState({ picked: letter }); }
+      };
+    });
+    const third = !answered ? { fill: '#7B6CF6', glow: '0 0 8px #7B6CF6' } : gotIt ? { fill: '#5FD3A0', glow: 'none' } : { fill: '#FF9A9A', glow: 'none' };
+    return {
+      courses: [course('JEE Physics', true), course('JEE Maths', false), course('JEE Chemistry', false), course('SAT Math', false), course('SAT Reading and Writing', false)],
+      options,
+      answered,
+      waiting: !answered,
+      verdict: gotIt ? 'Right.' : 'Not quite. Here is the working.',
+      verdictInk: gotIt ? '#5FD3A0' : '#FF9A9A',
+      reset: () => this.setState({ picked: null }),
+      score: !answered ? '1 of 2 right so far' : gotIt ? '2 of 3 right so far' : '1 of 3 right so far',
+      dots: [
+        { fill: '#5FD3A0', glow: 'none' }, { fill: '#FF9A9A', glow: 'none' }, third,
+        { fill: 'rgba(255,255,255,0.15)', glow: 'none' }, { fill: 'rgba(255,255,255,0.15)', glow: 'none' }
+      ],
+      tiles: [
+        { num: '7', label: 'Mistakes to redo', ink: '#FF9A9A' },
+        { num: '12', label: 'Flashcards due', ink: '#C9C0FF' },
+        { num: '1 h', label: 'Mock paper', ink: '#ECEAF4' }
+      ],
+      tabs: TABS
+    };
+  }
+}

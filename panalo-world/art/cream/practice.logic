@@ -1,0 +1,42 @@
+  constructor(props) {
+    super(props);
+    this.state = { picked: null };
+  }
+  renderVals() {
+    const ACTIVE = 'practice';
+@@TABS@@
+    const course = (label, on) => ({ label, pressed: on ? 'true' : 'false', fill: on ? '#161412' : '#FFFDF8', ink: on ? '#F6F1E7' : '#161412' });
+    const RIGHT = 'B';
+    const picked = this.state.picked;
+    const answered = picked !== null;
+    const gotIt = picked === RIGHT;
+    const options = [['A', '0.61 s'], ['B', '1.22 s'], ['C', '1.63 s'], ['D', '2.45 s']].map(([letter, text]) => {
+      const isRight = answered && letter === RIGHT;
+      const isWrong = answered && letter === picked && letter !== RIGHT;
+      return {
+        letter, text,
+        pressed: letter === picked ? 'true' : 'false',
+        fill: isRight ? '#C8EBD2' : isWrong ? '#F9D3DA' : '#FFFDF8',
+        shadow: isRight || isWrong ? '3px 3px 0 #161412' : 'none',
+        opacity: answered && !isRight && !isWrong ? '0.5' : '1',
+        mark: isRight ? 'Right' : isWrong ? 'Yours' : '',
+        pick: () => { if (this.state.picked === null) this.setState({ picked: letter }); }
+      };
+    });
+    const third = !answered ? '#FF6A3D' : gotIt ? '#C8EBD2' : '#F9D3DA';
+    return {
+      courses: [course('JEE Physics', true), course('JEE Maths', false), course('JEE Chemistry', false), course('SAT Math', false), course('SAT Reading and Writing', false)],
+      options, answered, waiting: !answered,
+      verdict: gotIt ? 'Right. Logged to your week.' : 'Not quite. Here is the working.',
+      reset: () => this.setState({ picked: null }),
+      score: !answered ? '1 of 2 right so far' : gotIt ? '2 of 3 right so far' : '1 of 3 right so far',
+      dots: ['#C8EBD2', '#F9D3DA', third, '#FFFDF8', '#FFFDF8'],
+      tiles: [
+        { num: '7', label: 'Mistakes to redo', fill: '#F9D3DA' },
+        { num: '12', label: 'Flashcards due', fill: '#CFE0FF' },
+        { num: '1 h', label: 'Mock paper', fill: '#FFE066' }
+      ],
+      tabs: TABS
+    };
+  }
+}

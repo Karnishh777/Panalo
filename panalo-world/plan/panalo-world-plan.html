@@ -1,0 +1,331 @@
+<title>Panalo World Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column (~70ch) with wide tables allowed to scroll; Panalo's own cream-and-ink system, single light theme by the brand's choice. */
+:root {
+  --page: #FAF7F2; --card: #FFFDF9; --ink: #1A1816; --sub: #6B645B; --line: rgba(26,24,22,0.13);
+  --terra: #D95D39; --terra-ink: #B4431F; --sage: #2D6A4F; --amber: #B45F04; --tint: #F6E3DB; --sagetint: #DDEBE3; --ambertint: #F8E8CC;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--page); color: var(--ink); font: 16px/1.6 var(--sans); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+.read { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1; }
+h2 { font-size: clamp(28px, 4vw, 38px); line-height: 1.1; }
+h3 { font-size: 22px; line-height: 1.2; }
+p { margin: 0; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--terra-ink); }
+a:focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; border-radius: 4px; }
+.eyebrow { font: 600 11.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sub); }
+.eyebrow.t { color: var(--terra-ink); }
+.lede { font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.45; color: var(--sub); max-width: 62ch; }
+.note { color: var(--sub); }
+section { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 16px; }
+.sechead { display: flex; flex-direction: column; gap: 8px; padding-top: 22px; border-top: 1px solid var(--ink); }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(26,24,22,0.04), 0 14px 30px -24px rgba(26,24,22,0.3); }
+.card p, .card li { font-size: 14.5px; }
+.card .why { color: var(--sub); }
+ul.clean { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.locks { display: flex; flex-wrap: wrap; gap: 8px; }
+.lock { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13.5px; }
+.lock i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--terra); }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+th { font: 600 11px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sub); background: #F6F1E8; }
+tr:last-child td { border-bottom: 0; }
+code { font: 500 12.5px var(--mono); background: #F1EADF; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.own { display: inline-block; padding: 1px 8px; border-radius: 999px; font: 600 11px/1.6 var(--mono); letter-spacing: 0.04em; white-space: nowrap; }
+.own.c { background: var(--tint); color: var(--terra-ink); }
+.own.a { background: var(--sagetint); color: var(--sage); }
+.own.b { background: var(--ambertint); color: var(--amber); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font: 600 11px/1.6 var(--mono); background: #EEE8DE; color: var(--sub); white-space: nowrap; }
+pre { margin: 0; overflow-x: auto; background: #F1EADF; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font: 500 12.5px/1.6 var(--mono); }
+pre .c { color: var(--sub); }
+.phase { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.phase:first-child { border-top: 0; }
+.phase .when { font: 600 12px/1.4 var(--mono); color: var(--terra-ink); }
+.phase h3 { font-size: 20px; }
+.done { font-size: 13.5px; color: var(--sub); }
+.ask { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
+.ask b.n { font: 600 22px/1 var(--serif); color: var(--terra-ink); }
+.src li { font-size: 14px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+@media (max-width: 560px) { .phase { grid-template-columns: 1fr; gap: 6px; } }
+@media (prefers-reduced-motion: no-preference) { .card { transition: transform 220ms cubic-bezier(.2,.8,.2,1); } .card:hover { transform: translateY(-2px); } }
+</style>
+
+<div class="wrap">
+
+<header class="stack">
+  <span class="eyebrow t">Final draft · 3 December 2026</span>
+  <h1>Panalo World Plan</h1>
+  <p class="lede">The redesign, the research behind it, and the build: every screen in cream and ink, the Sanctuary as Your Comfy Zone with Your Journey on the rug, and the frontend and backend work to ship it.</p>
+  <p class="read">The screens are on the <a href="https://claude.ai/artifact/GRc7CYw7a6L652sjbU1DJn">Panalo World canvas, version 25</a>. This page is the plan to build them in the real app (the build-less PWA in <code>students/</code> on Supabase), split between Claude and Antigravity as the handoff brief set out.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#locked">What is decided</a><a href="#research">What the research says</a><a href="#screens">Screen by screen</a><a href="#motion">The motion system</a><a href="#frontend">Frontend work</a><a href="#backend">Backend work</a><a href="#order">Order of work</a><a href="#asks">Your decisions</a><a href="#sources">Sources</a>
+  </nav>
+</header>
+
+<section id="locked">
+  <div class="sechead"><span class="eyebrow">1</span><h2>What is decided</h2></div>
+  <div class="locks">
+    <span class="lock"><i></i>Cream editorial only: page #FAF7F2, cards #FFFDF9, ink #1A1816</span>
+    <span class="lock"><i></i>Accents: terracotta, sage, amber. No indigo or purple</span>
+    <span class="lock"><i></i>No dark mode</span>
+    <span class="lock"><i></i>Four focus types at setup: Academic, Athlete, Maker, Balanced</span>
+    <span class="lock"><i></i>Four pillars: Today, Development Hub, All-Time Arena, Sanctuary</span>
+    <span class="lock"><i></i>Sanctuary: Your Comfy Zone, a room you turn with a finger</span>
+    <span class="lock"><i></i>Your Journey: a scrapbook page that writes itself each week</span>
+    <span class="lock"><i></i>No streaks, coins or leaderboards. You against your past self only</span>
+    <span class="lock"><i></i>Nothing in the room is ever taken away</span>
+    <span class="lock"><i></i>SAT and JEE; 20 sports plus Other and None; no mascot</span>
+  </div>
+</section>
+
+<section id="research">
+  <div class="sechead"><span class="eyebrow">2</span><h2>What the research says, and what Panalo does with it</h2>
+    <p class="read note">Articles, studies, regulation and design talks on how teenagers and young adults use apps. One caution from Smashing Magazine applies to all of it: "Gen Z" spans school students and people near thirty, so life stage matters more than the label. Panalo designs for 14 to 18 year olds preparing for exams.</p></div>
+  <div class="grid">
+    <article class="card"><span class="eyebrow">Motivation</span><h3>Autonomy, competence, relatedness</h3>
+      <p class="why">Self-determination theory says lasting motivation comes from these three needs, and reviews find gamification often uses the theory only on the surface.</p>
+      <p>Panalo gives choice everywhere (focus type, locks, energy), shows competence as mastery rather than points, and keeps relatedness private and kind: a parent view later, never a public board.</p></article>
+    <article class="card"><span class="eyebrow">Streaks</span><h3>Streaks run on the fear of losing</h3>
+      <p class="why">A Mobbin study of 859 streak designs is titled "Streaks are about losing", and Smashing's 2026 piece on streak systems opens with their dark side. The fixes they recommend are grace and recovery.</p>
+      <p>Panalo goes further and counts days without chaining them ("Piano on 3 days"). Nothing resets to zero, and nothing is lost by missing a day.</p></article>
+    <article class="card"><span class="eyebrow">Cozy design</span><h3>Safety, abundance, softness</h3>
+      <p class="why">Project Horseshoe's work on coziness rests on those three qualities. Finch grows a bird only when you look after yourself, with no leaderboards.</p>
+      <p>A rough week turns the room's sky to a calm overcast. The lanterns stay on and every piece stays. It clears when sleep comes back.</p></article>
+    <article class="card"><span class="eyebrow">Ownership</span><h3>The IKEA effect</h3>
+      <p class="why">Norton, Mochon and Ariely found people value what they helped build, and the effect fades when the creation is destroyed.</p>
+      <p>The room is built only from what the student did, and never demolished. Each new piece arrives as a parcel the student opens.</p></article>
+    <article class="card"><span class="eyebrow">Starting</span><h3>Endowed progress</h3>
+      <p class="why">Nunes and Drèze showed that a head start on a goal makes people more likely to finish it.</p>
+      <p>A new account starts with a furnished room (desk, lamp, one shelf), with no fake numbers. The first real session lights the lamp.</p></article>
+    <article class="card"><span class="eyebrow">Weeks</span><h3>The fresh start effect</h3>
+      <p class="why">Dai, Milkman and Riis found new weeks and months make people more likely to begin again.</p>
+      <p>Every Monday, Your Journey turns to a clean page and Plan offers a fresh week. A low-energy day replans quietly instead of failing.</p></article>
+    <article class="card"><span class="eyebrow">Look and feel</span><h3>Tactile, handmade, alive</h3>
+      <p class="why">Writing on Gen Z design points to tactility, personalisation and a turn from corporate polish, and the scrapbook-and-sticker style is a live trend. Visual journaling research finds young people prefer quick, visual reflection to written diaries.</p>
+      <p>The look is paper, ink, watercolour, stickers and stamps, with real motion. Your Journey is visual and assembles itself.</p></article>
+    <article class="card"><span class="eyebrow">Premium</span><h3>Small moments carry the experience</h3>
+      <p class="why">Talks on microinteractions argue the small moments separate good products from great ones; premium sites earn the feeling through restraint, type and pacing.</p>
+      <p>One motion system with springs, stamps, page turns and a breathing room. Serif display type, generous space, and one accent per screen.</p></article>
+    <article class="card"><span class="eyebrow">Regulation · UK</span><h3>The Children's Code</h3>
+      <p class="why">Standard 13 forbids nudges that push children to share more data or weaken privacy, and encourages nudges toward wellbeing, such as taking breaks.</p>
+      <p>Privacy is on by default and break suggestions are built in. Panalo never asks for more data than a feature needs.</p></article>
+    <article class="card"><span class="eyebrow">Regulation · India</span><h3>DPDP Act and Rules</h3>
+      <p class="why">Everyone under 18 counts as a child. Verifiable parental consent is required, and tracking, behavioural monitoring and targeted ads aimed at children are barred. The child-data duties apply from around mid-2027.</p>
+      <p>"Caught for you" means only what the student does inside Panalo (timer, ticks, plan). No device tracking and no ads. A consent flow lands before the deadline, with legal review first.</p></article>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="sechead"><span class="eyebrow">3</span><h2>Screen by screen</h2>
+    <p class="read note">What each screen does in the design, and what changed in this round. "Canvas" names the board to build from.</p></div>
+  <div class="tablebox"><table>
+    <thead><tr><th>Screen</th><th>What it does</th><th>New in this round</th><th>Canvas</th></tr></thead>
+    <tbody>
+      <tr><td><b>Setup</b></td><td>Step 2 of 6, "What leads your week?". Four focus cards, with Continue taking the chosen accent. Sports chips include + Other and "None, purely academic".</td><td>Staggered entrance; the cards spring on press.</td><td>Setup</td></tr>
+      <tr><td><b>Today</b></td><td>Greeting, sky line from sleep, Up next card, and a tickable timeline where a DONE stamp lands as you tick.</td><td>Floating paper dock; soft card shadows; rows rise in turn.</td><td>Today</td></tr>
+      <tr><td><b>Today by focus</b></td><td>The same day, led by what the student chose: review queue, training, studio, or whatever is next. A bar shows the week's time split.</td><td>The accent follows the focus into the dock.</td><td>TodayAcademic … TodayBalanced</td></tr>
+      <tr><td><b>Plan</b></td><td>Day/Week, energy Low/Steady/High (Low replans and says what moved), drag handles, and locks to protect blocks.</td><td>Motion system.</td><td>Plan</td></tr>
+      <tr><td><b>Development Hub</b></td><td>Chapter mastery per subject, plus life tracks (5 km, Piano Grade 5, a coding project) that feed My Record.</td><td>Bars fill on entry.</td><td>Hub</td></tr>
+      <tr><td><b>Practice</b></td><td>One question at a time. The working shows after an attempt.</td><td>Motion system.</td><td>Practice</td></tr>
+      <tr><td><b>All-Time Arena</b></td><td>The rematch (September you, 58%, against you now, about 71%), the gauntlet, and records with NEW stamps.</td><td>Stamps thud in.</td><td>Arena</td></tr>
+      <tr><td><b>Your Comfy Zone</b></td><td>A paper diorama room. Drag to turn and tilt, or use the round pad, zoom and reset. Tap a piece to see what built it. Sleep sets the light. The scrapbook lies on the rug.</td><td><b>New.</b> Replaces the campus and the globe.</td><td>Sanctuary, SanctuaryRough</td></tr>
+      <tr><td><b>Your Journey</b></td><td>One page per week: polaroid, ticket stub, pressed leaf, piano keys, sleep stamp and a short story, all caught for the student. Pages turn.</td><td><b>New.</b></td><td>Journey</td></tr>
+      <tr><td><b>A new frame</b></td><td>When a chapter is mastered, a parcel arrives. Open it and a frame rises, ready to hang. "Or leave it for later. It keeps."</td><td><b>New.</b></td><td>Arrival</td></tr>
+      <tr><td><b>Me and My Record</b></td><td>Focus line, My Record that writes itself, caught-for-you rows, privacy, parent view (later), and "Need help now".</td><td>Motion system.</td><td>Me</td></tr>
+      <tr><td><b>Desktop</b></td><td>Sidebar, Today in the middle, and the room, the Arena card and a personal best to the side.</td><td>The live room replaces the campus picture.</td><td>Desktop</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid">
+    <article class="card"><span class="eyebrow t">How the room grows</span>
+      <ul class="clean">
+        <li><b>Study and focus</b> → the desk and its lamp</li>
+        <li><b>Reading</b> → bookshelf spines and the plant</li>
+        <li><b>Sport</b> → kit corner and trophy</li>
+        <li><b>Making</b> → the studio corner: easel and music</li>
+        <li><b>Sleep</b> → light through the window and the lanterns</li>
+        <li><b>Big goals</b> → framed on the wall</li>
+      </ul></article>
+    <article class="card"><span class="eyebrow t">Rules the room keeps</span>
+      <ul class="clean">
+        <li>Pieces only arrive. Nothing is removed for a missed day.</li>
+        <li>Weather is the only thing that changes back, and it clears on its own.</li>
+        <li>Every piece answers "what built this?" with real numbers.</li>
+        <li>Everything can be reached without dragging: place chips, the pad, and the keyboard.</li>
+      </ul></article>
+  </div>
+</section>
+
+<section id="motion">
+  <div class="sechead"><span class="eyebrow">4</span><h2>The motion system</h2>
+    <p class="read note">More motion, as asked, but held to a system so it feels made rather than busy. The same set runs in the canvas and in the app.</p></div>
+  <div class="tablebox"><table>
+    <thead><tr><th>Moment</th><th>What moves</th><th>Timing</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>Entrance</td><td>Each block rises 16 px and fades in, in turn</td><td>680 ms, 70 ms apart, ease-out</td><td>Every screen</td></tr>
+      <tr><td>Press</td><td>Buttons and links squash to 95%</td><td>180 ms spring</td><td>Everywhere</td></tr>
+      <tr><td>Tick</td><td>The check circle pops; DONE stamps down from 2.6× and settles</td><td>250 ms / 560 ms spring</td><td>Today</td></tr>
+      <tr><td>Tab</td><td>The active pill springs in and the icon bobs</td><td>460 ms / 620 ms</td><td>Dock</td></tr>
+      <tr><td>Progress</td><td>Bars fill from zero</td><td>1200 ms, 350 ms delay</td><td>Hub, Sanctuary</td></tr>
+      <tr><td>Turn the room</td><td>The room follows the finger, then springs to rest</td><td>Live; 760 ms settle with a little overshoot</td><td>Your Comfy Zone</td></tr>
+      <tr><td>Pick a piece</td><td>It hops and a pin bobs above it</td><td>760 ms hop; 1.6 s float</td><td>Your Comfy Zone</td></tr>
+      <tr><td>Ambient</td><td>Mug steam, a swaying plant, dust in the sunbeam, twinkling lanterns, drifting rain</td><td>2–7 s loops, slow and low contrast</td><td>Your Comfy Zone</td></tr>
+      <tr><td>Page turn</td><td>The leaf turns over, then stickers pop on one by one</td><td>760 ms turn; pops 60–820 ms apart</td><td>Your Journey</td></tr>
+      <tr><td>Arrival</td><td>The parcel wobbles to invite a tap, the lid flips, paper flies, the frame rises and the stamp lands</td><td>About 2 s, once</td><td>A new frame</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid">
+    <article class="card"><span class="eyebrow">Guard rails</span><ul class="clean">
+      <li>Animate only <code>transform</code> and <code>opacity</code>.</li>
+      <li>With reduced motion on, everything settles at once, the room stops its loops, and the dust is hidden.</li>
+      <li>Loops pause when the tab is hidden or the room is off screen.</li>
+      <li>One orchestrated moment per screen. The rest stays quiet.</li></ul></article>
+    <article class="card"><span class="eyebrow">Budgets</span><ul class="clean">
+      <li>60 fps on a mid-range Android, held while dragging the room.</li>
+      <li>The room is CSS 3D with SVG paper cut-outs: no three.js and no build step.</li>
+      <li>The room adds no more than 40 KB and loads only when the Sanctuary opens.</li></ul></article>
+  </div>
+</section>
+
+<section id="frontend">
+  <div class="sechead"><span class="eyebrow">5</span><h2>Frontend work</h2>
+    <p class="read note">Ownership follows the brief: <span class="own a">Antigravity</span> does the visuals, and <span class="own c">Claude</span> does the models, the wiring into the build-less ES modules, and keeping QA, tests and lint green. <span class="own b">Both</span> means Antigravity draws and Claude wires. Paths are under <code>students/</code>; files marked new do not exist yet.</p></div>
+  <div class="tablebox"><table>
+    <thead><tr><th>#</th><th>Work</th><th>Files</th><th>Owner</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td>F1</td><td>Cream editorial becomes the one look: tokens, card shadow and paper grain. Retire Glass, Signal and Verse if you agree (decision 1)</td><td><code>css/tokens.css</code>, <code>css/looks.css</code>, <code>js/looks.js</code>, <code>js/boot.js</code></td><td><span class="own b">Both</span></td><td>No dark surfaces anywhere; text contrast at least 4.5:1</td></tr>
+      <tr><td>F2</td><td>Motion layer: the moments above, reduced motion, and pausing when hidden</td><td>new <code>css/motion.css</code>, new <code>js/motion.js</code></td><td><span class="own c">Claude</span></td><td>QA covers reduced motion; no layout thrash</td></tr>
+      <tr><td>F3</td><td>Floating paper dock with spring pill; desktop sidebar</td><td><code>index.html</code>, <code>css/looks.css</code></td><td><span class="own a">Antigravity</span></td><td>Tab order right and the current page announced</td></tr>
+      <tr><td>F4</td><td>Setup step: focus type and sports, changeable later in Me</td><td>setup surface, <code>js/model/profile.js</code></td><td><span class="own b">Both</span></td><td>Saved to the profile; Today reorders at once</td></tr>
+      <tr><td>F5</td><td>Today led by focus type: lead card, accent, week split</td><td>Today surface, new <code>js/model/focus.js</code></td><td><span class="own b">Both</span></td><td>Four focus types render from one model; unit tests pass</td></tr>
+      <tr><td>F6</td><td>Plan energy replanning with an explanation line; locks</td><td><code>js/model/plan.js</code></td><td><span class="own c">Claude</span></td><td>Low energy moves work and never touches locked blocks</td></tr>
+      <tr><td>F7</td><td>Hub life tracks: create, log in one tap, milestones to My Record</td><td>Hub surface, new <code>js/model/tracks.js</code></td><td><span class="own b">Both</span></td><td>A track entry appears in My Record wording</td></tr>
+      <tr><td>F8</td><td>Arena: rematch, gauntlet, records from your own history</td><td>Arena surface, new <code>js/model/arena.js</code></td><td><span class="own b">Both</span></td><td>Records are derived, never typed; no other student is shown</td></tr>
+      <tr><td>F9</td><td>Your Comfy Zone room: CSS 3D diorama, drag, pad, zoom, keyboard arrows, place chips, weather from sleep</td><td>new Sanctuary surface, new <code>js/model/room.js</code>, new <code>css/room.css</code></td><td><span class="own a">Antigravity</span> art · <span class="own c">Claude</span> model</td><td>Every piece maps to real numbers; 60 fps; a screen reader gets the list</td></tr>
+      <tr><td>F10</td><td>Your Journey: weekly pages from the chronicle, page turn, keep a page as an image on the device</td><td>new Journey surface, new <code>js/model/journey.js</code> over <code>js/model/chronicle.js</code></td><td><span class="own b">Both</span></td><td>Pages build with no input; nothing is uploaded</td></tr>
+      <tr><td>F11</td><td>Arrival moments for mastery and finished goals; each shown once</td><td><code>discoveries()</code> in <code>js/model/world-model.js</code>, new arrival surface</td><td><span class="own b">Both</span></td><td>"Seen" kept in preferences; can be left for later</td></tr>
+      <tr><td>F12</td><td>Auto-capture replaces manual life chips: ticks in Today and Plan, the focus timer, and track logs</td><td>life-log surface, <code>js/model/daily.js</code></td><td><span class="own c">Claude</span></td><td>No typing needed for a normal day</td></tr>
+      <tr><td>F13</td><td>Accessibility pass: 44 px targets, focus states, room alternative, contrast</td><td>all of the above</td><td><span class="own c">Claude</span></td><td>QA accessibility checks pass</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="backend">
+  <div class="sechead"><span class="eyebrow">6</span><h2>Backend work</h2>
+    <p class="read note">The plain path: derive what can be derived (the room, records, journey pages), and store only what the student chooses or does. Each phase is a root <code>supabase-phase4x.sql</code> file, safe to re-run, with own-row RLS and a verify block like phase 42. None of it is written yet: you see each migration before it runs.</p></div>
+  <div class="tablebox"><table>
+    <thead><tr><th>Phase</th><th>Change</th><th>Why</th><th>Stored or derived</th></tr></thead>
+    <tbody>
+      <tr><td><b>43</b></td><td><code>student_profiles</code> gains <code>focus_type</code> (academic, athlete, maker, balanced; null until chosen), <code>focus_set_at</code> and <code>sports text[]</code> (at most 22, including "other" and "none")</td><td>Setup, Today order, accents</td><td><span class="pill">stored</span></td></tr>
+      <tr><td><b>44</b></td><td>New <code>life_tracks</code> (id, user_id, area, name ≤ 60, unit: time / distance / grade / milestone, target, created_at, archived_at) and <code>track_entries</code> (track_id, user_id, occurred_on, value, note ≤ 140, source)</td><td>Hub tracks, personal bests, My Record</td><td><span class="pill">stored</span></td></tr>
+      <tr><td><b>45</b></td><td><code>activity_log</code> gains <code>source</code> (manual, timer, plan, track; default manual) and an optional <code>track_id</code>; the kind list stays as it is</td><td>Auto-capture without guessing; the room can say what built it</td><td><span class="pill">stored</span></td></tr>
+      <tr><td><b>46</b></td><td>New <code>arena_attempts</code> (id, user_id, kind: rematch / gauntlet, ref, started_at, finished_at, score, out_of)</td><td>The rematch needs a start and a score</td><td><span class="pill">stored</span></td></tr>
+      <tr><td><b>47</b></td><td>New <code>guardian_consents</code> (child user_id, method, verified_at, revoked_at, and a hashed contact only)</td><td>DPDP verifiable parental consent, ahead of mid-2027</td><td><span class="pill">stored</span> · legal review first</td></tr>
+      <tr><td>—</td><td>Room pieces and levels, the weather, records, journey pages, arrivals</td><td>From <code>buildWorld()</code>, the chronicle and <code>discoveries()</code></td><td><span class="pill">derived</span> · "seen" flags in device state</td></tr>
+    </tbody>
+  </table></div>
+  <pre aria-label="Sketch of phase 44"><span class="c">-- Phase 44 sketch: life tracks (proposal, not yet run)</span>
+create table if not exists public.life_tracks (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  area        text not null check (area in ('sport', 'make', 'read', 'other')),
+  name        text not null check (char_length(btrim(name)) between 1 and 60),
+  unit        text not null check (unit in ('time', 'distance', 'grade', 'milestone')),
+  target      numeric check (target is null or target > 0),
+  created_at  timestamptz not null default now(),
+  archived_at timestamptz
+);
+create table if not exists public.track_entries (
+  id          uuid primary key default gen_random_uuid(),
+  track_id    uuid not null references public.life_tracks (id) on delete cascade,
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  occurred_on date not null default current_date,
+  value       numeric check (value is null or value >= 0),
+  note        text check (note is null or char_length(note) &lt;= 140),
+  source      text not null default 'manual' check (source in ('manual', 'timer', 'plan')),
+  created_at  timestamptz not null default now()
+);
+create index if not exists idx_track_entries_user  on public.track_entries (user_id, occurred_on desc);
+create index if not exists idx_track_entries_track on public.track_entries (track_id, occurred_on desc);
+alter table public.life_tracks   enable row level security;
+alter table public.track_entries enable row level security;
+<span class="c">-- own-row policies for select / insert / update / delete, matching the phase 16 tables</span></pre>
+  <div class="grid">
+    <article class="card"><span class="eyebrow">Models to write (pure, tested)</span><ul class="clean">
+      <li><code>room.js</code>: world features to room pieces, levels, "what built it" lines and weather</li>
+      <li><code>focus.js</code>: Today's lead card and order for each focus type</li>
+      <li><code>tracks.js</code>: bests, milestones and My Record lines</li>
+      <li><code>arena.js</code>: the rematch target from past results; records</li>
+      <li><code>journey.js</code>: a week's page from the chronicle</li></ul></article>
+    <article class="card"><span class="eyebrow">Checks on every change</span><ul class="clean">
+      <li>QA on the students app, the unit tests and lint, all green before any push</li>
+      <li>Each migration run against PGlite in tests, then its verify block</li>
+      <li>Export and delete-my-data cover the new tables</li>
+      <li>No row readable by anyone but its owner</li></ul></article>
+  </div>
+</section>
+
+<section id="order">
+  <div class="sechead"><span class="eyebrow">7</span><h2>Order of work</h2>
+    <p class="read note">Each step ships on its own and leaves the app working. Durations are rough estimates for focused work.</p></div>
+  <div>
+    <div class="phase"><span class="when">Step 0<br>this week</span><div class="stack"><h3>Decide and tidy</h3><p>Your four decisions below; commit the Night/Day removal and <code>UPDATE.md</code> waiting in the worktree.</p><p class="done">Done when: the decisions are written into UPDATE.md.</p></div></div>
+    <div class="phase"><span class="when">Step 1<br>~1 week</span><div class="stack"><h3>The look and the motion</h3><p>F1, F2, F3. Cream editorial as the only look, the motion layer and the dock.</p><p class="done">Done when: every existing screen is cream, reduced motion is respected, and QA is green.</p></div></div>
+    <div class="phase"><span class="when">Step 2<br>~1 week</span><div class="stack"><h3>Focus type end to end</h3><p>Phase 43, F4, F5, F6. Setup asks, Today follows, Plan replans by energy.</p><p class="done">Done when: switching focus type in Me changes Today at once.</p></div></div>
+    <div class="phase"><span class="when">Step 3<br>~2 weeks</span><div class="stack"><h3>Your Comfy Zone and Your Journey</h3><p>F9, F10, F11 with <code>room.js</code> and <code>journey.js</code>. The globe and the campus are retired.</p><p class="done">Done when: a real account's room matches its numbers, the journey page builds by itself, and it holds 60 fps.</p></div></div>
+    <div class="phase"><span class="when">Step 4<br>~2 weeks</span><div class="stack"><h3>Tracks, Arena and auto-capture</h3><p>Phases 44 to 46, F7, F8, F12. Manual life chips give way to what is caught.</p><p class="done">Done when: a normal day needs no typing.</p></div></div>
+    <div class="phase"><span class="when">Step 5<br>before mid-2027</span><div class="stack"><h3>Consent and privacy</h3><p>Phase 47 and the guardian flow, after legal review of the DPDP Rules and whether an education exemption applies.</p><p class="done">Done when: an under-18 account stores nothing without a verified guardian.</p></div></div>
+  </div>
+</section>
+
+<section id="asks">
+  <div class="sechead"><span class="eyebrow t">8</span><h2>Your decisions</h2></div>
+  <div class="stack read">
+    <div class="ask"><b class="n">1</b><p><b>Remove the dark looks?</b> The app still ships Glass, Signal and Verse. The brief says no dark mode, so the plan retires all three unless you want one kept.</p></div>
+    <div class="ask"><b class="n">2</b><p><b>Who builds the room?</b> The brief gives visuals to Antigravity. The canvas room is already working CSS 3D, so Claude could port it directly and Antigravity refine the art.</p></div>
+    <div class="ask"><b class="n">3</b><p><b>Keep a journey page as an image?</b> Saved to the device only, never uploaded. Say no if nothing should leave the app for under-18s.</p></div>
+    <div class="ask"><b class="n">4</b><p><b>Commit the waiting work?</b> The Night/Day removal and UPDATE.md are uncommitted on <code>claude/panalo-world</code>.</p></div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="sechead"><span class="eyebrow">9</span><h2>Sources</h2>
+    <p class="read note">Several Gen Z design pieces are agency blogs with unsourced numbers. The plan leans on the studies, the regulators and the better-sourced articles, and quotes no statistics from the rest.</p></div>
+  <ul class="clean src">
+    <li><a href="https://www.smashingmagazine.com/2024/10/designing-for-gen-z/">Designing for Gen Z: expectations and UX guidelines</a> · Smashing Magazine, 2024</li>
+    <li><a href="https://www.smashingmagazine.com/2026/02/designing-streak-system-ux-psychology/">Designing a streak system: the UX and psychology of streaks</a> · Smashing Magazine, 2026</li>
+    <li><a href="https://mobbin.com/blog/streaks-are-about-losing-a-study-of-859-streak-designs">Streaks are about losing: a study of 859 streak designs</a> · Mobbin</li>
+    <li><a href="https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive">Consumer streaks are motivating</a> · INSEAD Knowledge</li>
+    <li><a href="https://medium.com/kitfox-games/designing-for-coziness-d33d2519a59e">Designing for coziness</a> · Kitfox Games</li>
+    <li><a href="https://screenwiseapp.com/media/finch-app">The Finch app</a> · Screenwise</li>
+    <li><a href="https://ics.uci.edu/2025/04/07/how-cozy-gaming-is-taking-mindfulness-mainstream/">How cozy gaming is taking mindfulness mainstream</a> · UC Irvine</li>
+    <li><a href="https://dash.harvard.edu/handle/1/11225131">The IKEA effect: when labor leads to love</a> · Norton, Mochon and Ariely</li>
+    <li><a href="https://www.coglode.com/nuggets/fresh-start-effect">The fresh start effect</a> · summary of Dai, Milkman and Riis</li>
+    <li><a href="https://arxiv.org/html/2508.20585v1">Persode: visual journaling for young people</a> · arXiv</li>
+    <li><a href="https://trends.daisyui.com/trend/scrapbook-sticker-ui/">Scrapbook and sticker UI</a> · daisyUI trends</li>
+    <li><a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/13-nudge-techniques/">Children's Code, standard 13: nudge techniques</a> · UK ICO</li>
+    <li><a href="https://www.orfonline.org/expert-speak/dpdp-rules-and-the-future-of-child-data-safety">DPDP Rules and the future of child data safety</a> · ORF</li>
+    <li><a href="https://www.livelaw.in/articles/dpdp-child-data-rules-demand-edtech-platforms-555317">What DPDP's child-data rules demand from ed-tech platforms</a> · LiveLaw</li>
+    <li><a href="https://www.youtube.com/watch?v=9CEtqnPdWoI">Microinteractions</a> · YouTube</li>
+    <li><a href="https://www.youtube.com/watch?v=OP_mtEG4L1A">Interactions that make a website feel premium</a> · YouTube</li>
+    <li><a href="https://www.youtube.com/watch?v=HrSnHMaWpGA">On microinteractions and feel</a> · YouTube</li>
+    <li><a href="https://www.youtube.com/watch?v=MaGTNpL0RtQ">Designing kind games</a> · YouTube</li>
+    <li><a href="https://www.youtube.com/watch?v=UTCB9oqWidQ">Chicory: a colorful tale (GDC)</a> · YouTube</li>
+  </ul>
+</section>
+
+</div>

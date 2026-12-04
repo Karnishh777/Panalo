@@ -1,0 +1,83 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Desktop.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "Today on a desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 1000
+    },
+    "Me.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Me",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Plan.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Plan",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Practice.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Practice (click an answer)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Today.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Today",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "World.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "World",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-02T10:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "heading": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Panalo World, phase 0: the Glass look as a minimal galaxy. Five tabs, the Earth in World, no streaks, no mascot",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Today.dc.html",
+    "Plan.dc.html",
+    "Practice.dc.html",
+    "World.dc.html",
+    "Me.dc.html",
+    "Desktop.dc.html"
+  ],
+  "pages": [],
+  "title": "Panalo World: minimal galaxy"
+}

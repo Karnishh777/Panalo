@@ -1,0 +1,56 @@
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 8px;">
+    <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 28px; letter-spacing: -0.02em;">Practice</h1>
+    <a href="Practice.dc.html" style="font-size: 13px; color: #A19DB4;">All topics</a>
+  </header>
+  <div style="padding: 0 18px; display: flex; flex-direction: column; gap: 12px;">
+    <div role="group" aria-label="Course" style="display: flex; gap: 6px; overflow: hidden; white-space: nowrap;">
+      <sc-for list="{{ courses }}" as="c" hint-placeholder-count="5">
+        <button type="button" aria-pressed="{{ c.pressed }}" style="flex: none; min-height: 36px; padding: 0 13px; border: 1px solid {{ c.line }}; border-radius: 999px; background: {{ c.fill }}; color: {{ c.ink }}; font: 500 13px 'Geist', sans-serif;">{{ c.label }}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+      <div style="display: flex; flex-direction: column;">
+        <span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 20px; letter-spacing: -0.01em;">Kinematics</span>
+        <span style="font-size: 12px; color: #A19DB4;">38% sure · quick check, 5 questions</span>
+      </div>
+      <span role="img" aria-label="{{ score }}" style="display: flex; gap: 5px;">
+        <sc-for list="{{ dots }}" as="d" hint-placeholder-count="5">
+          <i style="width: 10px; height: 10px; border-radius: 50%; background: {{ d.fill }}; box-shadow: {{ d.glow }};"></i>
+        </sc-for>
+      </span>
+    </div>
+    <section aria-labelledby="q-text" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.11); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #A19DB4;">Question 3 of 5</span>
+      <p id="q-text" style="margin: 0; font-size: 16px; line-height: 1.45;">A ball is thrown straight up at 12 m/s. Taking g = 9.8 m/s², how long does it take to reach the top?</p>
+      <div role="group" aria-labelledby="q-text" style="display: flex; flex-direction: column; gap: 8px;">
+        <sc-for list="{{ options }}" as="o" hint-placeholder-count="4">
+          <button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid {{ o.line }}; border-radius: 14px; background: {{ o.fill }}; opacity: {{ o.opacity }}; color: #ECEAF4; font: 500 15px 'Geist', sans-serif; text-align: left; cursor: pointer;">
+            <span style="width: 24px; height: 24px; flex: none; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600;">{{ o.letter }}</span>
+            <span style="flex: 1; font-family: 'Geist Mono', monospace;">{{ o.text }}</span>
+            <span style="font-size: 12px; font-weight: 600; color: {{ o.markInk }};">{{ o.mark }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08);">
+          <span style="font-weight: 600; color: {{ verdictInk }};">{{ verdict }}</span>
+          <span style="font-size: 13px; color: #C9C5D8;">At the top the ball stops, so v = 0. From v = u − gt: t = u ÷ g = 12 ÷ 9.8 ≈ 1.22 s.</span>
+          <span style="display: flex; gap: 8px;">
+            <button type="button" style="flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: #7B6CF6; color: #FFFFFF; font: 600 14px 'Geist', sans-serif;">Next question</button>
+            <button type="button" onClick="{{ reset }}" style="min-height: 44px; padding: 0 16px; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; background: transparent; color: #ECEAF4; font: 500 14px 'Geist', sans-serif; cursor: pointer;">Try again</button>
+          </span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ waiting }}" hint-placeholder-val="{{ true }}">
+        <span style="font-size: 12px; color: #A19DB4;">Pick an answer. The working shows after you try.</span>
+      </sc-if>
+    </section>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
+        <a href="Practice.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; background: rgba(255,255,255,0.03); text-decoration: none;">
+          <span style="font-family: 'Geist Mono', monospace; font-size: 18px; font-weight: 600; color: {{ t.ink }};">{{ t.num }}</span>
+          <span style="font-size: 12px; color: #A19DB4;">{{ t.label }}</span>
+        </a>
+      </sc-for>
+    </div>
+  </div>
