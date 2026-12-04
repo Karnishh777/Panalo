@@ -1,0 +1,94 @@
+/* Panalo Students — Paper's motion (css/paper.css is the look).
+ *
+ * One system, so it feels made rather than busy:
+ *   Entrance  the page head and each card rise 16px and fade in, in turn
+ *             (680ms, 70ms apart). js/looks.js enter() numbers them (--i).
+ *   Press     buttons, chips and dock tabs squash to 95% on a spring.
+ *   Tick      a task's box pops when it is ticked.
+ *   Tab       the dock's pill springs in behind the page you're on; its
+ *             icon bobs once.
+ *   Progress  meters fill from zero when their page arrives.
+ * Only transform and opacity move. Under reduced motion (the OS setting or
+ * the in-app switch) every one of these stands still.
+ */
+
+/* ===== Entrance ========================================================== */
+
+html[data-look="paper"] .surface.look-enter {
+  animation: paper-in 420ms var(--ease-out) both;
+}
+html[data-look="paper"] .surface.look-enter :is(.s-head, .panel, .pl-spine) {
+  animation: paper-rise 680ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 60ms);
+}
+@keyframes paper-in {
+  from { opacity: 0; }
+}
+@keyframes paper-rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+/* Meters fill from nothing as their page arrives. */
+html[data-look="paper"] .surface.look-enter .meter i {
+  transform-origin: left center;
+  animation: paper-fill 1200ms var(--ease-out) 350ms both;
+}
+@keyframes paper-fill {
+  from { transform: scaleX(0); }
+}
+
+/* ===== Press ============================================================= */
+
+html[data-look="paper"] :is(.btn, .chip, .dock a, .dock button, .bar-nav a) {
+  transition: transform 180ms var(--ease-spring), background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+html[data-look="paper"] :is(.btn, .chip, .dock a, .dock button, .bar-nav a):active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* ===== Tick ============================================================== */
+
+html[data-look="paper"] input[type="checkbox"]:checked {
+  animation: paper-tick 320ms var(--ease-spring);
+}
+@keyframes paper-tick {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* ===== Tab =============================================================== */
+
+@media (max-width: 899px) {
+  html[data-look="paper"] .dock a[aria-current="page"] {
+    animation: paper-pill 460ms var(--ease-spring);
+  }
+  html[data-look="paper"] .dock a[aria-current="page"] .dock-glyph {
+    animation: paper-bob 620ms var(--ease-spring);
+  }
+}
+@keyframes paper-pill {
+  from { background-color: transparent; transform: scale(0.86); }
+}
+@keyframes paper-bob {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+/* ===== Reduced motion ==================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-look="paper"] :is(.surface, .s-head, .panel, .pl-spine, .meter i, input[type="checkbox"], .dock a, .dock-glyph) {
+    animation: none !important;
+  }
+  html[data-look="paper"] :is(.btn, .chip, .dock a, .dock button, .bar-nav a):active {
+    transform: none;
+  }
+}
+html[data-look="paper"][data-motion="reduce"] :is(.surface, .s-head, .panel, .pl-spine, .meter i, input[type="checkbox"], .dock a, .dock-glyph) {
+  animation: none !important;
+}
+html[data-look="paper"][data-motion="reduce"] :is(.btn, .chip, .dock a, .dock button, .bar-nav a):active {
+  transform: none;
+}

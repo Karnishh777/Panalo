@@ -1,0 +1,18 @@
+    const ICON = {
+      today: 'M12 3v2 M12 19v2 M5 12H3 M21 12h-2 M6.3 6.3l1.4 1.4 M16.3 16.3l1.4 1.4 M6.3 17.7l1.4-1.4 M16.3 7.7l1.4-1.4 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+      plan: 'M4 6h16v14H4z M4 10h16 M9 3v5 M15 3v5',
+      practice: 'M6 3h9l3 3v15H6z M9 12l2 2 4-4',
+      world: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18',
+      me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'
+    };
+    const tab = (key, label, href) => {
+      const on = key === ACTIVE;
+      return { label, href, icon: ICON[key], current: on ? 'page' : 'false', fill: on ? '#161412' : 'transparent', ink: on ? '#F6F1E7' : '#161412' };
+    };
+    const TABS = [
+      tab('today', 'Today', 'Today.dc.html'),
+      tab('plan', 'Plan', 'Plan.dc.html'),
+      tab('practice', 'Practice', 'Practice.dc.html'),
+      tab('world', 'World', 'World.dc.html'),
+      tab('me', 'Me', 'Me.dc.html')
+    ];

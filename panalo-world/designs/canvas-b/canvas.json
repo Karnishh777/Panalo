@@ -1,0 +1,198 @@
+{
+  "v": 3,
+  "attachments": {},
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-02T10:00:00Z"
+  },
+  "title": "Panalo World: the whole app, cream editorial",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "designSystems": [],
+  "boards": {
+    "Setup.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Setup: what leads your week? (tap one)",
+      "is_interactive": true
+    },
+    "Today.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today (tick things off)",
+      "is_interactive": true
+    },
+    "Plan.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Plan (energy, lock blocks)",
+      "is_interactive": true
+    },
+    "Hub.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Development Hub",
+      "is_interactive": true
+    },
+    "Practice.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Practice (answer it)",
+      "is_interactive": true
+    },
+    "Arena.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "All-Time Arena (start the rematch)",
+      "is_interactive": true
+    },
+    "Sanctuary.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "The Sanctuary (tap places, change the week)",
+      "is_interactive": true
+    },
+    "Me.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Me and My Record",
+      "is_interactive": true
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 980,
+      "w": 1440,
+      "h": 900,
+      "title": "Today on a desktop",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "TodayAcademic.dc.html": {
+      "x": 0,
+      "y": 2080,
+      "w": 390,
+      "h": 844,
+      "title": "Today, focus: Academic",
+      "is_interactive": true
+    },
+    "TodayAthlete.dc.html": {
+      "x": 470,
+      "y": 2080,
+      "w": 390,
+      "h": 844,
+      "title": "Today, focus: Athlete",
+      "is_interactive": true
+    },
+    "TodayMaker.dc.html": {
+      "x": 940,
+      "y": 2080,
+      "w": 390,
+      "h": 844,
+      "title": "Today, focus: Maker",
+      "is_interactive": true
+    },
+    "TodayBalanced.dc.html": {
+      "x": 1410,
+      "y": 2080,
+      "w": 390,
+      "h": 844,
+      "title": "Today, focus: Balanced",
+      "is_interactive": true
+    },
+    "SanctuaryCampus.dc.html": {
+      "x": 0,
+      "y": 3120,
+      "w": 390,
+      "h": 844,
+      "title": "Sanctuary idea: Campus",
+      "is_interactive": true
+    },
+    "SanctuaryGarden.dc.html": {
+      "x": 470,
+      "y": 3120,
+      "w": 390,
+      "h": 844,
+      "title": "Sanctuary idea: Garden",
+      "is_interactive": true
+    },
+    "SanctuaryRoom.dc.html": {
+      "x": 940,
+      "y": 3120,
+      "w": 390,
+      "h": 844,
+      "title": "Sanctuary idea: Room",
+      "is_interactive": true
+    },
+    "SanctuaryScrapbook.dc.html": {
+      "x": 1410,
+      "y": 3120,
+      "w": 390,
+      "h": 844,
+      "title": "Sanctuary idea: Scrapbook",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Setup.dc.html",
+    "Today.dc.html",
+    "Plan.dc.html",
+    "Hub.dc.html",
+    "Practice.dc.html",
+    "Arena.dc.html",
+    "Sanctuary.dc.html",
+    "Me.dc.html",
+    "Desktop.dc.html",
+    "TodayAcademic.dc.html",
+    "TodayAthlete.dc.html",
+    "TodayMaker.dc.html",
+    "TodayBalanced.dc.html",
+    "SanctuaryCampus.dc.html",
+    "SanctuaryGarden.dc.html",
+    "SanctuaryRoom.dc.html",
+    "SanctuaryScrapbook.dc.html"
+  ],
+  "notes": {
+    "heading": {
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 3680,
+      "kind": "title1",
+      "text": "Panalo World: the whole app in cream and ink. Today, Plan, Hub, Arena and the Sanctuary"
+    },
+    "rowB": {
+      "x": 0,
+      "y": 1940,
+      "w": 240,
+      "maxW": 1800,
+      "kind": "title1",
+      "text": "One Today, four students: the focus shifts the accent and what comes first"
+    },
+    "rowC": {
+      "x": 0,
+      "y": 2980,
+      "w": 240,
+      "maxW": 1800,
+      "kind": "title1",
+      "text": "Four ways to draw the Sanctuary: campus, garden, room, scrapbook"
+    }
+  }
+}

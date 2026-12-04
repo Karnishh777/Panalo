@@ -1,0 +1,27 @@
+  <aside aria-label="Your world and your story" style="padding: 32px 28px; border-left: 2px solid #161412; display: flex; flex-direction: column; gap: 16px;">
+    <section aria-labelledby="d-world" style="display: flex; align-items: center; gap: 16px;">
+      <span role="img" aria-label="Your Earth, turned to the Observatory" style="position: relative; width: 120px; height: 120px; flex: none; border: 2px solid #161412; border-radius: 50%; overflow: hidden; background: url(assets/earth-albedo-1024.jpg) 28% 50% / auto 100%; box-shadow: 5px 5px 0 #161412;">
+        <span style="position: absolute; inset: 0; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.28), transparent 45%), linear-gradient(110deg, transparent 55%, rgba(22,20,18,0.45));"></span>
+        <span style="position: absolute; left: 44%; top: 38%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid #161412; border-radius: 50%; background: #CFE0FF;"></span>
+      </span>
+      <span style="display: flex; flex-direction: column; gap: 4px;">
+        <h2 id="d-world" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px;">The Observatory · Lv 4</h2>
+        <span style="font-size: 13px; color: #3D3832;">Today’s kinematics check brought it 2 h from level 5.</span>
+        <a href="World.dc.html" style="font-weight: 600; font-size: 14px;">Visit your 4 landmarks</a>
+      </span>
+    </section>
+    <section aria-labelledby="d-best" style="background: #FFE066; border: 2px solid #161412; border-radius: 20px; box-shadow: 4px 4px 0 #161412; padding: 12px 16px;">
+      <h2 id="d-best" style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;">Personal best · JEE Physics</h2>
+      <span style="display: flex; align-items: baseline; gap: 10px;"><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px;">80%</span><span style="font-family: 'Geist Mono', monospace; font-size: 13px;">↑ from 60%</span></span>
+      <span style="font-size: 13px;">Kinematics quick check, today at 16:37</span>
+    </section>
+    <section aria-labelledby="d-story" style="background: #FFFDF8; border: 2px solid #161412; border-radius: 20px; box-shadow: 4px 4px 0 #161412; padding: 12px 16px;">
+      <h2 id="d-story" style="margin: 0 0 2px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 18px;">Your story, so far</h2>
+      <sc-for list="{{ story }}" as="s" hint-placeholder-count="3">
+        <div style="display: flex; gap: 10px; padding: 8px 0 2px; border-top: 1.5px dashed rgba(22,20,18,0.2);">
+          <span style="width: 44px; flex: none; font-family: 'Geist Mono', monospace; font-size: 11px; color: #5E574E; padding-top: 3px;">{{ s.day }}</span>
+          <p style="margin: 0; font-family: 'Newsreader', serif; font-size: 15px; line-height: 1.35;">{{ s.text }}</p>
+        </div>
+      </sc-for>
+    </section>
+  </aside>

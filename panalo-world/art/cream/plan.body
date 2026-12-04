@@ -1,0 +1,41 @@
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 8px;">
+    <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: -0.035em;">Plan</h1>
+    <button type="button" style="min-height: 40px; padding: 0 14px; border: 2px solid #161412; border-radius: 999px; background: #FFFDF8; color: #161412; font: 600 13px 'Geist', sans-serif;">Busy today?</button>
+  </header>
+  <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <span style="padding: 4px 10px; border: 2px solid #161412; border-radius: 999px; background: #FFFDF8; font-size: 12px; font-weight: 600;"><b style="font-family: 'Geist Mono', monospace;">8 wk</b> to JEE Main</span>
+      <span style="padding: 4px 10px; border: 2px solid #161412; border-radius: 999px; background: #FFFDF8; font-size: 12px; font-weight: 600;"><b style="font-family: 'Geist Mono', monospace;">14 wk</b> to SAT</span>
+      <span style="padding: 4px 10px; border: 2px dashed rgba(22,20,18,0.45); border-radius: 999px; font-size: 12px; color: #5E574E;">Football season</span>
+    </div>
+    <div role="group" aria-label="This week" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+        <button type="button" aria-pressed="{{ d.pressed }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px; border: 2px solid #161412; border-radius: 14px; background: {{ d.fill }}; color: {{ d.ink }}; font-family: 'Geist', sans-serif;">
+          <span style="font-size: 11px; font-weight: 600;">{{ d.name }}</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 15px; font-weight: 600;">{{ d.num }}</span>
+          <span aria-hidden="true" style="display: flex; gap: 2px;">
+            <i style="width: 6px; height: 6px; border-radius: 50%; border: 1px solid {{ d.ring }}; background: #CFE0FF;"></i>
+            <i style="width: 6px; height: 6px; border-radius: 50%; border: 1px solid {{ d.sportRing }}; background: {{ d.sport }};"></i>
+            <i style="width: 6px; height: 6px; border-radius: 50%; border: 1px solid {{ d.hobbyRing }}; background: {{ d.hobby }};"></i>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <section aria-labelledby="p-day" style="display: flex; flex-direction: column; gap: 6px;">
+      <h2 id="p-day" style="margin: 2px 0; font-size: 14px; font-weight: 700;">Wednesday 2 December</h2>
+      <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="7">
+        <div style="display: flex; gap: 10px; align-items: stretch; opacity: {{ b.opacity }};">
+          <span style="width: 40px; padding-top: 9px; font-family: 'Geist Mono', monospace; font-size: 11px; color: #5E574E;">{{ b.time }}</span>
+          <div style="flex: 1; min-height: {{ b.h }}; padding: 7px 12px; border: 2px {{ b.border }} #161412; border-radius: 14px; background: {{ b.fill }}; display: flex; align-items: center; gap: 8px;">
+            <span style="flex: 1; display: flex; flex-direction: column;">
+              <span style="font-weight: 700; font-size: 13px;">{{ b.title }}</span>
+              <span style="font-size: 11px; color: #3D3832;">{{ b.meta }}</span>
+            </span>
+            <sc-if value="{{ b.done }}" hint-placeholder-val="{{ false }}">
+              <span style="padding: 1px 8px; border: 1.5px solid #161412; border-radius: 999px; background: #FFFDF8; font-size: 11px; font-weight: 700;">logged</span>
+            </sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+  </div>

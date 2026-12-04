@@ -1,0 +1,17 @@
+<rect x="2" y="2" width="354" height="222" rx="6" fill="#FFFDF8" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<rect x="2" y="222" width="354" height="66" rx="6" fill="#E9DCC4" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<rect x="20" y="22" width="86" height="68" fill="#DCEBF0" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><path d="M63 22 V90 M20 56 H106" stroke="#161412" stroke-width="2"/><circle cx="88" cy="40" r="9" fill="#FFE066" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<path d="M236 92 H344" stroke="#161412" stroke-width="4" stroke-linecap="round"/>
+<path d="M248 62 h22 v6 a11 11 0 0 1 -22 0 z M280 66 h18 v5 a9 9 0 0 1 -18 0 z" fill="#C8EBD2" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<path d="M259 79 v7 M289 80 v6 M252 90 h14 M283 90 h12" stroke="#161412" stroke-width="2"/>
+<circle cx="322" cy="78" r="12" fill="#FFFDF8" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><path d="M322 72 l5 4 -2 6 h-6 l-2 -6 z" fill="#161412"/>
+<circle cx="214" cy="118" r="30" fill="#FFE066" opacity="0.45"/>
+<path d="M226 152 h-10 M221 152 V122 L206 108 M196 104 l18 -8 6 14 z" fill="#FFE066" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<rect x="116" y="150" width="138" height="10" fill="#EDE6D8" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><path d="M124 160 V222 M246 160 V222" stroke="#161412" stroke-width="2"/>
+<rect x="134" y="138" width="40" height="12" fill="#CFE0FF" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><rect x="138" y="126" width="34" height="12" fill="#FFFDF8" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<rect x="18" y="138" width="82" height="84" fill="#FFE066" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="166" width="82" height="12" fill="#FFFDF8" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<path d="M30 166 v12 M42 166 v12 M54 166 v12 M66 166 v12 M78 166 v12 M90 166 v12" stroke="#161412" stroke-width="1.5"/>
+<rect x="268" y="206" width="66" height="16" fill="#FFE1C2" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><rect x="274" y="190" width="56" height="16" fill="#FFFDF8" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><rect x="270" y="174" width="60" height="16" fill="#FFE1C2" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="184" cy="258" rx="80" ry="16" fill="#EDE6D8" stroke="#161412" stroke-width="2" stroke-linejoin="round"/>
+<g font-family="Geist Mono, monospace" font-size="11" text-anchor="middle" fill="#161412"><text x="184" y="262">your room</text></g>
+<g opacity="{{ on.study }}"><path d="M214 96 l-8 -12 a10 10 0 1 1 16 0 z" fill="#FF6A3D" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><circle cx="214" cy="79" r="3" fill="#161412"/></g> <g opacity="{{ on.football }}"><path d="M290 50 l-8 -12 a10 10 0 1 1 16 0 z" fill="#FF6A3D" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><circle cx="290" cy="33" r="3" fill="#161412"/></g> <g opacity="{{ on.piano }}"><path d="M59 130 l-8 -12 a10 10 0 1 1 16 0 z" fill="#FF6A3D" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><circle cx="59" cy="113" r="3" fill="#161412"/></g> <g opacity="{{ on.reading }}"><path d="M300 166 l-8 -12 a10 10 0 1 1 16 0 z" fill="#FF6A3D" stroke="#161412" stroke-width="2" stroke-linejoin="round"/><circle cx="300" cy="149" r="3" fill="#161412"/></g>

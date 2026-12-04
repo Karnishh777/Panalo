@@ -1,0 +1,57 @@
+  <header style="display: flex; align-items: center; gap: 12px; padding: 16px 16px 6px;">
+    <span aria-hidden="true" style="width: 48px; height: 48px; border: 2px solid #161412; border-radius: 50%; background: #CFE0FF; box-shadow: 3px 3px 0 #161412; display: grid; place-items: center; font-size: 20px; font-weight: 800;">A</span>
+    <span style="flex: 1; display: flex; flex-direction: column;">
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.03em; line-height: 1.05;">Alex</h1>
+      <span style="font-size: 13px; color: #5E574E;">JEE 2028 · SAT · Football, Piano</span>
+    </span>
+    <a href="Me.dc.html" style="display: grid; place-items: center; min-height: 40px; padding: 0 12px; border: 2px solid #161412; border-radius: 999px; background: #FFFDF8; font-size: 13px; font-weight: 600; text-decoration: none;">My record</a>
+  </header>
+  <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 12px;">
+    <section aria-labelledby="m-story" style="background: #FFFDF8; border: 2px solid #161412; border-radius: 20px; box-shadow: 4px 4px 0 #161412; padding: 12px 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 id="m-story" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 18px;">Your story, so far</h2>
+        <span style="font-size: 12px; color: #5E574E;">written for you</span>
+      </div>
+      <sc-for list="{{ story }}" as="s" hint-placeholder-count="2">
+        <div style="display: flex; gap: 10px; padding: 8px 0 2px;">
+          <span style="width: 42px; flex: none; font-family: 'Geist Mono', monospace; font-size: 11px; line-height: 1.3; color: #5E574E; padding-top: 3px;">{{ s.day }}</span>
+          <p style="margin: 0; font-family: 'Newsreader', serif; font-size: 16px; line-height: 1.35;">{{ s.text }}</p>
+        </div>
+      </sc-for>
+    </section>
+    <section aria-labelledby="m-best" style="background: #FFE066; border: 2px solid #161412; border-radius: 20px; box-shadow: 4px 4px 0 #161412; padding: 10px 14px; display: flex; align-items: center; gap: 12px;">
+      <span style="flex: 1; display: flex; flex-direction: column;">
+        <h2 id="m-best" style="margin: 0; font-size: 12px; font-family: 'Geist Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase;">Personal best · {{ best.what }}</h2>
+        <span style="display: flex; align-items: baseline; gap: 8px;">
+          <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.1;">{{ best.value }}</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 12px;">{{ best.change }}</span>
+        </span>
+        <span style="font-size: 12px;">{{ best.note }}</span>
+      </span>
+      <span style="display: flex; gap: 6px;">
+        <button type="button" aria-label="Previous best" onClick="{{ prevBest }}" style="width: 40px; height: 40px; border: 2px solid #161412; border-radius: 50%; background: #FFFDF8; color: #161412; font: 700 16px 'Geist', sans-serif;">‹</button>
+        <button type="button" aria-label="Next best" onClick="{{ nextBest }}" style="width: 40px; height: 40px; border: 2px solid #161412; border-radius: 50%; background: #FFFDF8; color: #161412; font: 700 16px 'Geist', sans-serif;">›</button>
+      </span>
+    </section>
+    <section aria-labelledby="m-feed" style="background: #FFFDF8; border: 2px solid #161412; border-radius: 20px; box-shadow: 4px 4px 0 #161412; padding: 10px 16px 4px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 id="m-feed" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 18px;">Caught for you today</h2>
+        <button type="button" style="min-height: 32px; border: 0; background: transparent; color: #161412; font: 600 13px 'Geist', sans-serif; text-decoration: underline;">Missed one? Add it</button>
+      </div>
+      <ol style="list-style: none; margin: 2px 0 0; padding: 0;">
+        <sc-for list="{{ feed }}" as="f" hint-placeholder-count="3">
+          <li style="display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1.5px dashed rgba(22,20,18,0.25);">
+            <span aria-hidden="true" style="width: 28px; height: 28px; flex: none; border: 2px solid #161412; border-radius: 9px; background: {{ f.fill }}; display: grid; place-items: center;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#161412" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ f.icon }}"/></svg>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+              <span style="font-weight: 700; font-size: 14px;">{{ f.what }}</span>
+              <span style="font-size: 12px; color: #5E574E;">{{ f.how }}</span>
+            </span>
+            <span style="font-family: 'Geist Mono', monospace; font-size: 12px;">{{ f.amount }}</span>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+    <a href="Me.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid #161412; border-radius: 16px; background: #DCEBF0; font-size: 14px; font-weight: 700; text-decoration: none;"><span>Need help now</span><span aria-hidden="true">→</span></a>
+  </div>

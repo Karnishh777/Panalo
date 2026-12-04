@@ -1,0 +1,36 @@
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 8px;">
+    <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 28px; letter-spacing: -0.02em;">Plan</h1>
+    <button type="button" style="min-height: 40px; padding: 0 14px; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; background: rgba(255,255,255,0.04); color: #ECEAF4; font: 500 13px 'Geist', sans-serif;">Busy today?</button>
+  </header>
+  <div style="padding: 0 18px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid rgba(169,156,255,0.35); border-radius: 999px; font-size: 12px; color: #C9C0FF;"><b style="font-family: 'Geist Mono', monospace; font-weight: 600;">8 wk</b> JEE Main</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid rgba(169,156,255,0.35); border-radius: 999px; font-size: 12px; color: #C9C0FF;"><b style="font-family: 'Geist Mono', monospace; font-weight: 600;">14 wk</b> SAT</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; font-size: 12px; color: #A19DB4;">Term · football season</span>
+    </div>
+    <div role="group" aria-label="This week" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+        <button type="button" aria-pressed="{{ d.pressed }}" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 7px; border: 1px solid {{ d.line }}; border-radius: 14px; background: {{ d.fill }}; color: #ECEAF4; font-family: 'Geist', sans-serif;">
+          <span style="font-size: 11px; color: #A19DB4;">{{ d.name }}</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 15px; font-weight: 600;">{{ d.num }}</span>
+          <span aria-hidden="true" style="display: flex; gap: 2px;">
+            <i style="width: 4px; height: 4px; border-radius: 50%; background: #A99CFF;"></i>
+            <i style="width: 4px; height: 4px; border-radius: 50%; background: {{ d.sport }};"></i>
+            <i style="width: 4px; height: 4px; border-radius: 50%; background: {{ d.hobby }};"></i>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <section aria-labelledby="p-day" style="display: flex; flex-direction: column; gap: 5px;">
+      <h2 id="p-day" style="margin: 2px 0 2px; font-size: 14px; font-weight: 600; color: #A19DB4;">Wednesday 2 December</h2>
+      <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="7">
+        <div style="display: flex; gap: 10px; align-items: stretch;">
+          <span style="width: 40px; padding-top: 9px; font-family: 'Geist Mono', monospace; font-size: 11px; color: #A19DB4;">{{ b.time }}</span>
+          <div style="flex: 1; min-height: {{ b.h }}; padding: 8px 12px; border-radius: 12px; border: 1px {{ b.border }} {{ b.line }}; border-left: 3px solid {{ b.color }}; background: {{ b.fill }}; display: flex; flex-direction: column; justify-content: center;">
+            <span style="font-weight: 600; font-size: 13px;">{{ b.title }}</span>
+            <span style="font-size: 11px; color: #A19DB4;">{{ b.meta }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+  </div>

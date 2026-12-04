@@ -1,0 +1,131 @@
+/* The Comfy Zone's pops (js/room-fx.js, js/room.js): today's battery, flat
+   confetti on a tap, and a sticker that slaps on when a piece levels up. Flat
+   colour and ink edges, no glow. Reduced motion stills all of it
+   (css/room.css). */
+
+/* ---- today's battery ---- */
+.rm-head-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }
+.rm-charge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  background: var(--rm-card);
+  color: var(--text);
+  font: 700 13px var(--f-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rm-charge:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.rm-charge svg { color: var(--text); }
+.rm-cells {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 2px solid var(--rm-edge);
+  border-radius: 5px;
+}
+.rm-cells::after {
+  /* the battery's nub */
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 3px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 0 2px 2px 0;
+  background: var(--rm-edge);
+}
+.rm-cell { width: 5px; height: 11px; border-radius: 1.5px; background: color-mix(in srgb, var(--rm-edge) 12%, transparent); transition: background-color 300ms; }
+.rm-cell.is-lit { background: var(--accent); }
+.rm-cell.is-lit:nth-child(n + 4) { background: #e9a23b; }
+.rm-charge.is-full { background: #f2c14e; color: #1a1816; }
+.rm-charge.is-full svg { color: #1a1816; animation: rm-wiggle 900ms ease-in-out 2; }
+.rm-charge.is-full .rm-cells { border-color: #1a1816; }
+.rm-charge.is-full .rm-cells::after { background: #1a1816; }
+.rm-charge.is-full .rm-cell { background: #1a1816; }
+
+/* ---- confetti, the ring, the sticker ---- */
+.rm-fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.rm-bit {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #1a1816;
+  border-radius: 2px;
+  background: var(--c);
+}
+.rm-bit[data-shape="dot"] { border-radius: 50%; }
+.rm-bit[data-shape="bar"] { width: 16px; height: 6px; border-radius: 3px; }
+.rm-ring {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2.5px solid var(--rm-edge);
+}
+.rm-banner {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+.rm-banner.is-out { animation: rm-peel 320ms ease-in forwards; }
+.rm-banner-word {
+  display: flex;
+  padding: 8px 18px 10px;
+  border: 3px solid #1a1816;
+  border-radius: 16px;
+  background: #f2c14e;
+  color: #1a1816;
+  box-shadow: 6px 6px 0 #1a1816;
+  font: 900 clamp(30px, 6vw, 54px) / 1 var(--f-body);
+  letter-spacing: -0.035em;
+  transform: rotate(-4deg);
+  animation: rm-stamp 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.rm-banner-word span { display: inline-block; animation: rm-drop 380ms cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(120ms + var(--i) * 34ms); }
+.rm-banner small {
+  padding: 5px 12px;
+  border: 2px solid #1a1816;
+  border-radius: 999px;
+  background: #faf7f2;
+  color: #1a1816;
+  box-shadow: 3px 3px 0 #1a1816;
+  font: 700 11.5px var(--f-mono, ui-monospace, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(2deg);
+  animation: rm-pop 360ms 520ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* ---- pieces: hop up on hover, bounce on a level-up ---- */
+.rm-sprite .rm-piece { transition: transform 200ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+@media (hover: hover) {
+  .rm-sprite .rm-piece:hover { transform: translateY(-6px); }
+}
+.rm-piece.is-levelup {
+  filter: drop-shadow(3px 3px 0 #f2c14e);
+  animation: rm-hop 760ms cubic-bezier(0.3, 1.4, 0.5, 1), rm-wiggle 700ms 760ms ease-in-out 2;
+}
+
+/* ---- names drop in ---- */
+.rm-word { display: inline-block; white-space: nowrap; }
+.rm-ch { display: inline-block; animation: rm-letter 360ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+
+/* ---- keyframes ---- */
+@keyframes rm-wiggle { 0%, 100% { transform: none; } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes rm-stamp { from { transform: rotate(-14deg) scale(1.7); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+@keyframes rm-drop { from { transform: translateY(-0.5em); opacity: 0; } }
+@keyframes rm-pop { from { transform: scale(0) rotate(2deg); opacity: 0; } }
+@keyframes rm-peel { to { opacity: 0; transform: translate(-50%, -50%) rotate(6deg) scale(0.85); } }
+@keyframes rm-letter { from { opacity: 0; transform: translateY(0.4em) rotate(6deg); } }

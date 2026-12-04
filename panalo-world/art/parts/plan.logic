@@ -1,0 +1,40 @@
+  renderVals() {
+    const ACTIVE = 'plan';
+@@TABS@@
+    const KIND = {
+      school: { color: '#8E8AA0', fill: 'rgba(142,138,160,0.08)' },
+      study: { color: '#A99CFF', fill: 'rgba(169,156,255,0.10)' },
+      sport: { color: '#5FD3A0', fill: 'rgba(95,211,160,0.10)' },
+      hobby: { color: '#F5B85C', fill: 'rgba(245,184,92,0.10)' },
+      free: { color: 'rgba(255,255,255,0.25)', fill: 'transparent' },
+      sleep: { color: '#6F8EF0', fill: 'rgba(111,142,240,0.10)' }
+    };
+    const block = (time, title, meta, kind, h) => ({
+      time, title, meta, h: h + 'px', ...KIND[kind],
+      border: kind === 'free' ? 'dashed' : 'solid',
+      line: kind === 'free' ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.07)'
+    });
+    const day = (name, num, sport, hobby, on) => ({
+      name, num, pressed: on ? 'true' : 'false',
+      fill: on ? 'rgba(123,108,246,0.22)' : 'rgba(255,255,255,0.03)',
+      line: on ? 'rgba(169,156,255,0.5)' : 'rgba(255,255,255,0.08)',
+      sport: sport ? '#5FD3A0' : 'transparent', hobby: hobby ? '#F5B85C' : 'transparent'
+    });
+    return {
+      days: [
+        day('Mon', '30', true, false, false), day('Tue', '1', false, true, false), day('Wed', '2', true, true, true),
+        day('Thu', '3', false, true, false), day('Fri', '4', true, false, false), day('Sat', '5', true, true, false), day('Sun', '6', false, false, false)
+      ],
+      blocks: [
+        block('07:40', 'School', 'Until 14:30 · home by 15:10', 'school', 40),
+        block('16:25', 'Kinematics', 'JEE Physics · quick check · 10 min', 'study', 40),
+        block('17:00', 'Football training', '90 min · your hour of movement, done', 'sport', 62),
+        block('18:45', 'Piano', 'Scales, then one piece · 20 min', 'hobby', 40),
+        block('19:30', 'Limits and continuity', 'JEE Maths · learn, then check · 45 min', 'study', 48),
+        block('20:15', 'Your time', 'Kept free: a fifth of free time stays yours', 'free', 40),
+        block('22:30', 'Sleep', 'Until 07:00 · 8 h 30', 'sleep', 40)
+      ],
+      tabs: TABS
+    };
+  }
+}

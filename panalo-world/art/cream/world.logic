@@ -1,0 +1,30 @@
+  constructor(props) {
+    super(props);
+    this.state = { at: 'observatory' };
+  }
+  renderVals() {
+    const ACTIVE = 'world';
+@@TABS@@
+    const PLACES = [
+      { key: 'observatory', short: 'Observatory', name: 'The Observatory', level: 4, dot: '#CFE0FF', spin: '28%', toNext: '70%', nextNote: '2 h to Lv 5', builtFrom: 'Built from JEE Physics and Maths practice. Kinematics added a dome on 28 November.' },
+      { key: 'pitch', short: 'The Pitch', name: 'The Pitch', level: 3, dot: '#C8EBD2', spin: '58%', toNext: '45%', nextNote: '4 sessions to Lv 4', builtFrom: 'Built from football training. Tonight’s 90 minutes added a stand.' },
+      { key: 'hall', short: 'Music Hall', name: 'The Music Hall', level: 3, dot: '#FFE066', spin: '80%', toNext: '60%', nextNote: '75 min to Lv 4', builtFrom: 'Built from piano. Five days of scales this week lit the windows.' },
+      { key: 'library', short: 'Library', name: 'The Library', level: 2, dot: '#FFE1C2', spin: '8%', toNext: '30%', nextNote: '1 book to Lv 3', builtFrom: 'Built from reading. Two books this month added a shelf.' }
+    ];
+    const at = PLACES.find(p => p.key === this.state.at) || PLACES[0];
+    return {
+      ...at,
+      beacon: at.dot,
+      globeLabel: 'Your Earth, turned to ' + at.name + ', level ' + at.level,
+      landmarks: PLACES.map(p => {
+        const on = p.key === at.key;
+        return {
+          short: p.short, level: p.level, dot: p.dot, pressed: on ? 'true' : 'false',
+          fill: on ? '#161412' : '#FFFDF8', ink: on ? '#F6F1E7' : '#161412', shadow: on ? 'none' : '3px 3px 0 #161412',
+          pick: () => this.setState({ at: p.key })
+        };
+      }),
+      tabs: TABS
+    };
+  }
+}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Panalo Today on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#161412}a:hover{color:#B8401C}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #F6F1E7; background-image: radial-gradient(rgba(22,20,18,0.07) 1px, transparent 1.2px); background-size: 22px 22px; color: #161412; font-family: 'Geist', system-ui, sans-serif; font-size: 16px; line-height: 1.45;">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 12px;">
+    <span style="display: flex; align-items: center; gap: 8px;">
+      <span style="width: 30px; height: 30px; border: 2px solid #161412; border-radius: 9px; background: #FF6A3D; box-shadow: 2px 2px 0 #161412; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 17px;">p</span>
+      <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 21px;">panalo</span>
+    </span>
+    <span style="display: flex; align-items: center; gap: 8px;">
+      <span style="padding: 5px 10px; border: 2px solid #161412; border-radius: 999px; background: #FFE066; font-family: 'Geist Mono', monospace; font-weight: 600; font-size: 13px;">6 days</span>
+      <button type="button" aria-label="Account" style="width: 44px; height: 44px; border: 2px solid #161412; border-radius: 999px; background: #CFE0FF; font-weight: 700;">A</button>
+    </span>
+  </header>
+
+  <div style="padding: 4px 16px 0; display: flex; flex-direction: column; gap: 18px;">
+    <div>
+      <p style="margin: 0 0 4px; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #5E574E;">Wed 2 December</p>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.035em;">Afternoon, Alex.</h1>
+      <p style="margin: 8px 0 0; font-size: 15px; color: #3D3832;">4 things today, about 55 minutes.</p>
+    </div>
+
+    <section aria-labelledby="pn-h" style="background: #FFFDF8; border: 2px solid #161412; border-radius: 20px; box-shadow: 5px 5px 0 #161412; padding: 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;">
+      <span style="display: flex; gap: 8px; align-items: center;">
+        <span style="padding: 3px 10px; border: 2px solid #161412; border-radius: 999px; background: #CFE0FF; font-weight: 700; font-size: 13px;">Physics</span>
+        <span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #5E574E;">Up next · 16:25</span>
+      </span>
+      <h2 id="pn-h" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.05; letter-spacing: -0.03em;">Ch 2 Kinematics</h2>
+      <p style="margin: 0; font-size: 15px; color: #3D3832;">Quick check: 5 questions, about 10 minutes.</p>
+      <a href="Practice.dc.html" style="align-self: stretch; display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 4px; border: 2px solid #161412; border-radius: 999px; background: #FF6A3D; box-shadow: 3px 3px 0 #161412; font-weight: 700; font-size: 17px; text-decoration: none;">Start the check</a>
+    </section>
+
+    <section aria-labelledby="pp-h" style="background: #FFFDF8; border: 2px solid #161412; border-radius: 20px; box-shadow: 4px 4px 0 #161412; padding: 16px 18px 6px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 id="pp-h" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px;">Later today</h2>
+        <a href="#plan" style="font-weight: 600; font-size: 14px;">The week</a>
+      </div>
+      <ol style="list-style: none; margin: 6px 0 0; padding: 0;">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+          <li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1.5px dashed rgba(22,20,18,0.28);">
+            <span style="width: 44px; font-family: 'Geist Mono', monospace; font-size: 13px; color: #5E574E;">{{ r.time }}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+              <span style="font-weight: 700; font-size: 15px;">{{ r.chapter }}</span>
+              <span style="font-size: 13px; color: #5E574E;">{{ r.task }}</span>
+            </span>
+            <span style="width: 12px; height: 12px; border: 2px solid #161412; border-radius: 999px; background: {{ r.fill }};"></span>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+  </div>
+
+  <nav aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 6px; border: 2px solid #161412; border-radius: 24px; background: #FFFDF8; box-shadow: 4px 4px 0 #161412;">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <a href="{{ t.href }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 16px; background: {{ t.fill }}; color: {{ t.ink }}; font-size: 12px; font-weight: 700; text-decoration: none;">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.icon }}"/></svg>
+        {{ t.label }}
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (label, href, icon, on) => ({ label, href, icon, fill: on ? '#161412' : 'transparent', ink: on ? '#F6F1E7' : '#161412' });
+    return {
+      rows: [
+        { time: '16:40', chapter: 'Ch 1 Atomic structure', task: 'Exam-style question · [4]', fill: '#FFE1C2' },
+        { time: '17:00', chapter: 'Ch 2 Atoms and moles', task: 'Quick check · 5 questions', fill: '#FFE1C2' },
+        { time: '17:15', chapter: 'Ch 3 Dynamics', task: 'Learn it, then a short check', fill: '#CFE0FF' }
+      ],
+      tabs: [
+        tab('Today', 'Phone.dc.html', 'M4 11l8-7 8 7v9H4z M10 20v-5h4v5', true),
+        tab('Practice', 'Practice.dc.html', 'M6 3h9l3 3v15H6z M9 10l2 2 4-4 M9 16h6', false),
+        tab('Topics', 'Topics.dc.html', 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', false),
+        tab('Plan', '#plan', 'M4 6h16v14H4z M4 10h16 M9 3v5 M15 3v5', false),
+        tab('Focus', '#focus', 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l3 2', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
