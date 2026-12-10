@@ -266,9 +266,14 @@ An honest look at the process, by the agent that did most of the work.
    topic, exam-style questions, examiner-report advice and photo marking.
 2. **UI: improve the existing interface** (the owner's decision, 2
    November 2026). A full redesign ("Observatory") was built and then
-   withdrawn; the earlier interface is kept and enhanced instead. **No
-   mascot**: Pan is only the name of the optional AI. Kept from the
-   redesign: the more detailed Earth and the Contact page.
+   withdrawn; the earlier interface is kept and enhanced instead. Kept
+   from the redesign: the more detailed Earth and the Contact page.
+   **Updated 9 December 2026 (the owner):** the original look comes back
+   (v0.3): Pan the mascot, the asteroid wallpaper, rising embers and the
+   subject guardians; the ember-accent rework (PR #91) and the Night and
+   Day looks are removed, leaving Glass, Signal and Verse. The timetable
+   is a few calm subject sessions that adapt to the student, and a
+   session is logged with proof (a question or a photo).
 3. **ICSE and ISC, grades 9 to 12** (CISCE): syllabuses, papers, question
    banks and exam-style questions, as for Cambridge.
 4. **CBSE, classes 9 to 12**: on hold until ICSE/ISC is done.

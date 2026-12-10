@@ -5,6 +5,43 @@ in the app (the More sheet and the landing's footer) comes from
 `students/js/version.js`; bump it together with an entry here, and tag the
 merge commit `students-vX.Y.0`.
 
+## v0.3 — the original look, a calm timetable
+
+The owner asked (9 December 2026) for Panalo's original look back and a
+timetable a student can actually follow.
+
+- **The original look is back** (as at 58a3b94, 29 Oct): Pan, the small
+  star of molten light with a blue scarf (beside the greeting, asleep by
+  your world, in the setup, the block check, Customize, the Plan hero and
+  the landing's cast), the painted asteroid wallpaper, rising embers and
+  the subject guardians. The ember-accent rework of PR #91 is reverted.
+- **Three looks: Glass, Signal, Verse.** Night and Day are removed; a
+  saved Night or Day opens as Glass.
+- **A calm timetable that adapts** (model/sessions.js). A day is two
+  subject sessions on a school day, three on a day off (four on a crash
+  day; one more in exam season), each 20 to 60 minutes of one subject's
+  tasks back to back, on the quarter hour, ten minutes apart. Subjects
+  rotate across the week, the weakest goes first, session length follows
+  how long the student really focuses, and a day eases towards what they
+  really do when it's far below the plan. No schema change.
+- **Sessions on Now and Plan:** one card per session, its tasks as single
+  lines. Layout adapted from Panalo World's Plan screen
+  (panalo-world/art/parts/plan.body).
+- **Show what you did:** a focus block is logged with proof, by answering
+  a question on what was studied or adding a photo taken during it. The
+  photo stays on the device (IndexedDB), shrunk to 1280 px. Minutes are
+  recorded either way; an unproven session only shows "Add proof".
+- **Kind words after a missed day,** adapted from Panalo World's
+  motivation lines (the LINES object in panalo-world/mockup-3d/adapt.js).
+- **A livelier, smoother background:** the wallpaper drifts slowly, embers
+  rise and now and then a small asteroid passes, by default (still with
+  reduced motion or on a struggling device). The WebGL globe keeps its
+  frame rate on slower devices by drawing fewer pixels instead of fewer
+  frames.
+- **Fixes:** no "45%" readiness before a subject is checked; Plan's
+  subject strip keeps whole names; Plan rows no longer wrap to four lines
+  on a phone.
+
 ## v0.2 — in progress
 
 Panalo Students becomes a second brain: it asks once, plans for the

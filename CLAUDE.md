@@ -17,7 +17,9 @@ live site no longer answers `{"error":"pan-not-configured"}`.
 ## Order of work (set by the owner)
 
 1. Finish the Cambridge curriculum. 2. Improve the existing UI section by
-section (no mascot; no full redesign). 3. ICSE/ISC grades
+section (no full redesign). Pan, the painted mascot, is back: the owner
+asked for the original look on 9 Dec 2026 (Pan, the asteroid wallpaper,
+embers, the guardians; looks Glass, Signal and Verse only). 3. ICSE/ISC grades
 9-12. 4. CBSE (on hold until ICSE is done). See STUDENTS-ROADMAP.md §5.
 
 ## Working here
