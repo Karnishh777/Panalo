@@ -23,6 +23,7 @@ import * as PP from "../model/papers.js";
 import { openCustomSyllabus, foundLine } from "../other-subject.js";
 import * as D from "../model/diagnose.js";
 import { art, artImg, onArt, GUARDIANS, guardianOf } from "../art.js";
+import { panArt } from "../pan-art.js";
 import { createEmblem, createAura } from "../motion-art.js";
 import { lifeText } from "../model/world-model.js";
 
@@ -94,7 +95,7 @@ function hero(plan) {
   }
   const fams = [...new Set(profile().subjects.map((s) => guardianOf(s.id)))];
   if (fams.length) return stage(plan, fams);
-  return el("section", { class: "pl-hero", style: `--subj:${colourOf(next.subject)}`, "aria-labelledby": "pl-next" }, [...heroText(plan, next, di)]);
+  return el("section", { class: "pl-hero", style: `--subj:${colourOf(next.subject)}`, "aria-labelledby": "pl-next" }, [...heroText(plan, next, di), panArt("idle", { cls: "pl-pan", size: 120 })]);
 }
 
 // The stage: the student's subjects as a row, small, grey and faint; the

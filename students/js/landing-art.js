@@ -85,6 +85,9 @@ function cast() {
     b.addEventListener("click", () => pick(f, label));
     row.append(b);
   });
+  const pan = artImg("pan-idle", { cls: "cast-pan-img", alt: "Pan, a small star of molten light with a flame crown and a blue scarf" });
+  if (pan) section.querySelector(".cast-pan-art")?.append(pan);
+  else section.querySelector(".cast-pan")?.setAttribute("hidden", "");
   section.hidden = false;
   pick(members[0][0], members[0][1]);
 }

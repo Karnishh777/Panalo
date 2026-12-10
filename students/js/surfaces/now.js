@@ -21,7 +21,8 @@ import { parseQuickAdd } from "../model/quick-add.js";
 import { hasPlan, currentPlan, loadBanks, banksReady, colourOf, focusedToday, worldInput } from "../planner.js";
 import { nextBlock, blockTitle, blockSub, blockTask } from "../model/plan.js";
 import { startBlock } from "../block-check.js";
-import { onArt } from "../art.js";
+import { art, onArt } from "../art.js";
+import { panArt } from "../pan-art.js";
 
 let root;
 let orbitSlot;
@@ -367,9 +368,12 @@ function renderHero() {
   heroEl.querySelector(".climb-ring").prepend(svg);
 }
 
+// Pan beside the greeting: the painting once it has loaded, else the coded one.
+let greetPan = null;
 function render() {
   renderHero();
-  greetEl.replaceChildren(greeting());
+  if (!greetPan || (art("pan-idle") && greetPan.tagName === "CANVAS")) greetPan = panArt("idle", { cls: "greet-pan", size: 64 });
+  greetEl.replaceChildren(greeting(), greetPan);
   renderOrbit();
   renderLog();
 }
@@ -384,10 +388,13 @@ export function mount(section, ctx) {
   const globeCanvas = el("canvas", { class: "orbit-world", role: "img", "aria-label": "Your world. Open World for what shapes it." });
   orbitSlot = el("a", { class: "orbit-wrap", href: "#/world", "aria-label": "Your day and your world" }, [globeCanvas]);
   logEl = el("div", { class: "now-log" });
+  // Idle, Pan dozes beside your world.
+  const sleeper = el("div", { class: "now-sleeper", "aria-hidden": "true" });
+  onArt(() => sleeper.replaceChildren(panArt("sleep", { size: 140 })));
   root.append(
     heroEl,
     el("div", { class: "s-head" }, [el("div", { class: "now-head" }, [el("p", { class: "kicker toned tone-time", text: longDate(new Date()) }), greetEl, subEl, stepEl, captureForm()])]),
-    el("div", { class: "now-grid" }, [el("div", { class: "now-instrument" }, [orbitSlot, el("p", { class: "orbit-legend faint" }, [legend("time", "classes & events"), legend("focus", "focus done"), legend("alert", "deadlines"), legend("hand", "now")])]), logEl])
+    el("div", { class: "now-grid" }, [el("div", { class: "now-instrument" }, [sleeper, orbitSlot, el("p", { class: "orbit-legend faint" }, [legend("time", "classes & events"), legend("focus", "focus done"), legend("alert", "deadlines"), legend("hand", "now")])]), logEl])
   );
   section.append(root);
   try {

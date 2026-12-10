@@ -55,7 +55,9 @@ for (const s of profile.subjects) syllabi[s.id] = load(P.syllabusPath(profile.st
   ok("checks lead to learning later in the week", all.some((b) => b.kind === "learn"));
   ok("every day fits its capacity", plan.every((d) => d.minutes <= d.planned || d === plan[0]), JSON.stringify(plan.map((d) => [d.minutes, d.planned])));
   ok("no subject takes more than half a day", plan.every((d) => ["phy", "chem", "math"].every((s) => d.blocks.filter((b) => b.subject === s).reduce((n, b) => n + b.minutes, 0) <= Math.max(50, d.planned / 2))));
-  ok("days are well used", plan.slice(1).every((d) => d.minutes + d.blocks.length * 5 >= d.planned - 30 && d.minutes <= d.planned), JSON.stringify(plan.map((d) => [d.minutes, d.planned])));
+  // The calm timetable (sessions.test.mjs): two sessions on a school day,
+  // three on a day off, so a long free day is no longer filled end to end.
+  ok("days are well used, within the calm limits", plan.slice(1).every((d) => d.minutes >= Math.min(d.planned, (d.school ? 2 : 3) * 50) * 0.6 && d.minutes <= d.planned), JSON.stringify(plan.map((d) => [d.minutes, d.planned])));
   ok("no topic twice in a day", plan.every((d) => new Set(d.blocks.map((b) => b.subject + b.topic)).size === d.blocks.length));
   ok("blocks have start times, with a break after each long one", plan.every((d) => d.blocks.every((b, i) => i === 0 || b.start >= d.blocks[i - 1].start + d.blocks[i - 1].minutes + (d.blocks[i - 1].minutes >= 25 ? 5 : 0))));
   ok("blocks end before bedtime", plan.every((d) => d.blocks.every((b) => b.start + b.minutes <= d.to + 5)));

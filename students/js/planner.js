@@ -6,6 +6,7 @@ import { store, api, on, emit } from "./store.js";
 import { fromRow, toRow } from "./model/profile.js";
 import * as L from "./model/learner.js";
 import * as P from "./model/plan.js";
+import { habitsOf } from "./model/sessions.js";
 import * as R from "./model/rules.js";
 import { startOfDay, DAY } from "./model/time.js";
 import { stageOf, subjectName } from "./model/subjects.js";
@@ -133,7 +134,7 @@ export function missedYesterday(now = Date.now()) {
 /** The plan for the next `days` days, from now. */
 export function currentPlan({ now = Date.now(), days = 7 } = {}) {
   if (!hasPlan()) return [];
-  return P.buildPlan({ profile: profile(), syllabi: syllabi(), topics: topicStates(), pace: paceOf(), events: store.events, doneToday: focusedToday(now), now, days, rules: planRules(now), papersDone: papersDone() });
+  return P.buildPlan({ profile: profile(), syllabi: syllabi(), topics: topicStates(), pace: paceOf(), events: store.events, doneToday: focusedToday(now), now, days, rules: planRules(now), papersDone: papersDone(), habits: habitsOf(store.sessions, now) });
 }
 
 /** A past paper's result is titled "Paper 5 · …" (past-paper.js). */

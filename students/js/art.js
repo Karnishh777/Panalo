@@ -1,7 +1,8 @@
-// The painted art (v0.2). The AI-made pictures were removed on 2 November
-// 2026 (the owner keeps a copy), so there is none: every place that showed
-// art uses its plain fallback (an emblem, a colour). The lookups stay so
-// real photographs can be listed here again later.
+// The painted art (v0.2): Pan the mascot, the subject guardians, their
+// scenes and the wallpapers -- bitmaps made from students/assets/art/
+// PROMPTS.md by tools/art/process.py. manifest.json lists what exists; the
+// app asks only for those, and every place that shows art has a plain
+// fallback, so a missing image never leaves a hole.
 const BASE = "assets/art/";
 let have = null;
 let sizes = {};
@@ -11,7 +12,9 @@ const listeners = new Set();
 /** Load the manifest once; resolves when known. */
 export function loadArt() {
   if (have) return Promise.resolve(have);
-  loading ??= Promise.resolve({ files: [] })
+  loading ??= fetch(`${BASE}manifest.json`, { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : { files: [] }))
+    .catch(() => ({ files: [] }))
     .then((j) => {
       have = new Set(Array.isArray(j.files) ? j.files : []);
       sizes = j.sizes && typeof j.sizes === "object" ? j.sizes : {};
@@ -28,7 +31,7 @@ export function onArt(fn) {
   loadArt();
 }
 
-/** The URL of an image by its name ("wall-wide"), or null if it isn't there. */
+/** The URL of an image by its name ("pan-cheer"), or null if it isn't there. */
 export function art(name) {
   return have?.has(name) ? `${BASE}${name}.webp` : null;
 }
