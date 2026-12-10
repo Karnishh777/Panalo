@@ -14,6 +14,7 @@ import * as P from "./model/plan.js";
 import { questionsFor, topicName, nameOf, stateOf, saveTopic, savePace, colourOf, currentPlan } from "./planner.js";
 import { openPastPaper, openPaperMarks } from "./paper-sheets.js";
 import { panArt } from "./pan-art.js";
+import { saveProof } from "./proof.js";
 import { openTopical, openExamQuestions } from "./exam-questions.js";
 
 const COUNT = { check: 5, review: 3, practice: 3, learn: 3 };
@@ -47,8 +48,10 @@ const dayName = (ms) => {
  * @param {number} [o.minutes]   focus minutes already recorded for it (learn/practice)
  * @param {string} [o.sessionId] the focus session it closes, to note coverage on
  * @param {Function} [o.onDone]
+ * @param {boolean} [o.noQuestions] proven by a photo already: only how it went
+ * @param {string|null} [o.proofFor] the session its answers prove (proof.js)
  */
-export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone } = {}) {
+export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone, noQuestions = false, proofFor = null } = {}) {
   // A timed past paper ends in its marks, not a few questions.
   if (block.kind === "paper") return openPaperMarks(block.subject, String(block.topic).replace(/^paper-/, ""));
   // A timed topical set ends in marking its answers with the scheme.
@@ -57,7 +60,7 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone } 
   const own = block.topic === "*";
   // Unseen questions first, then the ones asked longest ago (phase 41). A
   // small bank asks fewer at a time, so it lasts longer between repeats.
-  const bank = own ? [] : questionsFor(block.subject, block.topic);
+  const bank = own || noQuestions ? [] : questionsFor(block.subject, block.topic);
   const want = Math.min(COUNT[block.kind] || 3, bank.length <= 4 ? 2 : bank.length <= 8 ? 3 : 5);
   const questions = own ? [] : L.pickQuestions(bank, stateOf(block.subject, block.topic).asked, want, Date.now());
   const answers = [];
@@ -173,6 +176,11 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone } 
       }
     } else {
       showToast("Your progress can't be saved here yet.");
+    }
+    // Answering the check is this session's proof (proof.js).
+    if (proofFor && answers.length) {
+      const r = await saveProof({ sessionId: proofFor, kind: "question", correct: answers.some((a) => a.correct) });
+      if (r.error) console.warn("Proof not kept", r.error);
     }
     summary(before, t, lead);
   }

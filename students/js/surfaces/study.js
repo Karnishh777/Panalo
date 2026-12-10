@@ -15,7 +15,9 @@ import { loadTimer, saveTimer, onTimer, settleTimer, recordSession } from "../ti
 import { SOUNDS, playAmbient, setVolume, chime, currentSound } from "../ambient.js";
 import { startOfDay, startOfWeek, addDays, formatMinutes, clockTime, DAY, relTime, dayKey } from "../model/time.js";
 import { openBlockCheck } from "../block-check.js";
-import { loadBanks, nameOf, topicName, colourOf } from "../planner.js";
+import { openProof, loadProofs, proofs } from "../proof.js";
+import { needsProof } from "../model/proof.js";
+import { loadBanks, nameOf, topicName, colourOf, questionsFor } from "../planner.js";
 import { KINDS, chapterOf } from "../model/plan.js";
 import { openTopical } from "../exam-questions.js";
 
@@ -182,11 +184,34 @@ async function endEarly() {
       if (timer.block && row.focused_minutes >= 5) {
         const was = timer;
         update(T.idle());
-        return openBlockCheck(was.block, { minutes: row.focused_minutes, sessionId: sessionFor(was)?.id });
+        return proveBlock(was.block, row.focused_minutes, sessionFor(was)?.id);
       }
     } else showToast("Under a minute — nothing recorded.", "");
   }
   update(T.idle());
+}
+
+// A planned block ends in its proof (proof.js): its check's questions, or a
+// photo of the work and then only how it went. Without questions to ask
+// (own work, a topic with no bank), a photo is the way.
+function proveBlock(block, minutes, sessionId) {
+  const check = (extra = {}) => openBlockCheck(block, { minutes, sessionId, proofFor: sessionId, ...extra });
+  const hasQuestions = block.topic !== "*" && questionsFor(block.subject, block.topic).length > 0;
+  openProof({
+    sessionId,
+    block,
+    onQuestion: hasQuestions ? () => check() : null,
+    onDone: (kind) => {
+      if (kind === "photo") check({ noQuestions: true });
+      renderHistory();
+    },
+  });
+}
+
+/** "Show what you did" for a free session, if it can still be proven. */
+function proveButton(session, subject) {
+  if (!session || !needsProof(session, proofs(), Date.now())) return null;
+  return el("button", { type: "button", class: "btn btn-quiet btn-sm proof-add", text: "Show what you did", onClick: (e) => { e.currentTarget.remove(); openProof({ sessionId: session.id, subject: subject || session.subject, onDone: () => renderHistory() }); } });
 }
 
 let finishing = false;
@@ -215,7 +240,7 @@ async function finishOnce() {
   if (was.phase === "focus" && was.block) {
     // A planned block: its check, then the plan moves on by itself.
     noticeEl.replaceChildren(el("p", { class: "study-notice-text" }, [el("b", { text: `${formatMinutes(Math.round(was.plannedMs / 60000))} on ${topicName(was.block.subject, was.block.topic)} — added to your world.` })]));
-    openBlockCheck(was.block, { minutes: Math.round(was.plannedMs / 60000), sessionId: sessionFor(was)?.id });
+    proveBlock(was.block, Math.round(was.plannedMs / 60000), sessionFor(was)?.id);
     return;
   }
   if (was.phase === "focus") {
@@ -228,6 +253,7 @@ async function finishOnce() {
         p ? ` Block ${p.done} of ${p.total}.` : "",
         allDone ? " That's the plan, kept." : " Rest your eyes for a few minutes.",
       ]),
+      proveButton(sessionFor(was), was.subject),
       reflection(),
       el("div", { class: "chips" }, [
         more ? null : el("button", { type: "button", class: "btn btn-primary btn-sm", text: `Rest ${planFor("rest")} min`, onClick: () => begin("rest") }),
@@ -537,9 +563,18 @@ function renderHistory() {
       : null,
     focusMap(),
     todays.length
-      ? el("ul", { class: "log hist-log" }, todays.map((s) => el("li", {}, [el("span", { class: "t", text: clockTime(s.started_at) }), el("span", { text: `${formatMinutes(s.focused_minutes)}${s.subject ? ` · ${s.subject}` : ""}${s.completed ? "" : " · ended early"}` })])))
+      ? el("ul", { class: "log hist-log" }, todays.map((s) => el("li", {}, [el("span", { class: "t", text: clockTime(s.started_at) }), el("span", { text: `${formatMinutes(s.focused_minutes)}${s.subject ? ` · ${s.subject}` : ""}${s.completed ? "" : " · ended early"}` }), proofMark(s)])))
       : el("p", { class: "faint", text: "No sessions yet today." }),
   ].filter(Boolean));
+}
+
+// Each of today's sessions: proven (a question or a photo), or a quiet
+// "add proof" while it still can be. Never a red mark.
+function proofMark(s) {
+  const p = proofs().get(s.id);
+  if (p) return el("span", { class: "proof-mark", title: p.kind === "photo" ? "Proven with a photo" : "Proven with a question", text: p.kind === "photo" ? "✓ photo" : "✓ answered" });
+  if (!needsProof(s, proofs(), Date.now())) return null;
+  return el("button", { type: "button", class: "link-btn proof-later", text: "Add proof", onClick: () => openProof({ sessionId: s.id, subject: s.subject, onDone: () => renderHistory() }) });
 }
 
 // Twelve weeks of focus, a square a day, deeper for more minutes. A picture
@@ -679,6 +714,8 @@ export function mount(section, ctx) {
   renderBlock();
   renderTasks();
   renderHistory();
+  // Which of today's sessions are proven: kept on this device (proof.js).
+  loadProofs().then(() => historyEl && renderHistory());
   renderControls();
   draw();
   unsubs.push(
