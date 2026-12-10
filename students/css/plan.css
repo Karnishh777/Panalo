@@ -1829,9 +1829,18 @@ html[data-look="glass"] body.in-app .pl-subject-toggle .pl-ready .num {
   font-size: 18px;
 }
 @media (max-width: 560px) {
+  /* A phone: the name gets the width; how ready sits under it. */
   .pl-subject-toggle {
-    grid-template-columns: minmax(0, 1fr) 96px 16px;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    gap: 8px 10px;
+  }
+  .pl-subject-toggle .pl-ready {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .pl-subject-toggle .pl-chev {
+    grid-column: 2;
+    grid-row: 1;
   }
   .pl-tab {
     padding: 0 14px;

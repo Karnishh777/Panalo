@@ -235,7 +235,7 @@ function dayTile(d, k, most) {
   const load = d.off || !d.blocks.length ? 0 : Math.max(0.08, (d.minutes || 0) / most);
   return [
     el("span", { class: "pl-tile-top" }, [
-      el("small", { class: "pl-tile-name", text: k === 0 ? "Tomorrow" : date.toLocaleDateString(undefined, { weekday: "short" }) }),
+      el("small", { class: "pl-tile-name", title: k === 0 ? "Tomorrow" : null, text: date.toLocaleDateString(undefined, { weekday: "short" }) }),
       el("b", { class: "pl-tile-date num", text: String(date.getDate()) }),
     ]),
     el("span", { class: "pl-tile-dots", "aria-hidden": "true" }, subjects.map((id) => el("i", { style: `--subj:${colourOf(id)}` }))),
@@ -259,6 +259,7 @@ function week(plan) {
           class: "pl-day-chip",
           "data-weekday": String(d.weekday),
           "aria-pressed": String(shown.has(d.weekday)),
+          "aria-label": `${k === 0 ? "Tomorrow" : new Date(d.date).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}: ${d.off ? "off" : d.blocks.length ? formatMinutes(d.minutes) : "free"}`,
           onClick: () => {
             if (shown.has(d.weekday)) shown.delete(d.weekday);
             else shown.add(d.weekday);
