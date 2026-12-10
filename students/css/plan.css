@@ -1886,3 +1886,151 @@ html[data-look="glass"] body.in-app .pl-subject-toggle .pl-ready .num {
     flex: 0 0 auto;
   }
 }
+
+/* ===== The stage with the paintings (plan.js stage, 10 Dec 2026) ======== */
+/* One guardian at a time, framed like a poster: cropped by the card at the
+   bottom and fading into the dark at its feet and towards the words, so
+   the cut-out never shows an edge against nothing. No glow, no lightning
+   laid over it. The others wait as round portraits to choose from. */
+.st-right {
+  position: relative;
+  align-self: stretch;
+  min-height: 340px;
+}
+.st-figure {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 92%), linear-gradient(to right, transparent 0%, #000 22%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 50%, transparent 92%), linear-gradient(to right, transparent 0%, #000 22%);
+  mask-composite: intersect;
+}
+.st-fig {
+  position: absolute;
+  bottom: -12%;
+  left: 54%;
+  height: 102%;
+  width: auto;
+  max-width: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px) scale(0.98);
+  filter: saturate(0.86) contrast(1.04) brightness(0.94) drop-shadow(0 26px 30px rgba(0, 0, 0, 0.6));
+  transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.st-fig.on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.st-faces {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.st-faces::-webkit-scrollbar {
+  display: none;
+}
+.st-face {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  cursor: pointer;
+}
+.st-face-pic {
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--g) 20%, #0b0d14);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.st-face-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 4%;
+  transform: scale(1.9);
+  transform-origin: 50% 14%;
+  filter: grayscale(0.7) brightness(0.75);
+  transition: filter 0.25s ease;
+}
+.st-face .st-name {
+  max-width: 76px;
+  overflow: hidden;
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 0.25s ease;
+}
+.st-face:hover .st-face-img,
+.st-face.on .st-face-img {
+  filter: none;
+}
+.st-face:hover .st-name,
+.st-face.on .st-name {
+  color: var(--text);
+}
+.st-face:hover .st-face-pic {
+  transform: translateY(-2px);
+}
+.st-face.on .st-face-pic {
+  box-shadow: inset 0 0 0 2px var(--g), 0 6px 16px -6px rgba(0, 0, 0, 0.8);
+  transform: translateY(-2px);
+}
+.st-face:focus-visible {
+  outline: none;
+}
+.st-face:focus-visible .st-face-pic {
+  box-shadow: inset 0 0 0 2px var(--g), 0 0 0 3px var(--text);
+}
+@media (max-width: 760px) {
+  .st-right {
+    order: -1;
+    min-height: 330px;
+  }
+  .st-figure {
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 74%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 74%);
+  }
+  .st-fig {
+    left: 50%;
+    bottom: -18%;
+    height: 108%;
+  }
+  .st-faces {
+    justify-content: flex-start;
+    gap: 10px;
+    bottom: 6px;
+  }
+  .st-face-pic {
+    width: 42px;
+    height: 42px;
+  }
+  .st-face .st-name {
+    max-width: 62px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-fig,
+  .st-face-pic,
+  .st-face-img {
+    transition: none;
+  }
+}

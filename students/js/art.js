@@ -41,7 +41,7 @@ export const GUARDIANS = {
   physics: "#9ad8ff",
   chemistry: "#ffc47a",
   biology: "#7ee2a8",
-  maths: "#b59cff",
+  maths: "#ff8170", // coral; was lavender until violet went (10 Dec 2026)
   computing: "#ff9db0",
   commerce: "#e7d19b",
   words: "#8fe3e0",

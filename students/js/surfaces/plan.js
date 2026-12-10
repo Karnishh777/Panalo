@@ -29,6 +29,7 @@ import { createEmblem, createAura } from "../motion-art.js";
 import { lifeText } from "../model/world-model.js";
 import { kindLine } from "../model/kind-lines.js";
 import { ring } from "../rings.js";
+import { setSky } from "../nebula.js";
 
 let root;
 let body;
@@ -97,20 +98,23 @@ function hero(plan) {
   const di = plan.findIndex((d) => d.blocks.length);
   const next = di >= 0 ? plan[di].blocks[0] : null;
   if (!next) {
+    setSky(null);
     return el("section", { class: "pl-hero quiet" }, [el("p", { class: "pl-hero-kicker faint", text: "This week" }), el("p", { class: "pl-hero-title", text: "Nothing to plan this week." })]);
   }
+  setSky(guardianOf(next.subject));
   const fams = [...new Set(profile().subjects.map((s) => guardianOf(s.id)))];
   if (fams.length) return stage(plan, fams);
   return el("section", { class: "pl-hero", style: `--subj:${colourOf(next.subject)}`, "aria-labelledby": "pl-next" }, [...heroText(plan, next, di), panArt("idle", { cls: "pl-pan", size: 120 })]);
 }
 
-// The stage: the student's subjects as a row, small, grey and faint; the
-// chosen one steps forward large and in colour, with its glow, its scene
-// and its own effect (circuits carrying data for computing, arcs for
-// physics ...), and its subject's next block sits beside it. With the guardian paintings (art.js) the row
-// is a lineup of portraits; without them, the chosen subject's coded
-// emblem (motion-art.js) plays large above a strip of small ones. Left
-// and right (or a tap) move along the row.
+// The stage: the chosen subject's guardian stands in its scene, framed
+// like a poster and fading into the dark, with its subject's next block
+// beside it; the student's other subjects wait as round portraits below.
+// Choosing one turns the sky behind the app to that subject's nebula
+// (nebula.js). No painted-on glow or lightning over the figure: the owner
+// found the cut-outs and the glow "too AI-ish" (10 Dec 2026). Without the
+// paintings, the chosen subject's coded emblem (motion-art.js) plays large
+// above a strip of small ones. Left and right (or a tap) move along.
 function stage(plan, fams) {
   const flat = plan.flatMap((d, di) => d.blocks.map((b, bi) => ({ b, di, bi })));
   const firstFor = (f) => flat.find((x) => guardianOf(x.b.subject) === f);
@@ -121,23 +125,25 @@ function stage(plan, fams) {
   const sceneB = el("div", { class: "st-scene" });
   let front = sceneA;
   const info = el("div", { class: "st-info" });
-  const row = el("div", { class: `st-lineup${painted ? "" : " strip"}`, role: "toolbar", "aria-label": "Your subjects" });
+  const row = el("div", { class: painted ? "st-faces" : "st-lineup strip", role: "toolbar", "aria-label": "Your subjects" });
   const feature = painted ? null : el("div", { class: "st-feature", "aria-hidden": "true" });
-  const right = el("div", { class: "st-right" }, [feature, row].filter(Boolean));
+  const figure = painted ? el("div", { class: "st-figure", "aria-hidden": "true" }, fams.map((f) => artImg(`guardian-${f}`, { cls: "st-fig" }))) : null;
+  const right = el("div", { class: "st-right" }, [feature, figure, row].filter(Boolean));
   const root = el("section", { class: "pl-stage", "aria-labelledby": "pl-next" }, [sceneA, sceneB, info, right]);
   const big = new Map();
   let playing = null;
-  const aura = createAura({ always: lively });
+  const aura = painted ? null : createAura({ always: lively });
   const pick = (f, focus = false) => {
     sel = f;
     root.style.setProperty("--subj", GUARDIANS[f]);
+    setSky(f);
     for (const btn of row.children) {
       const on = btn.dataset.f === f;
       btn.classList.toggle("on", on);
       btn.setAttribute("aria-pressed", String(on));
       if (on && focus) btn.focus();
-      if (on && painted) btn.append(aura.canvas);
     }
+    figure?.querySelectorAll(".st-fig").forEach((img, i) => img.classList.toggle("on", fams[i] === f));
     if (feature) {
       if (!big.has(f)) big.set(f, createEmblem(f, GUARDIANS[f], { width: 300, height: 260 }));
       playing?.setActive(false);
@@ -145,7 +151,7 @@ function stage(plan, fams) {
       playing.setActive(true);
       feature.replaceChildren(playing.canvas, aura.canvas);
     }
-    aura.show(f, GUARDIANS[f]);
+    aura?.show(f, GUARDIANS[f]);
     const src = art(`scene-${f}`);
     const back = front === sceneA ? sceneB : sceneA;
     back.style.backgroundImage = src ? `url("${src}")` : "";
@@ -170,7 +176,7 @@ function stage(plan, fams) {
         "button",
         {
           type: "button",
-          class: "st-guard",
+          class: painted ? "st-face" : "st-guard",
           "data-f": f,
           style: `--g:${GUARDIANS[f]};--i:${i};--n:${fams.length}`,
           "aria-label": subj,
@@ -181,7 +187,7 @@ function stage(plan, fams) {
             if (k !== fams.indexOf(f) && fams[k]) (e.preventDefault(), pick(fams[k], true));
           },
         },
-        [painted ? artImg(`guardian-${f}`, { cls: "st-img" }) : el("span", { class: "st-emblem" }, [createEmblem(f, GUARDIANS[f], { width: 64, height: 64 }).canvas]), painted ? null : el("small", { class: "st-name", text: labelOf(f, names) })]
+        [painted ? el("span", { class: "st-face-pic" }, artImg(`guardian-${f}`, { cls: "st-face-img" })) : el("span", { class: "st-emblem" }, [createEmblem(f, GUARDIANS[f], { width: 64, height: 64 }).canvas]), el("small", { class: "st-name", text: labelOf(f, names) })]
       )
     );
   });
@@ -238,7 +244,7 @@ function dayTile(d, k, most) {
   const load = d.off || !d.blocks.length ? 0 : Math.max(0.08, (d.minutes || 0) / most);
   return [
     el("small", { class: "pl-tile-name", title: k === 0 ? "Tomorrow" : null, text: date.toLocaleDateString(undefined, { weekday: "short" }) }),
-    ring({ value: load, size: 46, stroke: 5, colour: d.off ? "var(--text-3)" : "var(--orbit)", inner: el("b", { class: "pl-tile-date num", text: String(date.getDate()) }) }),
+    ring({ value: load, size: 46, stroke: 5, colour: d.off || !d.blocks.length ? "var(--text-3)" : colourOf(d.blocks[0].subject), inner: el("b", { class: "pl-tile-date num", text: String(date.getDate()) }) }),
     el("small", { class: "pl-tile-min faint", text: d.off ? "Off" : d.blocks.length ? compact(d.minutes) : "Free" }),
   ];
 }

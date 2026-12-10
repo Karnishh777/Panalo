@@ -10,6 +10,27 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **A nebula, subject colours and shapes by role** (10 December, the
+  second round: "change the backdrop and the indigo colour", squircles
+  "not that great for some areas", "the characters cutout is too off and
+  the glow is too ai ish"). Violet is gone again (Maths' colour is coral
+  now). Behind the app in Glass is a nebula drawn on the device's GPU
+  (students/js/nebula.js): one of its own for each subject, painted once
+  at the screen's resolution and cross-faded with a slow push when you
+  choose a subject on the Next card or Now's next step points at one;
+  without WebGL the painted wallpaper stays. Colour answers what you do:
+  the main button is white and takes the subject's colour on hover, every
+  button presses in when clicked, and links, rings, the nav underline and
+  the Study ring glide to the chosen subject's colour. Shapes follow
+  their role: scene cards large and rounded, numbers in small square
+  tiles, sessions and subjects as flat rows with a colour edge, tabs and
+  chips as pills, squircles for buttons only. Type follows its role:
+  Oxanium for numbers, times and page titles; Geist for reading and
+  headings (the chapter title is no longer shouted in capitals); Geist
+  Mono for small labels; Instrument Serif for Plan's one quiet line. The
+  Next card shows one guardian at a time, framed like a poster and fading
+  into its scene, with no lightning or coloured halo laid over it; the
+  others are round portraits to choose from.
 - **Orbit, a redesign of Glass inside the app** (10 December: "the
   chapter dialog should go up right to THIS WEEK", "something is feeling
   off, redesign the ui"; references from Panalo World, Apple Fitness and

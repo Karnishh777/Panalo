@@ -21,7 +21,8 @@ import { parseQuickAdd } from "../model/quick-add.js";
 import { hasPlan, currentPlan, loadBanks, banksReady, colourOf, focusedToday, worldInput } from "../planner.js";
 import { nextBlock, blockTitle, blockSub, blockTask } from "../model/plan.js";
 import { startBlock } from "../block-check.js";
-import { art, onArt } from "../art.js";
+import { art, onArt, guardianOf } from "../art.js";
+import { setSky } from "../nebula.js";
 import { panArt } from "../pan-art.js";
 import { sessionList, easedNote } from "../session-list.js";
 
@@ -281,6 +282,7 @@ function planPanel(now, w) {
 function nextStep(now) {
   stepEl.classList.remove("plan-step");
   stepEl.style.removeProperty("--subj");
+  setSky(null);
   const t = loadTimer();
   if (t.phase === "focus") {
     const task = t.taskId ? store.tasks.find((x) => x.id === t.taskId) : null;
@@ -295,6 +297,7 @@ function nextStep(now) {
     if (b) {
       stepEl.classList.add("plan-step");
       stepEl.style.setProperty("--subj", colourOf(b.subject));
+      setSky(guardianOf(b.subject));
       return [
         el("span", { class: "step-label", text: `Next step · ${clockOf(b.start)}` }),
         el("b", { class: "step-subj", text: blockTitle(b) }),

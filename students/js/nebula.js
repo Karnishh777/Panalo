@@ -1,0 +1,236 @@
+// The sky behind the app in Glass: a nebula drawn on the GPU, one of its
+// own for each subject (the owner, 10 Dec 2026: "a nebula like thing, same
+// backdrop and based on the subject selected there will be transition and
+// a particular nebula with high definition and detail").
+//
+// How: one hidden WebGL canvas paints a nebula (domain-warped noise, dark
+// dust lanes, stars) once, at the screen's own resolution, and the frame
+// is copied onto one of two plain canvases. Choosing another subject paints
+// the next one onto the other canvas and cross-fades with a slow push in
+// CSS, so the heavy drawing happens once per change, never per frame.
+// Without WebGL nothing is made and the painted wallpaper stays.
+// (sky.js is the public pages' starfield; this is the app's.)
+// Called by shell.js (the wall), plan.js (the chosen guardian) and now.js
+// (the next step's subject).
+
+import { reducedMotion } from "./motion.js";
+import { GUARDIANS } from "./art.js";
+
+const MAX_PIXELS = 4_200_000; // about 2560 x 1640: sharp, still one quick frame
+const MAX_DPR = 2;
+const RESIZE_WAIT_MS = 220;
+const HOME_ACCENT = "#7fd6c2"; // a calm mint when no subject is chosen
+
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+
+// Three colours a sky (dust, glow, filaments) and where in the noise it sits.
+// No violet: the owner asked for it to go on 10 Dec 2026.
+const SKIES = {
+  home: { c: ["#1f8f9a", "#e0607e", "#f0a64a"], seed: [0.0, 0.0] },
+  physics: { c: ["#1d4fb8", "#5fd0ff", "#ffd59a"], seed: [3.1, 7.4] },
+  chemistry: { c: ["#d9701f", "#2fb7a8", "#ff6f7d"], seed: [8.2, 1.9] },
+  biology: { c: ["#13875a", "#3cc7c0", "#e8d36a"], seed: [5.6, 11.3] },
+  maths: { c: ["#d8483c", "#ffc56a", "#3aa0c8"], seed: [12.4, 4.2] },
+  computing: { c: ["#d63a7e", "#39d0e0", "#3d6bff"], seed: [2.2, 15.8] },
+  commerce: { c: ["#b9822a", "#5cc28a", "#2a8fa0"], seed: [15.1, 9.6] },
+  words: { c: ["#1f9e9a", "#2d7fd6", "#ff8aa0"], seed: [9.9, 13.7] },
+  art: { c: ["#e0682a", "#ff5f8f", "#2ab0a0"], seed: [6.8, 18.2] },
+};
+
+const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const FRAG = `
+precision highp float;
+uniform vec2 uRes;
+uniform vec2 uSeed;
+uniform vec3 uC0, uC1, uC2;
+uniform float uScale;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 8; i++) { v += a * noise(p); p = m * p; a *= 0.5; }
+  return v;
+}
+// A star in each cell of a grid of 'cell' pixels, if the cell draws one.
+float stars(vec2 px, float cell, float keep, float size) {
+  vec2 g = floor(px / cell);
+  float h = hash(g);
+  if (h < keep) return 0.0;
+  vec2 at = (g + vec2(hash(g + 3.7), hash(g + 9.1))) * cell;
+  float d = length(px - at) / size;
+  float twinkle = 0.35 + 0.65 * hash(g + 1.3);
+  return exp(-d * d * 1.6) * twinkle;
+}
+void main() {
+  vec2 px = gl_FragCoord.xy;
+  vec2 uv = (px - 0.5 * uRes) / min(uRes.x, uRes.y);
+  vec2 p = uv * 2.1 + uSeed;
+  vec2 q = vec2(fbm(p), fbm(p + vec2(5.2, 1.3)));
+  vec2 r = vec2(fbm(p + 3.6 * q + vec2(1.7, 9.2)), fbm(p + 3.6 * q + vec2(8.3, 2.8)));
+  float f = fbm(p + 3.2 * r);
+  float lanes = fbm(p * 2.4 + r * 1.7 + 11.0);
+
+  vec3 col = mix(uC0, uC1, smoothstep(0.25, 0.95, length(q)));
+  col = mix(col, uC2, smoothstep(0.5, 1.0, r.x) * 0.85);
+  float density = pow(smoothstep(0.22, 1.0, f), 1.45);
+  col *= density * 2.1;
+  // fine wisps on top of the large forms: the detail up close
+  float wisps = fbm(p * 5.5 + r * 2.2 + 31.0);
+  col *= 0.75 + 0.5 * wisps;
+  col *= mix(1.0, smoothstep(0.3, 0.7, lanes), 0.75);
+  col += uC1 * pow(max(0.0, f - 0.52) * 2.3, 2.6) * 0.9;
+  col += uC2 * pow(max(0.0, r.y - 0.6) * 2.5, 3.0) * 0.35 * density;
+  col += vec3(1.0, 0.96, 0.9) * pow(max(0.0, f - 0.66) * 3.0, 4.0) * 0.4;
+
+  float s = uScale;
+  float st = stars(px, 5.0 * s, 0.985, 0.7 * s) * 0.75
+           + stars(px + 37.0, 23.0 * s, 0.93, 1.1 * s)
+           + stars(px + 91.0, 71.0 * s, 0.9, 1.7 * s) * 1.2;
+  col += vec3(0.92, 0.95, 1.0) * st * (1.0 - density * 0.6);
+
+  // Quiet at the edges and towards the bottom, where the text sits.
+  vec2 e = px / uRes;
+  float vignette = smoothstep(1.15, 0.25, length((e - vec2(0.5, 0.62)) * vec2(1.0, 1.25)));
+  col *= mix(0.3, 1.0, vignette);
+  col *= mix(0.4, 1.0, smoothstep(0.0, 0.5, e.y));
+  col = col / (1.0 + col * 0.45);
+  gl_FragColor = vec4(col + vec3(0.012, 0.014, 0.024), 1.0);
+}`;
+
+function compile(gl, type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || "nebula shader");
+  return s;
+}
+
+function painter() {
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: "low-power" });
+  if (!gl) return null;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || "nebula program");
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const u = (n) => gl.getUniformLocation(prog, n);
+  const U = { res: u("uRes"), seed: u("uSeed"), c0: u("uC0"), c1: u("uC1"), c2: u("uC2"), scale: u("uScale") };
+  return {
+    // Paints a sky at w x h device pixels onto the 2D canvas 'into'.
+    paint(sky, w, h, scale, into) {
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(U.res, w, h);
+      gl.uniform2f(U.seed, sky.seed[0], sky.seed[1]);
+      gl.uniform3fv(U.c0, hex(sky.c[0]));
+      gl.uniform3fv(U.c1, hex(sky.c[1]));
+      gl.uniform3fv(U.c2, hex(sky.c[2]));
+      gl.uniform1f(U.scale, scale);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      into.width = w;
+      into.height = h;
+      into.getContext("2d").drawImage(canvas, 0, 0);
+    },
+  };
+}
+
+let sky = null; // the one nebula, once made
+
+/**
+ * Makes the nebula once. Returns its element (two stacked canvases) to put
+ * in the wall, or null without WebGL.
+ * @returns {HTMLElement|null}
+ */
+export function createNebula() {
+  if (sky) return sky.el;
+  let paint;
+  try {
+    paint = painter();
+  } catch (err) {
+    console.warn("panalo: nebula unavailable", err);
+    return null;
+  }
+  if (!paint) return null;
+  const layers = [document.createElement("canvas"), document.createElement("canvas")];
+  const el = document.createElement("div");
+  el.className = "nebula";
+  el.setAttribute("aria-hidden", "true");
+  layers.forEach((c) => (c.className = "nebula-layer"));
+  el.append(...layers);
+  let front = 0;
+  let name = null;
+  let size = "";
+  const draw = (next, fade) => {
+    const dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
+    let w = Math.round(window.innerWidth * dpr);
+    let h = Math.round(window.innerHeight * dpr);
+    const over = Math.sqrt((w * h) / MAX_PIXELS);
+    if (over > 1) {
+      w = Math.round(w / over);
+      h = Math.round(h / over);
+    }
+    size = `${window.innerWidth}x${window.innerHeight}`;
+    const back = fade ? 1 - front : front;
+    paint.paint(SKIES[next] || SKIES.home, w, h, w / window.innerWidth, layers[back]);
+    if (!fade) {
+      layers[back].classList.add("on");
+      return;
+    }
+    layers[front].classList.remove("on");
+    layers[back].classList.add("on");
+    front = back;
+  };
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (`${window.innerWidth}x${window.innerHeight}` !== size) draw(name, false);
+    }, RESIZE_WAIT_MS);
+  });
+  sky = {
+    el,
+    set(next) {
+      const n = SKIES[next] ? next : "home";
+      if (n === name) return;
+      const first = name === null;
+      name = n;
+      el.classList.toggle("still", reducedMotion());
+      draw(n, !first);
+    },
+  };
+  sky.set("home");
+  return el;
+}
+
+/**
+ * Turns the sky to a subject's nebula (a guardian family: "physics",
+ * "chemistry" ...), or the home sky with null, and sets --sky to that
+ * subject's own colour: what buttons, links and rings take on hover. The
+ * colour follows even without the nebula.
+ * @param {string|null} family
+ */
+export function setSky(family) {
+  sky?.set(family);
+  document.documentElement.style.setProperty("--sky", GUARDIANS[family] || HOME_ACCENT);
+}

@@ -22,6 +22,7 @@ import { checkMomentsSoon } from "./moment.js";
 import { VERSION } from "./version.js";
 import { art, onArt } from "./art.js";
 import { createEmbers } from "./motion-art.js";
+import { createNebula, setSky } from "./nebula.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -59,6 +60,8 @@ function arrive(name, section) {
   window.dispatchEvent(new CustomEvent("panalo:arrive", { detail: { name } }));
   ambient?.setPaused(!EXPRESSIVE.has(name) || !lively());
   embersFollow(name);
+  // Now and Plan choose the sky themselves (their subject); elsewhere, home.
+  if (!SKY_CHOOSERS.has(name)) setSky(null);
   if (reducedMotion() || name === "study") return;
   enter(section);
   if (!EXPRESSIVE.has(name) || !comic()) return;
@@ -166,6 +169,7 @@ let lastClock12 = null;
 // (html[data-lite], perf-guard.js).
 let embers = null;
 const WALL_VIEWS = new Set(["now", "plan"]);
+const SKY_CHOOSERS = new Set(["now", "plan"]);
 function wallpaper() {
   let w = document.getElementById("wall");
   if (!w) {
@@ -175,6 +179,12 @@ function wallpaper() {
   if (!embers) {
     embers = createEmbers({ animate: false });
     w.append(embers.canvas);
+    // Glass draws a nebula a subject (nebula.js) in place of the painting.
+    const sky = createNebula();
+    if (sky) {
+      w.prepend(sky);
+      w.classList.add("has-nebula");
+    }
   }
   onArt(() => {
     const wide = art("wall-wide");
