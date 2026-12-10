@@ -37,23 +37,20 @@
     e.preventDefault();
   }, true);
 
-  // 4. The look (js/looks.js): Glass, Signal, Verse, Night or Day, before
+  // 4. The look (js/looks.js): Glass, Signal or Verse, before
   //    the first paint so the page never flashes the wrong one. The fonts
   //    are the site's own (css/fonts.css).
-  var LOOKS = { glass: 1, signal: 1, verse: 1, night: 1, day: 1 };
+  var LOOKS = { glass: 1, signal: 1, verse: 1 };
   var look = "glass";
   root.setAttribute("data-effects", "calm");
   try {
     var prefs = JSON.parse(localStorage.getItem("panalo.students.prefs") || "{}") || {};
     if (prefs.reduceMotion) root.setAttribute("data-motion", "reduce");
     if (prefs.textSize && prefs.textSize !== "normal") root.setAttribute("data-text", prefs.textSize);
-    // Day is for the app: the welcome and sign-in pages show Night instead.
-    if (LOOKS[prefs.look]) look = prefs.look === "day" && !signedIn ? "night" : prefs.look;
+    if (LOOKS[prefs.look]) look = prefs.look;
     if (prefs.effects === "lively") root.setAttribute("data-effects", "lively");
   } catch (e) {}
   root.setAttribute("data-look", look);
-  var theme = document.querySelector('meta[name="theme-color"]');
-  if (theme && look === "day") theme.setAttribute("content", "#f6f4fb");
 
   // Never leave the splash up forever (offline with nothing cached, a CDN
   // outage): after a while, fall back to the landing page.

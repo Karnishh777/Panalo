@@ -91,7 +91,8 @@ try {
     await page.waitForTimeout(600);
     check("the landing page is shown to a visitor", await page.isVisible("#landing"));
     check("the landing says what it is and who it is for", /fits your life/i.test(await page.textContent(".hero")) && /IGCSE, AS and A Level/.test(await page.textContent(".hero")));
-    check("no mascot on the landing", (await page.$$(".cast-pan, .pan, img[src*='pan-']")).length === 0);
+    // Pan is back (the owner, 9 Dec 2026): introduced in the landing's cast.
+    check("Pan is introduced on the landing", (await page.$$(".cast-pan")).length === 1);
     const foot = await page.evaluate(() => [...document.querySelectorAll("a")].map((x) => x.getAttribute("href")));
     check("the footer links Contact and the Grievance Officer", foot.includes("contact.html") && foot.includes("contact.html#grievance"));
     check("the welcome is your world over real photographs: the Webb sky, the Moon's horizon, the live globe", /hero-sky/.test(await page.evaluate(() => getComputedStyle(document.querySelector("#landing .hero")).backgroundImage)) && (await page.isVisible(".hero-moon")) && (await page.isVisible("#hero-globe")) && /CC BY 4\.0/.test(await page.textContent(".land-foot")));
@@ -119,12 +120,12 @@ try {
     check("the landing opens in the Glass look", (await page.evaluate(() => document.documentElement.dataset.look)) === "glass");
     check("…with the look switch on it", await page.isVisible("#land-look-open"));
     await page.click("#land-look-open");
-    check("the welcome's look menu lists every look", (await page.locator("#land-look-menu .look-opt").count()) === 5);
+    check("the welcome's look menu lists every look: Glass, Signal, Verse", (await page.locator("#land-look-menu .look-opt").count()) === 3);
     await page.keyboard.press("Escape");
     {
       const dayVisitor = await qa.open({ viewport: "mobile", path: "students/", storage: { "panalo.students.prefs": JSON.stringify({ look: "day" }) } });
       await dayVisitor.waitForTimeout(600);
-      check("the welcome stays Night even where Day was chosen", (await dayVisitor.evaluate(() => document.documentElement.dataset.look)) === "night");
+      check("a saved Day (a removed look) opens as Glass", (await dayVisitor.evaluate(() => document.documentElement.dataset.look)) === "glass");
       await dayVisitor.close();
     }
     // The thread: a star per chapter, each a link; reaching a chapter lights it.
@@ -592,15 +593,14 @@ try {
   check("Glass has its own type (Geist)", /Geist/.test(await page.evaluate(() => getComputedStyle(document.body).fontFamily)));
   await page.evaluate(() => (location.hash = "#/settings"));
   await page.waitForTimeout(900);
-  check("Settings offers five looks", (await page.locator(".settings-look .look-opt").count()) === 5 && (await page.locator(".settings-look .look-opt-signal").count()) === 1 && (await page.locator(".settings-look .look-opt-verse").count()) === 1);
+  check("Settings offers three looks", (await page.locator(".settings-look .look-opt").count()) === 3 && (await page.locator(".settings-look .look-opt-signal").count()) === 1 && (await page.locator(".settings-look .look-opt-verse").count()) === 1);
   await page.locator(".settings-look .look-opt-signal").click();
   const isSignal = await page.waitForFunction(() => document.documentElement.dataset.look === "signal", null, { timeout: 3000 }).then(() => true, () => false);
   check("choosing Signal switches to it", isSignal && !/Inter Tight/.test(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--f-display"))));
-  await page.locator(".settings-look .look-opt-day").click();
-  await page.locator(".settings-look .look-opt-day").click();
-  const isDay = await page.waitForFunction(() => document.documentElement.dataset.look === "day", null, { timeout: 3000 }).then(() => true, () => false);
-  const dayBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-  check("choosing Day turns Panalo paper-white at once", isDay && dayBg === "#f6f4fb");
+  check("Night and Day are gone from the looks", (await page.locator(".settings-look .look-opt-night, .settings-look .look-opt-day").count()) === 0);
+  await page.locator(".settings-look .look-opt-glass").click();
+  const isGlass = await page.waitForFunction(() => document.documentElement.dataset.look === "glass", null, { timeout: 3000 }).then(() => true, () => false);
+  check("choosing Glass switches back to it", isGlass);
   const livelyBox = page.locator("label.setting", { hasText: "Lively effects" }).locator("input");
   check("Lively effects are off until you turn them on", !(await livelyBox.isChecked()));
   // Wait for the effect, not the checkbox. The switch sits low on the page,
@@ -629,9 +629,11 @@ try {
   if (!off) console.log("  lively switch:", await whatsThere());
   await page.evaluate(() => (location.hash = "#/now"));
   await page.waitForTimeout(900);
-  check("Today opens on the climb: the photo, with a ring for today's plan", await page.isVisible(".today-hero .climb-ring") && /Today's\s*climb/.test(await page.textContent(".today-hero h2")));
-  check("…and in Day the banner stays a night window, light words on the photo", (await page.evaluate(() => getComputedStyle(document.querySelector(".today-hero h2")).color)) === "rgb(244, 242, 251)");
-  check("…and the ember wallpaper is gone", await page.evaluate(() => [...document.querySelectorAll(".wall")].every((w) => getComputedStyle(w).display === "none")));
+  await page.waitForSelector(".now .session-list .sl-card", { timeout: 5000 }).catch(() => null);
+  const cards = await page.locator(".now .session-list .sl-card").count();
+  check("Today's plan is a few session cards, each with its tasks", cards >= 1 && cards <= 3 && (await page.locator(".now .sl-card .sl-task").count()) >= 1, `${cards} cards`);
+  const wallShown = await page.waitForFunction(() => [...document.querySelectorAll(".wall")].some((w) => Number(getComputedStyle(w).opacity) > 0.5), null, { timeout: 3000 }).then(() => true, () => false);
+  check("…and the painted wallpaper is back behind Now", wallShown);
 
   // Reload: the session, the world and the data survive.
   await page.reload();
@@ -653,7 +655,7 @@ try {
     return { saved, had, kept, refused: r.error?.code === "not-loaded", untouched: window.__qa.db.student_topics.length === saved, cleared: !m.store.loadFailed.size };
   });
   check("a failed load never saves over saved progress", guard.kept === guard.had && guard.refused && guard.untouched && guard.cleared, JSON.stringify(guard));
-  check("Day is set before the first paint after a reload", (await page.evaluate(() => document.documentElement.dataset.look)) === "day");
+  check("Glass is set before the first paint after a reload", (await page.evaluate(() => document.documentElement.dataset.look)) === "glass");
   // Verse is back: a saved Verse opens as Verse.
   await page.evaluate(() => {
     const p = JSON.parse(localStorage.getItem("panalo.students.prefs") || "{}");
