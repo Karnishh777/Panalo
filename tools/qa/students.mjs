@@ -257,7 +257,13 @@ try {
     await page.click("#plan-days-all");
     check("…or the whole week", (await page.locator(".pl-day").count()) === 7 && /Only today/.test(await page.textContent("#plan-days-all")));
     check("each subject is a map of its topics, grey until met", (await page.locator(".pl-subject").count()) === 2 && (await page.locator(".pl-topic:not(.met)").count()) > 10);
-    check("the shelf has a spine for each subject, each one a way to it", (await page.locator(".pl-shelf .pl-spine").count()) === 2 && (await page.evaluate(() => [...document.querySelectorAll(".pl-spine")].every((a) => document.querySelector(a.getAttribute("href"))))));
+    // The plan in three parts, one at a time (less scrolling): Today first.
+    check("the plan is in three tabs, Today showing", (await page.locator(".pl-tab").count()) === 3 && (await page.getAttribute("#pl-tab-today", "aria-selected")) === "true" && (await page.isVisible(".pl-week")) && !(await page.isVisible(".pl-subjects")));
+    await page.click("#pl-tab-subjects");
+    check("…Subjects is one row each, details on tap", (await page.isVisible(".pl-subjects")) && !(await page.isVisible(".pl-week")) && !(await page.isVisible("#pl-subj-phy .pl-topics")));
+    await page.click("#pl-subj-phy .pl-subject-toggle");
+    check("…and a tap opens a subject's topics", await page.isVisible("#pl-subj-phy .pl-topics"));
+    await page.click("#pl-tab-today");
     check("a new student's first block is a quick check", /Quick check/.test(await page.textContent(":is(.pl-stage, .pl-hero)")));
     check("the exam from the setup shows on its subject", /Exam in \d+ days/.test(await page.textContent(".pl-subjects")));
     await shot(page, "plan");
@@ -292,6 +298,7 @@ try {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(200);
     }
+    await page.click("#pl-tab-results");
     await page.click("#plan-add-result");
     await page.fill("#res-title", "Mock, Paper 1");
     await page.fill("#res-score", "18");
@@ -308,6 +315,7 @@ try {
     check("a poor mark lowers the topics it covered", after != null && (before == null ? after < 0 : after < before), `${before} → ${after}`);
 
     // ---- Check-in: past marks, then a check-over or chapter by chapter ----
+    await page.click("#pl-tab-today");
     await page.click("#plan-checkin-start");
     await page.waitForSelector(".check-in #ci-exam-title");
     check("the check-in starts with past exams", /Check-in · Physics/.test(await page.textContent(".check-in h2")));
@@ -348,6 +356,8 @@ try {
     // ---- Papers: which ones, when; exam-style questions; past-paper marks ----
     const subj = await page.evaluate(() => window.__qa.db.student_profiles.find((r) => r.setup_at)?.subjects || []);
     check("the setup chose each subject's usual papers", subj.find((x) => x.id === "phy")?.papers?.join() === "1,2,3" && subj.find((x) => x.id === "chem")?.papers?.join() === "1,2,3", JSON.stringify(subj));
+    await page.click("#pl-tab-subjects");
+    if ((await page.getAttribute("#pl-subj-phy .pl-subject-toggle", "aria-expanded")) !== "true") await page.click("#pl-subj-phy .pl-subject-toggle");
     await page.click('[data-papers="phy"]');
     await page.waitForSelector(".papers-sheet #pp-date-2");
     await page.click('.papers-sheet .pp-paper[data-paper="3"]');
@@ -420,6 +430,7 @@ try {
     await page.waitForTimeout(400);
     const sunday = await page.evaluate(() => document.querySelector('.pl-day[data-weekday="0"]')?.textContent || "");
     check("the week follows them: Sunday is a day off", /day off/.test(sunday) && /Your changes/.test(await page.textContent("#plan-own")), sunday.slice(0, 80));
+    await page.click("#pl-tab-today");
     await page.click(".pl-day:not(.today):not(.off) .pl-more");
     await page.waitForSelector("#blk-skip", { timeout: 5000 }).catch(() => {});
     check("a block can be skipped or pulled into today", (await page.isVisible("#blk-skip")) && (await page.isVisible("#blk-today")));
@@ -488,7 +499,10 @@ try {
   check("Now leads with the next step, one tap from a focus block", (await page.isVisible(".now-step")) && /Next step/.test(await page.textContent(".now-step")));
   check("Panalo is calm by default: no drifting decoration", (await page.evaluate(() => document.documentElement.dataset.effects)) === "calm" && !(await page.isVisible(".fx-ambient")));
   const order = await page.evaluate(() => [...document.querySelectorAll(".now-log .panel-head h2")].map((h) => h.textContent));
-  check("the work comes first on Now", order.indexOf("Due soon") > -1 && order.indexOf("Due soon") < order.findIndex((h) => !/Today|Now|Next|Focus|Due/.test(h)));
+  // Empty panels are left out (less scrolling); work, when there is any, comes first.
+  const firstOther = order.findIndex((h) => !/Today|Now|Next|Focus|Due|Exams/.test(h));
+  check("the work comes first on Now", order.every((h, k) => !/Due soon|Today's plan/.test(h) || firstOther === -1 || k < firstOther), JSON.stringify(order));
+  check("…and an empty panel isn't shown", !/Nothing due in the next week/.test(await page.textContent(".now-log")));
   await shot(page, "now");
   // Left alone, Now fades to just the world; any movement brings it back.
   await page.evaluate(() => (window.__qa.idleMs = 400));
@@ -1283,6 +1297,8 @@ try {
     const card = `.pl-subject:has([data-syllabus="${fm.id}"])`;
     check("the plan works through the other subject's topics", (await o.locator(`${card} .pl-topic`).count()) === 2 && /Pan found/.test(await o.textContent(`${card} .pl-papers-line`)));
     check("an other subject without topics is your own work", /own work/.test(await o.textContent('.pl-subject:has-text("World History")')));
+    await o.click("#pl-tab-subjects");
+    await o.click(`${card} .pl-subject-toggle`);
     await o.click(`[data-syllabus="${fm.id}"]`);
     await o.waitForSelector("#cs-topics input");
     await o.fill("#cs-topics li:nth-child(2) input", "Marine ecosystems");

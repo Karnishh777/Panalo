@@ -265,7 +265,7 @@ function week(plan) {
   };
   draw();
   return el("section", { class: "pl-week", "aria-labelledby": "pl-week-h" }, [
-    el("h2", { id: "pl-week-h", class: "pl-h", text: "Today" }),
+    el("h2", { id: "pl-week-h", class: "sr-only", text: "Today" }),
     list,
     el("p", { class: "pl-h pl-h-sm faint", text: "Other days" }),
     chips,
@@ -333,24 +333,48 @@ function subjectCard(s, now, v = subjectView(s, now)) {
         })
       );
   const ready = v.checked ? v.readiness : 0;
-  return el("article", { class: "pl-subject", id: `pl-subj-${s.id}`, style: `--subj:${colour}` }, [
-    el("div", { class: "pl-subject-head" }, [
-      el("h3", {}, [v.name, v.code ? el("span", { class: "faint num", text: ` ${v.code}` }) : null]),
-      examLine(v, now),
-    ]),
-    v.own
-      ? null
-      : el("div", { class: "pl-ready" }, [
-          el("span", { class: "meter", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(ready * 100)), "aria-label": `${v.name}: ready` }, [el("i", { style: `width:${pct(ready)}` }), el("b", { class: "pl-aim", style: `left:${pct(v.target)}`, title: "Your aim" })]),
-          el("span", { class: "num small", title: v.checked ? "How ready you are" : "Not checked yet", text: v.checked ? pct(ready) : "—" }),
-        ]),
+  // One row each (name, exam, how ready); the topics, check-in and papers
+  // open on tap, so the list stays short (the owner, 10 Dec 2026).
+  const isOpen = openSubjects.has(s.id);
+  const details = el("div", { class: "pl-subject-body", id: `pl-subj-body-${s.id}`, hidden: isOpen ? null : "" }, [
     dots,
     v.own ? null : checkInLine(s.id, v),
     paperRow(s.id, v, now),
     s.custom ? customRow(s) : null,
     v.pace?.n >= 3 ? el("p", { class: "faint small", text: v.pace.pace > 1.15 ? `You take a little longer here (×${v.pace.pace.toFixed(1)}): your plan allows for it.` : v.pace.pace < 0.85 ? `You move quickly here (×${v.pace.pace.toFixed(1)}).` : "Your pace here is about typical." }) : null,
   ]);
+  const toggle = el("button", {
+    type: "button",
+    class: "pl-subject-toggle",
+    "aria-expanded": String(isOpen),
+    "aria-controls": details.id,
+    "aria-label": `${v.name}: ${isOpen ? "hide" : "show"} topics and papers`,
+    onClick: () => {
+      const open = details.hidden;
+      details.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", `${v.name}: ${open ? "hide" : "show"} topics and papers`);
+      if (open) openSubjects.add(s.id);
+      else openSubjects.delete(s.id);
+    },
+  }, [
+    el("span", { class: "pl-subject-head" }, [
+      el("h3", {}, [v.name, v.code ? el("span", { class: "faint num", text: ` ${v.code}` }) : null]),
+      examLine(v, now),
+    ]),
+    v.own
+      ? el("span", { class: "faint small", text: "Your own work" })
+      : el("span", { class: "pl-ready" }, [
+          el("span", { class: "meter", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(ready * 100)), "aria-label": `${v.name}: ready` }, [el("i", { style: `width:${pct(ready)}` }), el("b", { class: "pl-aim", style: `left:${pct(v.target)}`, title: "Your aim" })]),
+          el("span", { class: "num small", title: v.checked ? "How ready you are" : "Not checked yet", text: v.checked ? pct(ready) : "—" }),
+        ]),
+    el("i", { class: "pl-chev", "aria-hidden": "true" }),
+  ]);
+  return el("article", { class: "pl-subject", id: `pl-subj-${s.id}`, style: `--subj:${colour}` }, [toggle, details]);
 }
+
+// Which subjects are open (for this visit), so a re-plan doesn't fold them.
+const openSubjects = new Set();
 
 // An other subject: its syllabus as Pan found it, to check or change.
 function customRow(s) {
@@ -415,27 +439,8 @@ function subjects(now) {
       el("h2", { id: "pl-subj-h", class: "pl-h", text: "Your subjects" }),
       el("span", { class: "pl-legend faint small" }, [el("i", { class: "pl-topic" }), " not started ", el("i", { class: "pl-topic met", style: "--m:.85" }), " known ", el("i", { class: "pl-topic met due", style: "--m:.6" }), " review due"]),
     ]),
-    shelf(views),
     el("div", { class: "pl-subjects" }, views.map(([s, v]) => subjectCard(s, now, v))),
   ]);
-}
-
-// The shelf: a spine per subject, filled as far as you're ready. A spine
-// takes you to its subject.
-function shelf(views) {
-  if (views.length < 2) return null;
-  return el(
-    "nav",
-    { class: "pl-shelf", "aria-label": "Your shelf" },
-    views.map(([s, v]) => {
-      const ready = v.own || !v.checked || !Number.isFinite(v.readiness) ? null : v.readiness;
-      return el(
-        "a",
-        { href: `#pl-subj-${s.id}`, class: "pl-spine", style: `--subj:${colourOf(s.id)};--fill:${ready == null ? 0 : Math.max(0.04, ready).toFixed(2)}`, "aria-label": ready == null ? v.name : `${v.name}: ${pct(ready)} ready`, onClick: (e) => { e.preventDefault(); document.getElementById(`pl-subj-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); } },
-        [el("i", { "aria-hidden": "true" }), el("span", { text: v.name })]
-      );
-    })
-  );
 }
 
 function results() {
@@ -478,12 +483,9 @@ function render() {
   const total = cap.reduce((n, d) => n + d.planned, 0);
   const light = cap.find((d) => d.light);
   const shortSleep = cap.some((d) => d.shortSleep);
-  const summary = el("p", { class: "s-sub" }, [
-    profile().boarding && cap.some((d) => d.fixed)
-      ? `About ${formatMinutes(total)} a week: all of your prep and study times, and free time at weekends. A fifth of the free time is kept free`
-      : `About ${formatMinutes(total)} a week, fitted around school${profile().tuitionHours ? ", tuition" : ""} and sleep. A fifth of your free time is kept free`,
-    light ? `, and ${new Date(2026, 0, 4 + light.day).toLocaleDateString(undefined, { weekday: "long" })} is lighter.` : ".",
-    " ",
+  const fitted = profile().boarding && cap.some((d) => d.fixed) ? "all of your prep and study times" : `school${profile().tuitionHours ? ", tuition" : ""} and sleep`;
+  const summary = el("p", { class: "s-sub pl-summary", title: `A fifth of your free time is kept free${light ? `, and ${new Date(2026, 0, 4 + light.day).toLocaleDateString(undefined, { weekday: "long" })} is lighter` : ""}.` }, [
+    `About ${formatMinutes(total)} a week, around ${fitted}. `,
     el("a", { href: "#/settings", class: "faint", text: "Change my answers" }),
   ]);
   // Customize: tell Pan, or set it yourself; and what's already changed.
@@ -510,8 +512,7 @@ function render() {
         },
       });
   const custom = el("div", { class: "pl-custom" }, [
-    el("button", { type: "button", class: "btn btn-ghost", id: "plan-customize", text: "Customize", onClick: () => openCustomize() }),
-    el("button", { type: "button", class: "btn btn-quiet pl-tell", id: "plan-tell", onClick: () => openCustomize() }, [el("span", { text: "Tell Pan what to change…" })]),
+    el("button", { type: "button", class: "btn btn-ghost", id: "plan-customize", text: "Change the plan", title: "Customize it, or tell Pan in a sentence", onClick: () => openCustomize() }),
     busyBtn,
     own.length ? el("p", { class: "pl-own faint", id: "plan-own" }, [el("b", { text: "Your changes: " }), own.map((l) => l.text).join(" · ")]) : null,
     weekendRow(now),
@@ -523,11 +524,63 @@ function render() {
       custom,
       shortSleep ? el("p", { class: "pl-note", text: "Your bedtime leaves under 8 hours of sleep, so your plan stops 8 hours before you wake. Teenagers need 8 to 10." }) : null,
       store.progressMissing ? el("p", { class: "pl-note", text: "This Panalo can't save progress yet (supabase-phase30.sql). The plan shows, but checks won't be kept." }) : null,
-      checkInCard(),
-      hero(plan),
-      el("div", { class: "pl-grid" }, [week(plan), el("div", { class: "pl-side" }, [subjects(now), results()])]),
+      ...tabbed({
+        today: [checkInCard(), hero(plan), week(plan)],
+        subjects: [subjects(now)],
+        results: [results()],
+      }),
     ].filter(Boolean)
   );
+}
+
+// The plan in three parts, one at a time, so a phone isn't four screens
+// long: Today (what's next and today's sessions, other days on tap),
+// Subjects and Results. The part chosen stays chosen on this device.
+const TAB_KEY = "panalo.plan.tab";
+const TABS = [
+  ["today", "Today"],
+  ["subjects", "Subjects"],
+  ["results", "Results"],
+];
+function tabNow() {
+  try {
+    const t = localStorage.getItem(TAB_KEY);
+    return TABS.some(([id]) => id === t) ? t : "today";
+  } catch {
+    return "today";
+  }
+}
+function tabbed(parts) {
+  const current = tabNow();
+  const panels = TABS.map(([id]) => el("div", { class: "pl-panel", id: `pl-panel-${id}`, role: "tabpanel", "aria-labelledby": `pl-tab-${id}`, hidden: id === current ? null : "" }, parts[id].filter(Boolean)));
+  const pick = (id, focus = false) => {
+    try {
+      localStorage.setItem(TAB_KEY, id);
+    } catch {
+      /* private window: chosen for this visit */
+    }
+    for (const b of bar.children) {
+      const on = b.dataset.tab === id;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    }
+    for (const p of panels) p.hidden = p.id !== `pl-panel-${id}`;
+  };
+  const bar = el(
+    "div",
+    { class: "pl-tabs", role: "tablist", "aria-label": "Your plan" },
+    TABS.map(([id, label]) => el("button", { type: "button", role: "tab", class: "pl-tab", id: `pl-tab-${id}`, "data-tab": id, "aria-controls": `pl-panel-${id}`, "aria-selected": String(id === current), tabIndex: id === current ? 0 : -1, text: label, onClick: () => pick(id) }))
+  );
+  // Arrow keys move along the tabs, as a tab list should.
+  bar.addEventListener("keydown", (e) => {
+    const k = TABS.findIndex(([id]) => id === tabNow());
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    pick(TABS[(k + step + TABS.length) % TABS.length][0], true);
+  });
+  return [bar, ...panels];
 }
 
 // ---- Sheets ------------------------------------------------------------------------------

@@ -2146,3 +2146,46 @@ html[data-motion="reduce"] .sky-today {
   max-width: 100%;
   white-space: normal;
 }
+
+/* World's legend: one line a feature; tap its name for what makes it. */
+.legend-row {
+  align-items: center;
+  padding: 6px 0;
+}
+.legend-swatch {
+  margin-top: 0;
+}
+.legend-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.legend-name::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--text-3);
+  border-bottom: 1.5px solid var(--text-3);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.2s ease;
+}
+.legend-name[aria-expanded="true"]::after {
+  transform: rotate(225deg) translateY(-1px);
+}
+.legend-why {
+  display: block;
+  padding-bottom: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .legend-name::after {
+    transition: none;
+  }
+}

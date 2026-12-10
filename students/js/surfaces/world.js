@@ -50,8 +50,21 @@ function lifeRows(s) {
   return LIFE.map((a) => row(a.tone, a.feature, s.life30?.[a.id] ? formatMinutes(s.life30[a.id]) : "—", `${a.label}, last 30 days. ${LIFE_EXPLAIN[a.id]}`));
 }
 
+// One line each (what, how much); what makes it, on tap. The list was the
+// longest thing in the app (the owner, 10 Dec 2026: less scrolling).
 function row(tone, name, value, explain) {
-  return el("li", { class: `legend-row ${tone}` }, [el("span", { class: "legend-swatch", "aria-hidden": "true" }), el("div", {}, [el("b", { text: name }), el("small", { text: explain })]), el("span", { class: "legend-val num", text: value })]);
+  const why = el("small", { class: "legend-why", hidden: "", text: explain });
+  const btn = el("button", {
+    type: "button",
+    class: "legend-name",
+    "aria-expanded": "false",
+    onClick: () => {
+      const open = why.hidden;
+      why.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+    },
+  }, [el("b", { text: name })]);
+  return el("li", { class: `legend-row ${tone}` }, [el("span", { class: "legend-swatch", "aria-hidden": "true" }), el("div", {}, [btn, why]), el("span", { class: "legend-val num", text: value })]);
 }
 
 function render() {

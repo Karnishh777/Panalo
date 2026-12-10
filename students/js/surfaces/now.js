@@ -187,9 +187,10 @@ function renderLog() {
   const scheduled = [];
   if (current) scheduled.push(whenLine(current, true));
   if (next) scheduled.push(whenLine(next, false));
-  parts.push(
-    panel("tone-time", current ? "Right now" : "Next", { href: "#/calendar", label: "Calendar" }, scheduled.length ? scheduled : [el("p", { class: "muted", text: hasPlan() ? "No classes or events on your calendar yet (your study blocks are in today's plan). " : "Nothing scheduled. " }, [el("a", { href: "#/calendar/add", text: "Add your timetable" }), " and it appears on the orbit."])])
-  );
+  // Only what there is: an empty panel is scroll for nothing (the owner,
+  // 10 Dec 2026). Without a plan, the empty one still says where to start.
+  if (scheduled.length) parts.push(panel("tone-time", current ? "Right now" : "Next", { href: "#/calendar", label: "Calendar" }, scheduled));
+  else if (!hasPlan()) parts.push(panel("tone-time", "Next", { href: "#/calendar", label: "Calendar" }, [el("p", { class: "muted", text: "Nothing scheduled. " }, [el("a", { href: "#/calendar/add", text: "Add your timetable" }), " and it appears on the orbit."])]));
 
   // 2. Focus.
   const t = loadTimer();
@@ -207,10 +208,9 @@ function renderLog() {
     .filter((tk) => !tk.done_at && tk.due_at && Date.parse(tk.due_at) < now + 7 * DAY)
     .sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at))
     .slice(0, 5);
-  parts.push(
+  if (due.length) parts.push(
     panel("tone-alert", "Due soon", { href: "#/study", label: "All tasks" }, [
-      due.length
-        ? el(
+      el(
             "ul",
             { class: "now-list tasks" },
             due.map((tk) => {
@@ -224,8 +224,7 @@ function renderLog() {
               const go = el("a", { class: "icon-btn sm focus-on", href: `#/study/focus=${encodeURIComponent(tk.id)}`, "aria-label": `Focus on ${tk.title}`, title: "Focus on this", text: "▶" });
               return el("li", { class: "task-row" }, [el("label", { class: "task" }, [box, el("span", { text: tk.title }), el("span", { class: `task-due${late ? " late" : ""}`, text: late ? `was due ${relTime(Date.parse(tk.due_at), now)}` : shortDate(tk.due_at) })]), go]);
             })
-          )
-        : el("p", { class: "muted", text: "Nothing due in the next week." }),
+          ),
     ])
   );
 

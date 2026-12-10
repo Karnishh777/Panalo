@@ -10,6 +10,12 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **Shorter pages** (10 December: "the users only want what they want to
+  see"). Plan is in three tabs (Today, Subjects, Results), one at a time,
+  remembered on the device; each subject is one row that opens on tap.
+  Now leaves out empty panels; World's legend is one line a feature, its
+  explanation on tap. On a phone, Plan went from about 3,700 px to 1,800,
+  World from 3,650 to 2,870 and Now from 2,100 to 1,830.
 - **The original look is back** (as at 58a3b94, 29 Oct): Pan, the small
   star of molten light with a blue scarf (beside the greeting, asleep by
   your world, in the setup, the block check, Customize, the Plan hero and
