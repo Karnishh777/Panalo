@@ -73,6 +73,18 @@ float stars(vec2 px, float cell, float keep, float size) {
   float twinkle = 0.35 + 0.65 * hash(g + 1.3);
   return exp(-d * d * 1.6) * twinkle;
 }
+// A few bright stars with four-point diffraction spikes, as a telescope
+// sees them: the sky's landmarks.
+float spiked(vec2 px, float cell, float keep, float s) {
+  vec2 g = floor(px / cell);
+  if (hash(g + 5.5) < keep) return 0.0;
+  vec2 at = (g + 0.2 + 0.6 * vec2(hash(g + 2.1), hash(g + 7.7))) * cell;
+  vec2 d = abs(px - at);
+  float core = exp(-dot(d, d) / (2.6 * s * s));
+  float spikes = exp(-d.x / (0.7 * s)) * exp(-d.y / (22.0 * s)) + exp(-d.y / (0.7 * s)) * exp(-d.x / (22.0 * s));
+  float halo = exp(-length(d) / (9.0 * s)) * 0.18;
+  return (core * 1.4 + spikes * 0.55 + halo) * (0.6 + 0.4 * hash(g + 4.4));
+}
 void main() {
   vec2 px = gl_FragCoord.xy;
   vec2 uv = (px - 0.5 * uRes) / min(uRes.x, uRes.y);
@@ -94,11 +106,26 @@ void main() {
   col += uC2 * pow(max(0.0, r.y - 0.6) * 2.5, 3.0) * 0.35 * density;
   col += vec3(1.0, 0.96, 0.9) * pow(max(0.0, f - 0.66) * 3.0, 4.0) * 0.4;
 
+  // Character (the owner, 10 Dec 2026: "the backdrop needs more
+  // character"): thin bright filaments where the gas folds,
+  float ridge = 1.0 - abs(2.0 * fbm(p * 2.8 + r * 2.4 + 47.0) - 1.0);
+  ridge = pow(ridge, 7.0);
+  col += mix(uC1, uC2, smoothstep(0.3, 0.8, q.y)) * ridge * 0.42 * smoothstep(0.05, 0.5, density + 0.15);
+  // dark pillars of dust standing in front, lit along their edges,
+  float pil = fbm(p * 1.25 + r * 0.6 + 21.0);
+  float body = smoothstep(0.6, 0.72, pil);
+  float rim = smoothstep(0.55, 0.6, pil) - smoothstep(0.6, 0.66, pil);
+  col *= 1.0 - 0.72 * body;
+  col += mix(uC2, vec3(1.0, 0.95, 0.85), 0.35) * rim * 0.55 * smoothstep(0.1, 0.6, density + 0.25);
+  // and a warm glow at the heart of the cloud.
+  col += uC1 * exp(-length(uv - vec2(0.18, 0.12)) * 2.4) * 0.22 * (0.4 + density);
+
   float s = uScale;
   float st = stars(px, 5.0 * s, 0.985, 0.7 * s) * 0.75
            + stars(px + 37.0, 23.0 * s, 0.93, 1.1 * s)
            + stars(px + 91.0, 71.0 * s, 0.9, 1.7 * s) * 1.2;
   col += vec3(0.92, 0.95, 1.0) * st * (1.0 - density * 0.6);
+  col += mix(vec3(1.0), uC1, 0.25) * spiked(px + 13.0, 290.0 * s, 0.62, 1.6 * s) * (1.0 - body * 0.8);
 
   // Quiet at the edges and towards the bottom, where the text sits.
   vec2 e = px / uRes;

@@ -1,0 +1,646 @@
+/* Panalo Students: the rewarding round (the owner, 10 Dec 2026).
+ *
+ * Rings with depth, star light on every press, a kind word after a result,
+ * a finish line for the day, drawn subject marks, the work calendar, and
+ * Now as a dashboard. Loaded last. The pieces read in every look; the
+ * dashboard layout and the finish are Glass's (html[data-look="glass"]).
+ */
+
+/* ===== Rings with depth (rings.js) ======================================= */
+.rg svg {
+  overflow: visible;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rg) 32%, transparent));
+}
+.rg-stop-a {
+  stop-color: color-mix(in oklab, var(--rg) 52%, #fff);
+}
+.rg-stop-b {
+  stop-color: var(--rg);
+}
+.rg-track {
+  stroke: color-mix(in srgb, var(--rg) 15%, rgba(0, 0, 0, 0.4));
+}
+.rg-cap {
+  fill: #fff;
+  filter: drop-shadow(0 0 3px var(--rg));
+  animation: rg-cap 0.9s ease both;
+}
+@keyframes rg-cap {
+  0%,
+  75% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.rg-full svg {
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--rg) 58%, transparent));
+  animation: rg-glow 2.6s ease-in-out 0.9s 1 both;
+}
+@keyframes rg-glow {
+  50% {
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--rg) 80%, transparent));
+  }
+}
+
+/* ===== Star light on a press (stars.js) ================================== */
+:where(.btn, .pl-tab, .chip, .st-face, .icon-btn, .look-btn, .warp-btn, .me-btn) {
+  position: relative;
+}
+.star-streak {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.star-streak::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: var(--x);
+  width: 44px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 50%, #fff), transparent);
+  mix-blend-mode: screen;
+  transform: translateX(-50%) skewX(-24deg) scaleX(0.4);
+  animation: star-streak 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes star-streak {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(240%) skewX(-24deg) scaleX(2.4);
+  }
+}
+.star-burst {
+  position: fixed;
+  z-index: 400;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.star-burst i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  background: radial-gradient(circle, #fff 0 24%, var(--c) 46%, transparent 72%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: star-fly 0.62s cubic-bezier(0.15, 0.7, 0.3, 1) var(--t) both;
+}
+.star-burst.big i {
+  animation-duration: 0.95s;
+}
+@keyframes star-fly {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0) scale(0.5);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--d)) scale(0.15) rotate(120deg);
+  }
+}
+
+/* ===== A kind word after a result (cheer.js) ============================= */
+.cheer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(4, 5, 10, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: cheer-fade 0.3s ease both;
+}
+.cheer-layer.leaving {
+  animation: cheer-fade 0.3s ease reverse both;
+}
+@keyframes cheer-fade {
+  from {
+    opacity: 0;
+  }
+}
+.cheer-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(420px, 100%);
+  padding: 30px 28px 26px;
+  border: 1px solid color-mix(in srgb, var(--subj) 34%, rgba(255, 255, 255, 0.08));
+  border-radius: 28px;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--subj) 24%, #0d1018) 0%, #0a0c12 72%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-align: center;
+  color: #f3f5f9;
+  animation: cheer-pop 0.55s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+@keyframes cheer-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+}
+.cheer-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 150px;
+}
+.cheer-pan {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 88px;
+  height: auto;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+}
+.band-full .cheer-pan,
+.band-great .cheer-pan {
+  animation: cheer-hop 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) 0.4s both;
+}
+@keyframes cheer-hop {
+  from {
+    transform: translateY(14px) scale(0.8);
+    opacity: 0;
+  }
+}
+.cheer-score {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.cheer-score b {
+  font: 600 30px/1 var(--f-tech, system-ui, sans-serif);
+  letter-spacing: 0.01em;
+}
+.cheer-score small {
+  font-size: 12px;
+  opacity: 0.65;
+}
+.cheer-what {
+  margin: 6px 0 0;
+  font: 500 11px/1.2 var(--f-label, ui-monospace, monospace);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.cheer-title {
+  margin: 0;
+  font: 700 25px/1.2 var(--f-body);
+  letter-spacing: -0.01em;
+}
+.band-full .cheer-title,
+.bc-verdict.band-full {
+  background: linear-gradient(90deg, #fff 10%, color-mix(in oklab, var(--subj, var(--sky)) 70%, #fff));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cheer-line {
+  max-width: 32ch;
+  margin: 0;
+  color: rgba(243, 245, 249, 0.74);
+  line-height: 1.5;
+}
+.cheer-layer .btn {
+  min-width: 170px;
+  margin-top: 10px;
+}
+.cheer-layer.still,
+.cheer-layer.still * {
+  animation: none !important;
+}
+.bc-verdict {
+  margin: 4px 0 2px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ===== The day's finish line (plan.js doneBanner) ======================== */
+.pl-done {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 16px;
+  padding: 10px 18px 10px 10px;
+  border: 1px solid color-mix(in srgb, var(--subj, var(--sky)) 32%, transparent);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--subj, var(--sky)) 13%, rgba(255, 255, 255, 0.03));
+  animation: done-in 0.6s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+@keyframes done-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+.pl-done-tick {
+  font-size: 22px;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--subj, var(--sky)) 70%, #fff);
+}
+.pl-done-text {
+  display: grid;
+  gap: 2px;
+}
+.pl-done-text b {
+  font-size: 17px;
+}
+.pl-done-text small {
+  opacity: 0.78;
+}
+
+/* ===== Drawn subject marks (subject-icons.js) on the Plan stage ========== */
+.st-face-pic {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--g) 32%, #1a1f2b), #0b0e15 76%);
+  border: 1px solid color-mix(in srgb, var(--g) 40%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.st-face-pic .sicon {
+  color: var(--g);
+  filter: saturate(0.45) brightness(0.85);
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+.st-face:hover .sicon,
+.st-face.on .sicon {
+  filter: none;
+  transform: scale(1.06);
+}
+.st-face.on .st-face-pic {
+  box-shadow: 0 0 0 2px var(--g), 0 0 18px color-mix(in srgb, var(--g) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+}
+
+/* ===== The work calendar (work-grid.js) ================================== */
+.wg {
+  display: grid;
+  gap: 8px;
+}
+.wg-heads,
+.wg-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.wg-heads span {
+  font: 500 10px/1 var(--f-label, ui-monospace, monospace);
+  text-align: center;
+  opacity: 0.5;
+}
+.wg-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-day {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  animation: wg-in 0.5s ease both;
+  animation-delay: calc(var(--i) * 12ms);
+}
+@keyframes wg-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+.wg-day.future {
+  border-style: dashed;
+  opacity: 0.35;
+}
+.wg-day.today {
+  outline: 1.5px solid var(--sky, var(--accent));
+  outline-offset: 1px;
+}
+.wg-day.lit {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.wg-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  flex-direction: column-reverse;
+  height: calc(max(var(--h), 0.24) * 100%);
+  transform-origin: bottom;
+  animation: wg-rise 0.7s cubic-bezier(0.2, 1, 0.3, 1) both;
+  animation-delay: calc(200ms + var(--i, 0) * 12ms);
+}
+.wg-day.lit .wg-fill {
+  display: flex;
+}
+@keyframes wg-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+.wg-fill i {
+  flex: var(--p) 1 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff), var(--c));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.wg-n {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  z-index: 1;
+  font-size: 9px;
+  opacity: 0.6;
+}
+.wg-day.lit .wg-n {
+  opacity: 0.9;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.wg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+.wg-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+
+/* ===== Now at a glance (now.js pulse) ==================================== */
+.now-pulse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 20px;
+}
+.pulse-main {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.pulse-rings {
+  position: relative;
+  flex: none;
+  width: 156px;
+  height: 156px;
+}
+.pulse-rings .rg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.pulse-key {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pulse-key li {
+  display: grid;
+  grid-template-columns: 10px auto;
+  align-items: center;
+  column-gap: 8px;
+}
+.pulse-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rg);
+  box-shadow: 0 0 8px var(--rg);
+}
+.pulse-key small {
+  font: 500 10.5px/1.2 var(--f-label, ui-monospace, monospace);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.pulse-key b {
+  grid-column: 2;
+  font: 600 18px/1.2 var(--f-tech, system-ui, sans-serif);
+}
+.pulse-of {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.55;
+}
+.pulse-pan {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 180px;
+  text-align: center;
+}
+.pulse-pan-img {
+  width: 96px;
+  height: auto;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+  animation: pan-float 6s ease-in-out infinite;
+}
+.pulse-pan.is-cheer .pulse-pan-img {
+  animation: cheer-hop 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) both, pan-float 6s ease-in-out 0.9s infinite;
+}
+@keyframes pan-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.pulse-say {
+  position: relative;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.pulse-say::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* ===== Now as a dashboard, in Glass ====================================== */
+html[data-look="glass"] body.in-app .now-pulse,
+html[data-look="glass"] body.in-app .now-work {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(18, 22, 32, 0.72), rgba(10, 12, 18, 0.62));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 20px 22px;
+}
+html[data-look="glass"] body.in-app .now-work .panel-head {
+  margin-bottom: 12px;
+}
+.now .now-pulse,
+.now .now-work {
+  transition: opacity 1.2s ease;
+}
+.now.is-idle .now-pulse,
+.now.is-idle .now-work {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 1100px) {
+  html[data-look="glass"] body.in-app .now-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 24px;
+  }
+  html[data-look="glass"] body.in-app .now-top .now-pulse {
+    flex-wrap: nowrap;
+    align-self: start;
+  }
+  html[data-look="glass"] body.in-app .now-top .pulse-pan {
+    max-width: 150px;
+  }
+  html[data-look="glass"] body.in-app .now-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 8px;
+  }
+  html[data-look="glass"] body.in-app .now-grid .now-log {
+    display: contents;
+  }
+  html[data-look="glass"] body.in-app .now-grid .now-instrument {
+    position: relative;
+    top: auto;
+    grid-row: span 2;
+  }
+  html[data-look="glass"] body.in-app .now-grid .now-log > .panel {
+    margin: 0;
+  }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  html[data-look="glass"] body.in-app .now-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  html[data-look="glass"] body.in-app .now-grid .now-log {
+    display: contents;
+  }
+  html[data-look="glass"] body.in-app .now-grid .now-instrument {
+    position: relative;
+    top: auto;
+  }
+  html[data-look="glass"] body.in-app .now-top .now-pulse {
+    margin-top: 18px;
+  }
+}
+@media (max-width: 759px) {
+  .now-top .now-pulse {
+    margin-top: 16px;
+  }
+  .now-pulse {
+    justify-content: center;
+  }
+  .pulse-rings {
+    width: 132px;
+    height: 132px;
+  }
+  .pulse-rings .rg {
+    scale: 0.85;
+  }
+  .now-work {
+    margin-top: 16px;
+  }
+}
+
+/* ===== The nebula: a slow drift and the odd shooting star ================= */
+html[data-look="glass"] .wall.has-nebula .nebula-layer.on {
+  animation: neb-drift 90s ease-in-out infinite alternate;
+}
+@keyframes neb-drift {
+  from {
+    transform: scale(1.04) translate3d(-0.6%, 0.4%, 0);
+  }
+  to {
+    transform: scale(1.09) translate3d(0.8%, -0.6%, 0);
+  }
+}
+html[data-look="glass"] .wall.has-nebula .nebula::after {
+  content: "";
+  position: absolute;
+  top: 14%;
+  left: 62%;
+  width: 160px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9));
+  opacity: 0;
+  transform: rotate(-24deg);
+  animation: shooting 23s linear 6s infinite;
+}
+@keyframes shooting {
+  0% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(0);
+  }
+  1% {
+    opacity: 0.9;
+  }
+  4% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-340px);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-340px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-cap,
+  .rg-full svg,
+  .star-streak::before,
+  .star-burst i,
+  .pl-done,
+  .wg-day,
+  .wg-fill,
+  .pulse-pan-img,
+  .cheer-layer,
+  .cheer-card,
+  html[data-look="glass"] .wall.has-nebula .nebula-layer.on,
+  html[data-look="glass"] .wall.has-nebula .nebula::after {
+    animation: none !important;
+  }
+}

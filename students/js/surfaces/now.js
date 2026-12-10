@@ -18,10 +18,13 @@ import { activeDays } from "../model/world-model.js";
 import { todayEntry, rhythm, rhythmLine, dayPart, MOODS } from "../model/daily.js";
 import { openCheckin, openIntention } from "../checkin.js";
 import { parseQuickAdd } from "../model/quick-add.js";
-import { hasPlan, currentPlan, loadBanks, banksReady, colourOf, focusedToday, worldInput } from "../planner.js";
+import { hasPlan, currentPlan, loadBanks, banksReady, colourOf, focusedToday, worldInput, profile, nameOf } from "../planner.js";
+import { weekCapacity } from "../model/capacity.js";
+import { ring } from "../rings.js";
+import { workGrid } from "../work-grid.js";
 import { nextBlock, blockTitle, blockSub, blockTask } from "../model/plan.js";
 import { startBlock } from "../block-check.js";
-import { art, onArt, guardianOf } from "../art.js";
+import { onArt, guardianOf } from "../art.js";
 import { setSky } from "../nebula.js";
 import { panArt } from "../pan-art.js";
 import { sessionList, easedNote } from "../session-list.js";
@@ -32,6 +35,8 @@ let logEl;
 let greetEl;
 let subEl;
 let stepEl;
+let pulseEl;
+let workEl;
 let globe = null;
 let unsubs = [];
 let minuteTimer = null;
@@ -246,6 +251,8 @@ function renderLog() {
   );
 
   logEl.replaceChildren(...parts);
+  pulseEl.replaceChildren(...pulse(now, w));
+  workEl.replaceChildren(...workPanel(now));
 
   // The one-line summary under the greeting.
   const bits = [];
@@ -257,6 +264,51 @@ function renderLog() {
   globe?.setLayers(w.layers, w.moons);
 }
 
+
+// The day at a glance (the owner, 10 Dec 2026: Now "doesn't feel like a
+// dashboard"): three rings, one inside the other, in the manner of a
+// fitness app's -- today's minutes against today's plan, the week against
+// the week's plan, blocks done today -- with Pan beside them saying one
+// plain thing about where the day stands. Pan sits here, not in the
+// headline, where he looked stuck on (the owner, same day).
+const RING_TODAY = "var(--sky)";
+const RING_WEEK = "#7fd6c2";
+const RING_BLOCKS = "#ffc47a";
+function pulse(now, w) {
+  const planned = hasPlan() && banksReady();
+  const today = planned ? currentPlan({ now, days: 1 })[0] : null;
+  const left = today?.blocks || [];
+  const done = focusedToday(now);
+  const from = new Date(now);
+  from.setHours(0, 0, 0, 0);
+  const blocksDone = store.sessions.filter((x) => Date.parse(x.started_at) >= from.getTime() && x.completed).length;
+  const todayGoal = done + left.reduce((n, b) => n + (b.minutes || 0), 0);
+  const weekGoal = planned ? weekCapacity(profile()).reduce((n, d) => n + d.planned, 0) : 0;
+  const share = (a, b) => (b > 0 ? a / b : a > 0 ? 1 : 0);
+  const rows = [
+    { colour: RING_TODAY, value: share(done, todayGoal), label: "Today", text: formatMinutes(done), goal: todayGoal ? formatMinutes(todayGoal) : "" },
+    { colour: RING_WEEK, value: share(w.stats.focusMinutesWeek, weekGoal), label: "This week", text: formatMinutes(w.stats.focusMinutesWeek), goal: weekGoal ? formatMinutes(weekGoal) : "" },
+    { colour: RING_BLOCKS, value: share(blocksDone, blocksDone + left.length), label: "Blocks", text: String(blocksDone), goal: String(blocksDone + left.length) },
+  ];
+  const sizes = [156, 118, 80];
+  const rings = el("div", { class: "pulse-rings", role: "img", "aria-label": rows.map((r) => `${r.label}: ${r.text}${r.goal ? ` of ${r.goal}` : ""}`).join(". ") }, rows.map((r, i) => ring({ value: r.value, colour: r.colour, size: sizes[i], stroke: 13 })));
+  const key = el("ul", { class: "pulse-key" }, rows.map((r) => el("li", { style: `--rg:${r.colour}` }, [el("i", { "aria-hidden": "true" }), el("small", { text: r.label }), el("b", { class: "num" }, [r.text, r.goal ? el("span", { class: "pulse-of", text: ` / ${r.goal}` }) : null])])));
+  const t = loadTimer();
+  const allDone = planned && !left.length && done > 0;
+  const said = t.phase === "focus" ? ["think", "Deep in it. I'll keep quiet."] : allDone ? ["cheer", "That's today's plan done. Nice work, the rest is yours."] : done > 0 && left.length ? ["idle", `Good going. ${formatMinutes(todayGoal - done)} left today.`] : left.length ? ["idle", `Ready when you are. First up: ${nameOf(left[0].subject)}.`] : planned ? ["sleep", "Nothing more planned today. Rest counts too."] : ["idle", "Set up your plan and I'll line up your days."];
+  return [
+    el("div", { class: "pulse-main" }, [rings, key]),
+    el("div", { class: `pulse-pan${allDone ? " is-cheer" : ""}` }, [panArt(said[0], { cls: "pulse-pan-img", size: 96 }), el("p", { class: "pulse-say", text: said[1] })]),
+  ];
+}
+
+function workPanel(now) {
+  const subjects = hasPlan() ? profile().subjects.map((x) => ({ name: nameOf(x.id), colour: colourOf(x.id) })) : [];
+  return [
+    el("div", { class: "panel-head" }, [el("h2", { text: "How you've worked" }), el("a", { href: "#/calendar", text: "Calendar" })]),
+    workGrid({ sessions: store.sessions, subjects, now }),
+  ];
+}
 
 function planPanel(now, w) {
   const today = currentPlan({ now, days: 1 })[0];
@@ -320,11 +372,8 @@ function nextStep(now) {
   ].filter(Boolean);
 }
 
-// Pan beside the greeting: the painting once it has loaded, else the coded one.
-let greetPan = null;
 function render() {
-  if (!greetPan || (art("pan-idle") && greetPan.tagName === "CANVAS")) greetPan = panArt("idle", { cls: "greet-pan", size: 64 });
-  greetEl.replaceChildren(greeting(), greetPan);
+  greetEl.textContent = greeting();
   renderOrbit();
   renderLog();
 }
@@ -338,12 +387,14 @@ export function mount(section, ctx) {
   const globeCanvas = el("canvas", { class: "orbit-world", role: "img", "aria-label": "Your world. Open World for what shapes it." });
   orbitSlot = el("a", { class: "orbit-wrap", href: "#/world", "aria-label": "Your day and your world" }, [globeCanvas]);
   logEl = el("div", { class: "now-log" });
+  pulseEl = el("section", { class: "now-pulse panel", "aria-label": "Today at a glance" });
+  workEl = el("section", { class: "now-work panel tone-focus", "aria-label": "How you've worked" });
   // Idle, Pan dozes beside your world.
   const sleeper = el("div", { class: "now-sleeper", "aria-hidden": "true" });
   onArt(() => sleeper.replaceChildren(panArt("sleep", { size: 140 })));
   root.append(
-    el("div", { class: "s-head" }, [el("div", { class: "now-head" }, [el("p", { class: "kicker toned tone-time", text: longDate(new Date()) }), greetEl, subEl, stepEl, captureForm()])]),
-    el("div", { class: "now-grid" }, [el("div", { class: "now-instrument" }, [sleeper, orbitSlot, el("p", { class: "orbit-legend faint" }, [legend("time", "classes & events"), legend("focus", "focus done"), legend("alert", "deadlines"), legend("hand", "now")])]), logEl])
+    el("div", { class: "s-head now-top" }, [el("div", { class: "now-head" }, [el("p", { class: "kicker toned tone-time", text: longDate(new Date()) }), greetEl, subEl, stepEl, captureForm()]), pulseEl]),
+    el("div", { class: "now-grid" }, [el("div", { class: "now-instrument" }, [sleeper, orbitSlot, el("p", { class: "orbit-legend faint" }, [legend("time", "classes & events"), legend("focus", "focus done"), legend("alert", "deadlines"), legend("hand", "now")])]), workEl, logEl])
   );
   section.append(root);
   try {

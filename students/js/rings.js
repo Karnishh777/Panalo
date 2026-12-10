@@ -1,11 +1,14 @@
 // Progress rings, in the manner of a fitness app's: a faint track in the
-// colour, the filled arc over it, rounded ends. Plan uses them for a
+// colour, the filled arc over it, rounded ends. With depth (the owner, 10
+// Dec 2026: "the rings are too flat"): the arc runs from a lighter tint to
+// the full colour, ends in a bright cap, and a full ring glows. Plan uses them for a
 // subject's readiness and for how full each day of the week is (the
 // owner's choice, 10 Dec 2026). Pure DOM, no state. (The Study timer's
 // dial is its own drawing, study.js svgRing.)
 
 const SVG = "http://www.w3.org/2000/svg";
 const MIN_ARC = 0.02;
+let ids = 0;
 
 /**
  * @param {{ value?: number, colour?: string, size?: number, stroke?: number, label?: string, inner?: Node|string|null }} opts
@@ -35,10 +38,38 @@ export function ring({ value = 0, colour = "var(--accent)", size = 44, stroke = 
     }
     return n;
   };
-  svg.append(circle("rg-track"));
-  if (v > 0) svg.append(circle("rg-arc", Math.max(MIN_ARC, v)));
+  // The arc's shade: a lighter tint at its start, the colour at its end.
+  const gid = `rg-g${++ids}`;
+  const defs = document.createElementNS(SVG, "defs");
+  const grad = document.createElementNS(SVG, "linearGradient");
+  grad.setAttribute("id", gid);
+  grad.setAttribute("x1", "0");
+  grad.setAttribute("y1", "0");
+  grad.setAttribute("x2", "0");
+  grad.setAttribute("y2", "1");
+  for (const [at, cls] of [["0", "rg-stop-a"], ["1", "rg-stop-b"]]) {
+    const stop = document.createElementNS(SVG, "stop");
+    stop.setAttribute("offset", at);
+    stop.setAttribute("class", cls);
+    grad.append(stop);
+  }
+  defs.append(grad);
+  svg.append(defs, circle("rg-track"));
+  if (v > 0) {
+    const part = Math.max(MIN_ARC, v);
+    const arc = circle("rg-arc", part);
+    arc.setAttribute("stroke", `url(#${gid})`);
+    // A bright cap where the arc ends (the svg is turned so 0 is at the top).
+    const a = 2 * Math.PI * part;
+    const cap = document.createElementNS(SVG, "circle");
+    cap.setAttribute("class", "rg-cap");
+    cap.setAttribute("cx", String(size / 2 + r * Math.cos(a)));
+    cap.setAttribute("cy", String(size / 2 + r * Math.sin(a)));
+    cap.setAttribute("r", String(Math.max(1.2, stroke * 0.28)));
+    svg.append(arc, cap);
+  }
   const box = document.createElement("span");
-  box.className = "rg";
+  box.className = v >= 1 ? "rg rg-full" : "rg";
   box.style.setProperty("--rg", colour);
   box.style.setProperty("--rg-size", `${size}px`);
   if (label) {

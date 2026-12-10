@@ -10,6 +10,24 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **Rewarding, and Now as a dashboard** (10 December, the third round:
+  "the app is not rewarding except the globe"). A result gets a word: full
+  marks "Full marks. Nice one, bud.", a low mark "No problem, dude. Let's
+  crack the next one." (`cheer.js`, `model/verdict.js`), as a card after
+  adding a result and inside a quick check's summary; never a telling-off,
+  no counts. Today's plan finished shows a full ring and what the day held,
+  not a line of text. Every button press strikes a little star: a streak
+  of light and a few sparks in the subject's colour (`stars.js`; off under
+  reduced motion). Rings have depth: a gradient arc, a bright cap, a glow
+  when full. The subjects on the Plan card are drawn marks, an atom, a
+  flask, a helix, and so on, in place of cropped faces (`subject-icons.js`).
+  Now is a dashboard: three rings (today, the week, blocks) with Pan beside
+  them saying where the day stands (he left the headline, where he looked
+  stuck on), the day orbit, and "How you've worked", a calendar of the last
+  five weeks whose days fill with their subjects' colours (`work-grid.js`;
+  a picture, no streak). The nebula has more character: bright filaments,
+  dark dust pillars lit at the edges, a few spiked stars, a slow drift and
+  the odd shooting star. The account menu no longer links to Panalo Chat.
 - **A nebula, subject colours and shapes by role** (10 December, the
   second round: "change the backdrop and the indigo colour", squircles
   "not that great for some areas", "the characters cutout is too off and

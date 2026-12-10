@@ -324,7 +324,7 @@ html[data-look="glass"] body.in-app .meter i {
 }
 .rg-arc {
   fill: none;
-  stroke: var(--rg);
+  /* stroke: the gradient set on the element (rings.js; dash.css) */
   stroke-linecap: round;
   stroke-dashoffset: var(--off);
   animation: rg-fill 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -642,7 +642,7 @@ html[data-look="glass"] body.in-app .pl-topic {
     margin-top: 18px;
   }
   .pl-top .pl-custom {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 }
 @media (max-width: 560px) {

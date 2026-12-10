@@ -23,6 +23,7 @@ import { VERSION } from "./version.js";
 import { art, onArt } from "./art.js";
 import { createEmbers } from "./motion-art.js";
 import { createNebula, setSky } from "./nebula.js";
+import { installStarPress } from "./stars.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -374,6 +375,7 @@ function schemaBanner() {
 
 export function initShell(h) {
   hooks = h;
+  installStarPress();
   window.addEventListener("hashchange", () => {
     if (active && location.hash.startsWith("#/")) route();
   });

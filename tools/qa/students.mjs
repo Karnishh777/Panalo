@@ -310,6 +310,10 @@ try {
     await page.click(".sheet-foot .btn-primary");
     await page.waitForTimeout(400);
     check("a result can be added", await page.evaluate(() => window.__qa.db.student_results.some((r) => r.title === "Mock, Paper 1" && Number(r.score) === 18)));
+    await page.waitForSelector(".cheer-layer #cheer-on", { timeout: 4000 }).catch(() => {});
+    check("…a low mark gets a kind word, not a telling-off", /No problem, dude/.test((await page.textContent(".cheer-layer").catch(() => "")) || ""));
+    await page.click("#cheer-on").catch(() => {});
+    await page.waitForSelector(".cheer-layer", { state: "detached", timeout: 3000 }).catch(() => {});
     check("…and it shows on the plan", /Mock, Paper 1/.test(await page.textContent(".pl-results")));
     const after = await thetaOf();
     check("a poor mark lowers the topics it covered", after != null && (before == null ? after < 0 : after < before), `${before} → ${after}`);

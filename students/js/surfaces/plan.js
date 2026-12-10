@@ -12,7 +12,7 @@ import * as P from "../model/plan.js";
 import { weekCapacity } from "../model/capacity.js";
 import { formatMinutes, DAY, clockOf } from "../model/time.js";
 import { reducedMotion, lively } from "../motion.js";
-import { hasPlan, profile, loadBanks, banksReady, currentPlan, subjectView, colourOf, nameOf, stateOf, saveTopic, addResult, planRules, changePlan, missedYesterday } from "../planner.js";
+import { hasPlan, profile, loadBanks, banksReady, currentPlan, subjectView, colourOf, nameOf, stateOf, saveTopic, addResult, planRules, changePlan, missedYesterday, focusedToday } from "../planner.js";
 import { openCustomize } from "../plan-custom.js";
 import * as R from "../model/rules.js";
 import { startBlock } from "../block-check.js";
@@ -30,6 +30,9 @@ import { lifeText } from "../model/world-model.js";
 import { kindLine } from "../model/kind-lines.js";
 import { ring } from "../rings.js";
 import { setSky } from "../nebula.js";
+import { cheerResult } from "../cheer.js";
+import { subjectIcon } from "../subject-icons.js";
+import { starBurstOn } from "../stars.js";
 
 let root;
 let body;
@@ -81,17 +84,42 @@ function blockSheet(b, date, today) {
 
 // The one thing: the next block, big, with its subject's glow behind it.
 // With today done, it is tomorrow's first -- startable now, if wanted.
+// Today's plan finished: a finish line with something in it, not just a
+// word (the owner, 10 Dec 2026: "the completion is very normal, just text,
+// no result"). A full ring, what today held, and the evening handed back.
+const DONE_KEY = "panalo.plan.doneSparks";
+function doneBanner(today) {
+  const now = Date.now();
+  const from = new Date(now);
+  from.setHours(0, 0, 0, 0);
+  const mins = focusedToday(now);
+  if (today?.off || !mins) return null;
+  const n = store.sessions.filter((x) => Date.parse(x.started_at) >= from.getTime() && x.completed).length;
+  const tick = el("span", { class: "pl-done-tick", "aria-hidden": "true", text: "✓" });
+  // Sparks the first time it shows each day, not on every redraw.
+  const key = from.toLocaleDateString("en-CA");
+  if (localStorage.getItem(DONE_KEY) !== key) {
+    localStorage.setItem(DONE_KEY, key);
+    setTimeout(() => starBurstOn(document.querySelector(".pl-done .rg"), { count: 16, reach: 80, big: true }), 700);
+  }
+  return el("div", { class: "pl-done", role: "status" }, [
+    ring({ value: 1, colour: "var(--subj, var(--sky))", size: 58, stroke: 7, inner: tick }),
+    el("div", { class: "pl-done-text" }, [el("b", { text: "Today's plan: done." }), el("small", { text: `${formatMinutes(mins)} studied${n ? ` across ${n} ${n === 1 ? "block" : "blocks"}` : ""}. The rest of today is yours.` })]),
+  ]);
+}
+
 function heroText(plan, next, di) {
   const when = di === 0 ? hhmm(next.start) : `${dayLabel(plan[di].date, di)}, ${hhmm(next.start)}`;
   return [
-    el("p", { class: "pl-hero-kicker" }, [el("span", { text: di === 0 ? "Next" : "Today's plan is done · next" }), el("span", { class: "num faint", text: ` · ${when}` })]),
+    di === 0 ? null : doneBanner(plan[0]),
+    el("p", { class: "pl-hero-kicker" }, [el("span", { text: di === 0 ? "Next" : "Next up" }), el("span", { class: "num faint", text: ` · ${when}` })]),
     el("h2", { class: "pl-hero-title", id: "pl-next", text: P.blockTitle(next) }),
     el("p", { class: "pl-hero-sub" }, [next.own ? "" : `${next.subjectName}${next.kind === "topical" ? ` P${next.paper}` : ""} · `, el("b", { text: P.blockTask(next) }), ` · ${next.minutes} min — ${P.KINDS[next.kind].verb.toLowerCase()}`]),
     el("div", { class: "pl-hero-go" }, [
       el("button", { type: "button", class: di === 0 ? "btn btn-primary" : "btn btn-ghost", id: "plan-start", text: di === 0 ? "Start" : "Start it now", onClick: () => startBlock(next) }),
       plan[di].blocks.length > 1 ? el("button", { type: "button", class: "btn btn-quiet", id: "plan-unsure", text: "Not sure? Pick from three", onClick: () => deck(plan[di].blocks.slice(0, 3)) }) : null,
     ]),
-  ];
+  ].filter(Boolean);
 }
 
 function hero(plan) {
@@ -187,7 +215,7 @@ function stage(plan, fams) {
             if (k !== fams.indexOf(f) && fams[k]) (e.preventDefault(), pick(fams[k], true));
           },
         },
-        [painted ? el("span", { class: "st-face-pic" }, artImg(`guardian-${f}`, { cls: "st-face-img" })) : el("span", { class: "st-emblem" }, [createEmblem(f, GUARDIANS[f], { width: 64, height: 64 }).canvas]), el("small", { class: "st-name", text: labelOf(f, names) })]
+        [painted ? el("span", { class: "st-face-pic" }, subjectIcon(f, { size: 30, colour: GUARDIANS[f] })) : el("span", { class: "st-emblem" }, [createEmblem(f, GUARDIANS[f], { width: 64, height: 64 }).canvas]), el("small", { class: "st-name", text: labelOf(f, names) })]
       )
     );
   });
@@ -705,7 +733,9 @@ function resultSheet() {
           const { error } = await addResult({ subject: subject.value, title: title.value.trim().slice(0, 80), takenOn: date.value, score: s, outOf: o, topics });
           btn.disabled = false;
           if (error) return reportError(error, "Couldn't save that result."), false;
-          showToast("Added. Your plan has adjusted.", "success");
+          // A word for the mark, once the sheet has gone (cheer.js).
+          const said = { score: s, outOf: o, title: title.value.trim().slice(0, 80), colour: colourOf(subject.value) };
+          setTimeout(() => cheerResult(said), 260);
         },
       },
     ],

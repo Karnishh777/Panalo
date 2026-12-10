@@ -14,6 +14,8 @@ import * as P from "./model/plan.js";
 import { questionsFor, topicName, nameOf, stateOf, saveTopic, savePace, colourOf, currentPlan } from "./planner.js";
 import { openPastPaper, openPaperMarks } from "./paper-sheets.js";
 import { panArt } from "./pan-art.js";
+import { verdict } from "./model/verdict.js";
+import { starBurstOn } from "./stars.js";
 import { saveProof } from "./proof.js";
 import { openTopical, openExamQuestions } from "./exam-questions.js";
 
@@ -202,14 +204,18 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone, n
     // Pan cheers a good check and thinks along with a hard one.
     const right = answers.filter((a) => a.correct).length;
     const good = answers.length ? right / answers.length >= 0.67 : (rating || 3) >= 3 || t.covered >= 1;
+    // The kind word for the score, the same as for a result (cheer.js).
+    const said = answers.length ? verdict(right / answers.length) : null;
     stage.replaceChildren(
-      panArt(good ? "cheer" : "think", { cls: `bc-pan${good ? " cheer" : ""}`, size: 130, decorative: false }),
+      panArt(said ? said.pose : good ? "cheer" : "think", { cls: `bc-pan${good ? " cheer" : ""}`, size: 130, decorative: false }),
+      said ? el("p", { class: `bc-verdict band-${said.band}`, text: said.title }) : null,
       ...lead,
       el("div", { class: "bc-summary" }, lines.map((l) => el("p", { text: l }))),
       el("div", { class: "bc-foot" }, [nextBtn, el("button", { type: "button", class: "btn btn-primary", id: "bc-done", text: "Done", onClick: () => sheet.close() })])
     );
     onDone?.(t);
     stage.querySelector("#bc-done")?.focus();
+    if (said && (said.band === "full" || said.band === "great")) setTimeout(() => starBurstOn(stage.querySelector(".bc-verdict"), { count: said.band === "full" ? 18 : 10, reach: 110, big: true }), 200);
   }
 
   if (questions.length) question();
