@@ -515,6 +515,9 @@ try {
   await page.evaluate(() => (window.__qa.idleMs = 0));
 
   await go(page, "#/study");
+  // Study is minimal: the ring and Begin; the rest waits behind one row.
+  check("Study shows the ring and Begin, the rest folded", (await page.isVisible("#study-start")) && !(await page.isVisible(".task-form")) && !(await page.isVisible(".study-history")) && (await page.locator(".study-tray-btn").count()) === 3);
+  await page.click("#st-tray-tasks");
   await page.fill(".task-form input[type=text]", "Finish optics problem set");
   await page.click(".task-form button[type=submit]");
   await page.waitForTimeout(400);
@@ -938,6 +941,7 @@ try {
 
     // Study: a plan of two blocks; the rest starts itself; how deep was it?
     await go(u, "#/study", 900);
+    if ((await u.getAttribute("#st-tray-settings", "aria-expanded")) !== "true") await u.click("#st-tray-settings");
     await u.click("[data-plan='2']");
     check("a plan for today shows the next block", /Block 1 of 2 next/.test(await u.textContent(".study-phase")));
     await u.keyboard.press(" ");
@@ -1228,6 +1232,7 @@ try {
 
     // Settings follow the account (phase 21): a change here goes up...
     await go(p, "#/study");
+    if ((await p.getAttribute("#st-tray-settings", "aria-expanded")) !== "true") await p.click("#st-tray-settings");
     await p.click(".chip:has-text('Custom')").catch(() => {});
     await p.waitForTimeout(1800);
     const up = await p.evaluate(() => window.__qa.db.student_profiles.find((r) => r.device_state)?.device_state?.prefs?.v?.studyPreset);

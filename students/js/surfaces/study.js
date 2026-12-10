@@ -354,6 +354,9 @@ function renderTasks() {
     ? [...open].sort((a, b) => (a.due_at && b.due_at ? Date.parse(a.due_at) - Date.parse(b.due_at) : a.due_at ? -1 : b.due_at ? 1 : 0))
     : inYourOrder(open, tp.order);
   taskSelect.replaceChildren(el("option", { value: "", text: "No particular task" }), ...ordered.map((t) => el("option", { value: t.id, text: t.title })));
+  taskSelect.hidden = !ordered.length;
+  taskSelect.closest(".study-what")?.classList.toggle("one", !ordered.length);
+  trayCount?.("tasks", open.length);
   if (open.some((t) => t.id === prev)) taskSelect.value = prev;
   else if (timer.taskId && open.some((t) => t.id === timer.taskId)) taskSelect.value = timer.taskId;
 
@@ -609,6 +612,55 @@ function focusMap() {
 
 // ---- mount ---------------------------------------------------------------------
 
+// Study is the ring and Begin; the rest waits behind one quiet row, one
+// part open at a time and none to begin with (the owner, 10 Dec 2026:
+// "make study minimalistic"). The part last opened stays open here.
+const TRAY_KEY = "panalo.study.tray";
+const TRAY = [
+  ["tasks", "Tasks"],
+  ["settings", "Length & sound"],
+  ["sessions", "Sessions"],
+];
+let openTray = null;
+let trayCount = null;
+function trayNow() {
+  try {
+    const t = localStorage.getItem(TRAY_KEY);
+    return TRAY.some(([id]) => id === t) ? t : "";
+  } catch {
+    return "";
+  }
+}
+function tray(parts) {
+  const panes = TRAY.map(([id]) => el("div", { class: "study-pane", id: `st-pane-${id}`, hidden: "" }, parts[id]));
+  const buttons = TRAY.map(([id, label]) =>
+    el("button", { type: "button", class: "study-tray-btn", id: `st-tray-${id}`, "data-tray": id, "aria-expanded": "false", "aria-controls": `st-pane-${id}`, onClick: () => pick(trayNow() === id ? "" : id) }, [
+      el("span", { text: label }),
+      el("small", { class: "study-tray-n num", hidden: "" }),
+    ])
+  );
+  const pick = (id) => {
+    try {
+      localStorage.setItem(TRAY_KEY, id);
+    } catch {
+      /* private window: open for this visit */
+    }
+    TRAY.forEach(([k], i) => {
+      panes[i].hidden = k !== id;
+      buttons[i].setAttribute("aria-expanded", String(k === id));
+    });
+  };
+  openTray = pick;
+  trayCount = (id, n) => {
+    const b = buttons[TRAY.findIndex(([k]) => k === id)]?.querySelector(".study-tray-n");
+    if (!b) return;
+    b.hidden = !n;
+    b.textContent = n ? String(n) : "";
+  };
+  pick(trayNow());
+  return el("div", { class: "study-low" }, [el("div", { class: "study-tray", role: "group", "aria-label": "More in the Study Room" }, buttons), ...panes]);
+}
+
 export function mount(section, ctx) {
   navigate = ctx.navigate;
   root = el("div", { class: "study" });
@@ -695,17 +747,17 @@ export function mount(section, ctx) {
       controls,
       noticeEl,
     ]),
-    el("div", { class: "study-low" }, [
-      el("section", { class: "study-panel", "aria-labelledby": "st-tasks" }, [el("h2", { id: "st-tasks", text: "Tasks" }), form, tasksEl]),
-      el("section", { class: "study-panel", "aria-labelledby": "st-set" }, [
-        el("h2", { id: "st-set", text: "Length and sound" }),
+    tray({
+      tasks: el("section", { class: "study-panel", "aria-labelledby": "st-tasks" }, [el("h2", { id: "st-tasks", class: "sr-only", text: "Tasks" }), form, tasksEl]),
+      settings: el("section", { class: "study-panel", "aria-labelledby": "st-set" }, [
+        el("h2", { id: "st-set", class: "sr-only", text: "Length and sound" }),
         el("div", { class: "study-field" }, [el("span", { class: "field-label", "aria-hidden": "true", text: "Each block" }), presetGroup]),
         el("div", { class: "study-field" }, [el("span", { class: "field-label", "aria-hidden": "true", text: "Blocks today" }), planGroup]),
         el("div", { class: "study-field" }, [el("span", { class: "field-label", "aria-hidden": "true", text: "Sound" }), el("div", { class: "sound-row" }, [sound, volume])]),
         el("p", { class: "faint small", text: "Sounds are generated on your device. Nothing to download. Space starts and pauses." }),
       ]),
-      el("section", { class: "study-panel", "aria-labelledby": "st-hist" }, [el("h2", { id: "st-hist", text: "Your sessions" }), historyEl]),
-    ])
+      sessions: el("section", { class: "study-panel", "aria-labelledby": "st-hist" }, [el("h2", { id: "st-hist", class: "sr-only", text: "Your sessions" }), historyEl]),
+    })
   );
   section.append(root);
 
@@ -767,10 +819,11 @@ export function show(param) {
       });
     }
   } else if (param === "add-task") {
+    openTray?.("tasks");
     root.querySelector(".task-form input")?.focus();
   }
   if (!store.tasks.length && !store.sessions.length && param !== "add-task") {
-    noticeEl.replaceChildren(el("p", { class: "faint", text: "First time here? Name what you're working on, press Begin, and leave everything else alone. The ring fills as you focus." }));
+    noticeEl.replaceChildren(el("p", { class: "faint", text: "Name what you're working on and press Begin. The ring fills as you focus." }));
   }
 }
 
@@ -783,6 +836,8 @@ export function hide() {
 
 export function destroy() {
   hide();
+  openTray = null;
+  trayCount = null;
   unsubs.forEach((u) => u());
   unsubs = [];
   playAmbient("off");

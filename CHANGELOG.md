@@ -10,6 +10,14 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **Calmer finish** (10 December: "make study minimalistic", squircle
+  buttons, "a softer less contrast more premium" glow). Study is the ring,
+  what you're working on and Begin; Tasks, Length & sound and Sessions sit
+  behind one quiet row. Buttons, chips and tabs are squircles in every
+  look (a true squircle where the browser can draw one). The ember is a
+  paler amber with a soft lit button; the embers are fewer and dimmer. The
+  rest of the week on Plan is a strip of day tiles: date, a dot per
+  subject, a bar for how full the day is.
 - **Shorter pages** (10 December: "the users only want what they want to
   see"). Plan is in three tabs (Today, Subjects, Results), one at a time,
   remembered on the device; each subject is one row that opens on tap.

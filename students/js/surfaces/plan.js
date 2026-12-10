@@ -227,10 +227,28 @@ function dayCard(d, i) {
   ]);
 }
 
+// A day in the week strip: its name and date, a dot per subject it
+// holds, and a bar for how full it is beside the week's fullest day.
+function dayTile(d, k, most) {
+  const date = new Date(d.date);
+  const subjects = [...new Set(d.blocks.map((b) => b.subject).filter(Boolean))].slice(0, 4);
+  const load = d.off || !d.blocks.length ? 0 : Math.max(0.08, (d.minutes || 0) / most);
+  return [
+    el("span", { class: "pl-tile-top" }, [
+      el("small", { class: "pl-tile-name", text: k === 0 ? "Tomorrow" : date.toLocaleDateString(undefined, { weekday: "short" }) }),
+      el("b", { class: "pl-tile-date num", text: String(date.getDate()) }),
+    ]),
+    el("span", { class: "pl-tile-dots", "aria-hidden": "true" }, subjects.map((id) => el("i", { style: `--subj:${colourOf(id)}` }))),
+    el("span", { class: "pl-tile-bar", "aria-hidden": "true" }, el("i", { style: `width:${Math.round(load * 100)}%` })),
+    el("small", { class: "pl-tile-min faint", text: d.off ? "Off" : d.blocks.length ? formatMinutes(d.minutes) : "Free" }),
+  ];
+}
+
 function week(plan) {
   const shown = shownDays();
   const list = el("ol", { class: "pl-days" });
-  const chips = el("div", { class: "chips pl-day-chips", role: "group", "aria-label": "Show other days" });
+  const chips = el("div", { class: "pl-day-chips", role: "group", "aria-label": "Show other days" });
+  const most = Math.max(1, ...plan.slice(1).map((d) => d.minutes || 0));
   const draw = () => {
     list.replaceChildren(...plan.map((d, i) => (i === 0 || shown.has(d.weekday) ? dayCard(d, i) : null)).filter(Boolean));
     const all = plan.slice(1).every((d) => shown.has(d.weekday));
@@ -238,7 +256,7 @@ function week(plan) {
       ...plan.slice(1).map((d, k) =>
         el("button", {
           type: "button",
-          class: "chip pl-day-chip",
+          class: "pl-day-chip",
           "data-weekday": String(d.weekday),
           "aria-pressed": String(shown.has(d.weekday)),
           onClick: () => {
@@ -247,7 +265,7 @@ function week(plan) {
             keepShown(shown);
             draw();
           },
-        }, [el("b", { text: k === 0 ? "Tomorrow" : new Date(d.date).toLocaleDateString(undefined, { weekday: "short" }) }), el("small", { class: "faint", text: d.off ? " off" : d.blocks.length ? ` ${formatMinutes(d.minutes)}` : " free" })])
+        }, dayTile(d, k, most))
       ),
       el("button", {
         type: "button",
@@ -267,7 +285,7 @@ function week(plan) {
   return el("section", { class: "pl-week", "aria-labelledby": "pl-week-h" }, [
     el("h2", { id: "pl-week-h", class: "sr-only", text: "Today" }),
     list,
-    el("p", { class: "pl-h pl-h-sm faint", text: "Other days" }),
+    el("p", { class: "pl-h pl-h-sm faint", text: "The rest of the week" }),
     chips,
   ]);
 }

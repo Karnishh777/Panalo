@@ -602,10 +602,10 @@ export function createEmbers({ animate = false } = {}) {
   let w = window.innerWidth;
   let h = window.innerHeight;
   let ctx = setup(canvas, w, h);
-  const motes = Array.from({ length: Math.round(Math.min(90, (w * h) / 16000)) }, () => ({
+  const motes = Array.from({ length: Math.round(Math.min(60, (w * h) / 22000)) }, () => ({
     x: Math.random(),
     y: Math.random(),
-    s: rand(0.6, 2.4),
+    s: rand(0.5, 1.8),
     v: rand(0.006, 0.02),
     ph: rand(0, TAU),
   }));
@@ -637,8 +637,9 @@ export function createEmbers({ animate = false } = {}) {
         }
         const x = (m.x + Math.sin(this.t * 0.3 + m.ph) * 0.01) * w;
         const y = m.y * h;
-        // Brighter low down, fading as they rise.
-        ctx.globalAlpha = Math.min(1, 0.15 + 0.55 * m.y);
+        // Soft (10 Dec 2026: "softer, less contrast"): faint, a little
+        // brighter low down, fading as they rise.
+        ctx.globalAlpha = Math.min(1, 0.08 + 0.32 * m.y);
         const r = m.s * 4;
         ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
       }
@@ -678,9 +679,9 @@ function emberSprite() {
   c.width = c.height = 64;
   const x = c.getContext("2d");
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, "rgba(255,200,120,1)");
-  g.addColorStop(0.4, "rgba(255,120,40,0.5)");
-  g.addColorStop(1, "rgba(255,80,20,0)");
+  g.addColorStop(0, "rgba(255,226,196,0.9)");
+  g.addColorStop(0.35, "rgba(236,160,112,0.32)");
+  g.addColorStop(1, "rgba(220,130,90,0)");
   x.fillStyle = g;
   x.fillRect(0, 0, 64, 64);
   return c;

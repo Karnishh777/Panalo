@@ -6,16 +6,16 @@
 
 html[data-look="glass"] body.in-app,
 html[data-look="glass"] body.in-setup {
-  --forge: #ff7a2f;
-  --forge-2: #ffb547;
-  --forge-ink: #1c0900;
+  --forge: #e39a6b;
+  --forge-2: #f0c59a;
+  --forge-ink: #24130a;
   --f-poster: "Big Shoulders Display", "Oswald", "Arial Narrow", sans-serif;
   --cut: 14px;
-  --plate: linear-gradient(165deg, rgba(255, 138, 64, 0.06), rgba(255, 138, 64, 0) 38%), rgba(13, 11, 17, 0.8);
-  --plate-edge: linear-gradient(135deg, rgba(255, 150, 80, 0.5), rgba(255, 255, 255, 0.07) 30%, rgba(255, 255, 255, 0.04) 70%, rgba(255, 150, 80, 0.28));
+  --plate: linear-gradient(165deg, rgba(240, 180, 130, 0.04), rgba(240, 180, 130, 0) 38%), rgba(13, 12, 17, 0.82);
+  --plate-edge: linear-gradient(135deg, rgba(240, 190, 150, 0.26), rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0.04) 70%, rgba(240, 190, 150, 0.14));
   background:
-    radial-gradient(70% 40% at 50% 112%, rgba(255, 96, 32, 0.16), transparent 70%),
-    radial-gradient(40% 35% at 100% 0%, rgba(255, 150, 70, 0.08), transparent 70%),
+    radial-gradient(70% 40% at 50% 112%, rgba(214, 130, 84, 0.08), transparent 70%),
+    radial-gradient(40% 35% at 100% 0%, rgba(230, 170, 120, 0.04), transparent 70%),
     #07060a;
   background-attachment: fixed;
 }
@@ -59,7 +59,7 @@ html[data-look="glass"] body.in-app .bar-nav a[aria-current="page"]::after {
   margin: 0;
   border-radius: 0;
   background: linear-gradient(90deg, var(--forge), var(--forge-2));
-  box-shadow: 0 0 12px rgba(255, 122, 47, 0.7);
+  box-shadow: 0 0 8px rgba(227, 154, 107, 0.35);
   transform: skewX(-30deg);
 }
 
@@ -78,8 +78,8 @@ html[data-look="glass"] body.in-app .nav-ink::after {
 }
 html[data-look="glass"] body.in-app .dock .nav-ink {
   border-radius: 0;
-  background: rgba(255, 122, 47, 0.14);
-  box-shadow: inset 0 -3px 0 var(--forge);
+  background: rgba(227, 154, 107, 0.1);
+  box-shadow: inset 0 -2px 0 var(--forge);
 }
 
 /* ---- page titles: poster type, burning at the base ---- */
@@ -87,7 +87,7 @@ html[data-look="glass"] body.in-app .s-head h1 {
   font: 800 clamp(46px, 7vw, 104px) / 0.86 var(--f-poster);
   letter-spacing: -0.005em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fff 35%, #ffd2a1 70%, var(--forge) 100%);
+  background: linear-gradient(180deg, #fff 40%, #f6e2cf 78%, #e9b993 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -140,35 +140,35 @@ html[data-look="glass"] body.in-app .panel-head h2::before {
   transform: skewX(-30deg);
 }
 
-/* ---- buttons: slanted, ember for the one that matters ---- */
+/* ---- buttons: squircles (10 Dec 2026), a soft lit amber for the one
+   that matters; the rest quiet glass ---- */
 html[data-look="glass"] body.in-app .btn {
-  border-radius: 0;
+  border-radius: var(--squircle-r);
   font-family: var(--f-poster);
   font-weight: 700;
   font-size: 16px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  clip-path: none;
   padding-left: 22px;
   padding-right: 22px;
 }
 html[data-look="glass"] body.in-app .btn-primary {
-  background: linear-gradient(100deg, #ff5f24, var(--forge) 45%, var(--forge-2));
+  background: linear-gradient(180deg, #f2c09a, var(--forge) 100%);
   color: var(--forge-ink);
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -12px rgba(227, 154, 107, 0.55);
 }
 html[data-look="glass"] body.in-app .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.08) saturate(1.1);
+  filter: brightness(1.04);
 }
-/* a clipped button can't show an outline outside itself: ring it inside */
 html[data-look="glass"] body.in-app .btn:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--forge-ink);
+  outline: 2px solid var(--forge-2);
+  outline-offset: 2px;
 }
 html[data-look="glass"] body.in-app .btn-ghost,
 html[data-look="glass"] body.in-app .btn-toned {
-  background: rgba(255, 140, 70, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 150, 80, 0.3);
+  background: rgba(240, 190, 150, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(240, 190, 150, 0.2);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -458,10 +458,10 @@ html[data-look="glass"] body.in-setup .setup-steps i {
   transform: skewX(-30deg);
 }
 html[data-look="glass"] body.in-setup .setup-steps i.on {
-  background: rgba(255, 122, 47, 0.7);
+  background: rgba(227, 154, 107, 0.45);
 }
 html[data-look="glass"] body.in-setup .setup-steps i.now {
-  background: linear-gradient(90deg, #ff5f24, var(--forge-2));
+  background: linear-gradient(90deg, var(--forge), var(--forge-2));
   box-shadow: 0 0 10px var(--forge);
 }
 html[data-look="glass"] body.in-setup .setup-count {
@@ -507,7 +507,7 @@ html[data-look="glass"] body.in-setup .setup-choice:hover {
 }
 html[data-look="glass"] body.in-setup .setup-choice[aria-checked="true"] {
   border-color: var(--forge);
-  background: linear-gradient(100deg, rgba(255, 122, 47, 0.24), rgba(255, 122, 47, 0) 70%);
+  background: linear-gradient(100deg, rgba(227, 154, 107, 0.14), rgba(227, 154, 107, 0) 70%);
   box-shadow: inset 4px 0 0 var(--forge);
 }
 html[data-look="glass"] body.in-setup .setup .chip {
@@ -530,24 +530,24 @@ html[data-look="glass"] body.in-setup .setup-subjects .chip {
   box-shadow: inset 3px 0 0 var(--g, transparent);
 }
 html[data-look="glass"] body.in-setup .setup .btn {
-  border-radius: 0;
+  border-radius: var(--squircle-r);
   font-family: var(--f-poster);
   font-weight: 700;
   font-size: 16px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  clip-path: none;
   padding-left: 24px;
   padding-right: 24px;
 }
 html[data-look="glass"] body.in-setup .setup .btn-primary {
-  background: linear-gradient(100deg, #ff5f24, var(--forge) 45%, var(--forge-2));
+  background: linear-gradient(180deg, #f2c09a, var(--forge) 100%);
   color: var(--forge-ink);
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -12px rgba(227, 154, 107, 0.55);
 }
 html[data-look="glass"] body.in-setup .setup .btn:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--forge-ink);
+  outline: 2px solid var(--forge-2);
+  outline-offset: 2px;
 }
 html[data-look="glass"] body.in-setup .setup input,
 html[data-look="glass"] body.in-setup .setup select {
@@ -566,4 +566,30 @@ html[data-look="glass"] body.in-setup .setup-activity {
   border-radius: 0;
   border-color: rgba(255, 150, 80, 0.18);
   box-shadow: inset 3px 0 0 var(--forge);
+}
+
+/* ---- Buttons are squircles in every look (the owner, 10 Dec 2026). A
+   rounded square for every browser; a true squircle where CSS can draw one
+   (corner-shape), which needs the larger radius to read the same. ---- */
+html[data-look] .btn,
+html[data-look] .pl-tab,
+html[data-look] .pl-tabs {
+  border-radius: var(--squircle-r);
+}
+html[data-look] .chip,
+html[data-look] .pl-day-chip {
+  border-radius: var(--squircle-r-sm);
+}
+@supports (corner-shape: squircle) {
+  :root {
+    --squircle-r: 24px;
+    --squircle-r-sm: 16px;
+  }
+  html[data-look] .btn,
+  html[data-look] .pl-tab,
+  html[data-look] .pl-tabs,
+  html[data-look] .chip,
+  html[data-look] .pl-day-chip {
+    corner-shape: squircle;
+  }
 }

@@ -1556,20 +1556,107 @@ body.in-app[data-view="plan"] .wall {
   margin-top: 18px;
   font-size: 12px;
 }
+/* The rest of the week: a strip of day tiles (10 Dec 2026). Each one says
+   its day and date, which subjects it holds and how full it is; a tap
+   shows that day's sessions above. */
 .pl-day-chips {
-  align-items: center;
-  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
 }
 .pl-day-chip {
-  display: inline-flex;
-  gap: 4px;
-  align-items: baseline;
+  display: grid;
+  grid-template-rows: auto 8px 3px auto;
+  gap: 8px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
-.pl-day-chip small {
-  font-size: 11px;
+.pl-day-chip:hover {
+  border-color: var(--line-2, var(--line));
+  background: rgba(255, 255, 255, 0.045);
+}
+.pl-day-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pl-day-chip[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.pl-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.pl-tile-name {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+}
+.pl-tile-date {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+.pl-tile-dots {
+  display: flex;
+  gap: 4px;
+}
+.pl-tile-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--subj);
+}
+.pl-tile-bar {
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.pl-tile-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0.75;
+}
+.pl-tile-min {
+  font-size: 12px;
 }
 .pl-day-all {
-  margin-left: 4px;
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 4px;
+}
+@media (max-width: 760px) {
+  .pl-day-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pl-day-chip {
+    min-height: 92px;
+    padding: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-day-chip {
+    transition: none;
+  }
 }
 
 /* ---- a boarder's weekend: hostel or home ---- */
