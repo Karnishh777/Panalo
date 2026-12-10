@@ -27,6 +27,7 @@ import { panArt } from "../pan-art.js";
 import { sessionList, easedNote } from "../session-list.js";
 import { createEmblem, createAura } from "../motion-art.js";
 import { lifeText } from "../model/world-model.js";
+import { kindLine } from "../model/kind-lines.js";
 
 let root;
 let body;
@@ -39,6 +40,16 @@ function dayLabel(ms, i) {
   if (i === 0) return "Today";
   if (i === 1) return "Tomorrow";
   return new Date(ms).toLocaleDateString(undefined, { weekday: "long" });
+}
+
+/** After a missed day: one kind, small next step (model/kind-lines.js). */
+function missedLine(now) {
+  const next = P.nextBlock(currentPlan({ now, days: 1 }));
+  const examSoon = profile().subjects.some((x) => {
+    const at = subjectView(x, now).examAt;
+    return at != null && at - now < 14 * DAY;
+  });
+  return kindLine({ topic: next ? P.blockTitle(next) : "the next topic", examSoon, day: Math.floor(now / DAY) });
 }
 
 /** A task's ⋯: start it, pull it into today, or skip it. */
@@ -321,7 +332,7 @@ function subjectCard(s, now, v = subjectView(s, now)) {
           );
         })
       );
-  const ready = v.readiness;
+  const ready = v.checked ? v.readiness : 0;
   return el("article", { class: "pl-subject", id: `pl-subj-${s.id}`, style: `--subj:${colour}` }, [
     el("div", { class: "pl-subject-head" }, [
       el("h3", {}, [v.name, v.code ? el("span", { class: "faint num", text: ` ${v.code}` }) : null]),
@@ -331,7 +342,7 @@ function subjectCard(s, now, v = subjectView(s, now)) {
       ? null
       : el("div", { class: "pl-ready" }, [
           el("span", { class: "meter", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(ready * 100)), "aria-label": `${v.name}: ready` }, [el("i", { style: `width:${pct(ready)}` }), el("b", { class: "pl-aim", style: `left:${pct(v.target)}`, title: "Your aim" })]),
-          el("span", { class: "num small", text: pct(ready) }),
+          el("span", { class: "num small", title: v.checked ? "How ready you are" : "Not checked yet", text: v.checked ? pct(ready) : "—" }),
         ]),
     dots,
     v.own ? null : checkInLine(s.id, v),
@@ -417,7 +428,7 @@ function shelf(views) {
     "nav",
     { class: "pl-shelf", "aria-label": "Your shelf" },
     views.map(([s, v]) => {
-      const ready = v.own || !Number.isFinite(v.readiness) ? null : v.readiness;
+      const ready = v.own || !v.checked || !Number.isFinite(v.readiness) ? null : v.readiness;
       return el(
         "a",
         { href: `#pl-subj-${s.id}`, class: "pl-spine", style: `--subj:${colourOf(s.id)};--fill:${ready == null ? 0 : Math.max(0.04, ready).toFixed(2)}`, "aria-label": ready == null ? v.name : `${v.name}: ${pct(ready)} ready`, onClick: (e) => { e.preventDefault(); document.getElementById(`pl-subj-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); } },
@@ -504,7 +515,7 @@ function render() {
     busyBtn,
     own.length ? el("p", { class: "pl-own faint", id: "plan-own" }, [el("b", { text: "Your changes: " }), own.map((l) => l.text).join(" · ")]) : null,
     weekendRow(now),
-    missedYesterday(now) ? el("p", { class: "pl-replanned", id: "plan-replanned", text: "Yesterday didn't go to plan, and that's okay: the week has re-planned around it." }) : null,
+    missedYesterday(now) ? el("p", { class: "pl-replanned", id: "plan-replanned", text: `Yesterday didn't go to plan, and that's okay: the week has re-planned around it. ${missedLine(now)}` }) : null,
   ]);
   body.replaceChildren(
     ...[

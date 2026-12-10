@@ -160,8 +160,10 @@ export function navigate(path) {
 // (Settings here, or another device).
 let lastClock12 = null;
 // The painted wallpaper (art.js) behind Now and Plan, when it exists.
-// Embers rise over it (motion-art.js): moving only with Lively effects,
-// on Now and Plan; a still frame otherwise.
+// Embers rise over it, and now and then a small asteroid passes
+// (motion-art.js): gently moving on Now and Plan by default, so the app
+// feels alive; a still frame with reduced motion or on a struggling device
+// (html[data-lite], perf-guard.js).
 let embers = null;
 const WALL_VIEWS = new Set(["now", "plan"]);
 function wallpaper() {
@@ -186,8 +188,10 @@ function wallpaper() {
     w.style.setProperty("--wall-tall", `url("${abs(tall)}")`);
   });
 }
+window.addEventListener("panalo:lite", () => embersFollow());
 function embersFollow(name) {
-  embers?.setAnimate(lively() && WALL_VIEWS.has(name || document.body.dataset.view));
+  const lite = document.documentElement.hasAttribute("data-lite");
+  embers?.setAnimate(!reducedMotion() && !lite && WALL_VIEWS.has(name || document.body.dataset.view));
 }
 
 export function applyDisplayPrefs() {

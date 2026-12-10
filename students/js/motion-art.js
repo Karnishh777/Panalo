@@ -609,6 +609,13 @@ export function createEmbers({ animate = false } = {}) {
     v: rand(0.006, 0.02),
     ph: rand(0, TAU),
   }));
+  // One glowing mote, drawn once and stamped (a gradient per mote per frame
+  // was the cost on phones).
+  const sprite = emberSprite();
+  // Now and then a small asteroid streaks across the top of the sky, the
+  // way the painting's big one does: one at a time, 14 to 30 seconds apart.
+  let meteor = null;
+  let nextMeteor = rand(4, 10);
   const onResize = () => {
     w = window.innerWidth;
     h = window.innerHeight;
@@ -631,15 +638,22 @@ export function createEmbers({ animate = false } = {}) {
         const x = (m.x + Math.sin(this.t * 0.3 + m.ph) * 0.01) * w;
         const y = m.y * h;
         // Brighter low down, fading as they rise.
-        const a = 0.15 + 0.55 * m.y;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, m.s * 4);
-        g.addColorStop(0, `rgba(255,200,120,${a})`);
-        g.addColorStop(0.4, `rgba(255,120,40,${a * 0.5})`);
-        g.addColorStop(1, "rgba(255,80,20,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, m.s * 4, 0, TAU);
-        ctx.fill();
+        ctx.globalAlpha = Math.min(1, 0.15 + 0.55 * m.y);
+        const r = m.s * 4;
+        ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+      if (dt > 0) {
+        nextMeteor -= dt;
+        if (!meteor && nextMeteor <= 0) meteor = { x: rand(0.15, 0.95), y: rand(0.02, 0.3), age: 0, life: rand(1.1, 1.6), len: rand(0.08, 0.16) };
+        if (meteor) {
+          drawMeteor(ctx, meteor, w, h);
+          meteor.age += dt;
+          if (meteor.age > meteor.life) {
+            meteor = null;
+            nextMeteor = rand(14, 30);
+          }
+        }
       }
       ctx.globalCompositeOperation = "source-over";
     },
@@ -656,6 +670,41 @@ export function createEmbers({ animate = false } = {}) {
       unregister(p);
     },
   };
+}
+
+/** A soft ember, 64 px, for createEmbers to stamp. */
+function emberSprite() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d");
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,200,120,1)");
+  g.addColorStop(0.4, "rgba(255,120,40,0.5)");
+  g.addColorStop(1, "rgba(255,80,20,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  return c;
+}
+
+/** A small asteroid: a bright head and a fading tail, down and to the left. */
+function drawMeteor(ctx, m, w, h) {
+  const k = m.age / m.life;
+  const fade = Math.sin(Math.PI * Math.min(1, k));
+  const hx = (m.x - k * 0.22) * w;
+  const hy = (m.y + k * 0.12) * h;
+  const tx = hx + m.len * w;
+  const ty = hy - m.len * w * 0.55;
+  const g = ctx.createLinearGradient(hx, hy, tx, ty);
+  g.addColorStop(0, `rgba(255,236,200,${0.9 * fade})`);
+  g.addColorStop(0.25, `rgba(255,150,60,${0.45 * fade})`);
+  g.addColorStop(1, "rgba(255,90,30,0)");
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(hx, hy);
+  ctx.lineTo(tx, ty);
+  ctx.stroke();
 }
 
 // ---- Auras -----------------------------------------------------------------------------

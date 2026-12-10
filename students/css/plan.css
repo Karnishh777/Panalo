@@ -639,6 +639,30 @@
     linear-gradient(to bottom, rgba(5, 7, 14, 0.25) 0%, rgba(5, 7, 14, 0.55) 45%, rgba(5, 7, 14, 0.96) 78%, #05070e 100%),
     var(--wall-wide) center top / cover no-repeat;
 }
+/* The painting drifts very slowly, like a camera breathing. */
+body.in-app[data-view="now"] .wall.painted,
+body.in-app[data-view="plan"] .wall.painted {
+  animation: wall-drift 70s ease-in-out infinite alternate;
+}
+@keyframes wall-drift {
+  from {
+    background-position: center top, 48% top;
+    transform: scale(1.02);
+  }
+  to {
+    background-position: center top, 52% 2%;
+    transform: scale(1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall.painted {
+    animation: none !important;
+  }
+}
+html[data-motion="reduce"] .wall.painted,
+html[data-lite] .wall.painted {
+  animation: none !important;
+}
 .wall .embers {
   position: absolute;
   inset: 0;
@@ -657,9 +681,6 @@ body.in-app[data-view="plan"] .wall {
   }
 }
 
-.now-instrument {
-  position: relative;
-}
 
 /* The stage: guardians in a row, black and white until chosen. */
 .pl-stage {
@@ -1565,4 +1586,43 @@ body.in-app[data-view="plan"] .wall {
   border: 1px solid color-mix(in srgb, var(--focus) 45%, transparent);
   border-radius: 12px;
   background: color-mix(in srgb, var(--focus) 8%, transparent);
+}
+
+/* ---- Your shelf: a chip per subject, filled as far as you're ready ------- */
+/* Was a row of vertical spines (v0.2, Night look), whose long names were cut
+   off ("English First Langu..."); now chips that wrap and keep whole names. */
+.pl-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 18px;
+}
+.pl-spine {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--subj) 45%, transparent);
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.pl-spine i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--fill, 0) * 100%);
+  background: color-mix(in srgb, var(--subj) 22%, transparent);
+}
+.pl-spine span {
+  position: relative;
+}
+.pl-spine:hover,
+.pl-spine:focus-visible {
+  border-color: var(--subj);
+  background: color-mix(in srgb, var(--subj) 10%, transparent);
 }

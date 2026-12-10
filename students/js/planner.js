@@ -209,6 +209,9 @@ export function subjectView(s, now = Date.now()) {
     list,
     states,
     readiness: P.readiness(list, states, s.level ?? 2),
+    // Anything known yet? Before a check-in or a block, readiness is only the
+    // starting guess from the level, so it isn't shown as a number.
+    checked: Object.values(states).some((t) => t && (t.n > 0 || t.covered > 0 || t.S != null)),
     target: P.TARGET[p.aim] || P.TARGET.good,
     examAt,
     pace: paceOf()[s.id] || null,

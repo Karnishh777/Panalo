@@ -37,8 +37,13 @@
 .bc-pan.cheer {
   animation: pan-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
-.now-instrument {
-  position: relative;
+/* Sticky on a wide screen (surfaces.css) already holds the sleeping Pan;
+   on a phone it is static, so it becomes the frame without any offset. */
+@media (max-width: 980px) {
+  .now-instrument {
+    position: relative;
+    top: auto;
+  }
 }
 .now-sleeper {
   position: absolute;
