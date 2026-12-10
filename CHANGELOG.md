@@ -10,6 +10,22 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **Orbit, a redesign of Glass inside the app** (10 December: "the
+  chapter dialog should go up right to THIS WEEK", "something is feeling
+  off, redesign the ui"; references from Panalo World, Apple Fitness and
+  the owner's space videos). The owner allowed violet accents for it, an
+  exception to the no-violet rule, and chose a techno display face
+  (Oxanium, self-hosted, SIL OFL) and Fitness-style rings. Plan opens on
+  the Next card with the week beside it: the week, today and the
+  sessions in big numbers, the rest of the week as rings, and the
+  check-in while it is owed; the tabs follow. A subject's readiness is a
+  ring in its colour. Cards are glass squircles with no cut corners; titles
+  are Oxanium, buttons and nav sentence case; the main button is violet.
+  On a phone the Next card comes first, then today's sessions, then the
+  week. Now's next step keeps Start beside it; Study takes the same type.
+  Pan, the asteroid wallpaper, the embers and the guardians stay. Ideas
+  only from Panalo World (its Up next card and week-in-numbers band);
+  nothing in students/ loads from it.
 - **Calmer finish** (10 December: "make study minimalistic", squircle
   buttons, "a softer less contrast more premium" glow). Study is the ring,
   what you're working on and Begin; Tasks, Length & sound and Sessions sit

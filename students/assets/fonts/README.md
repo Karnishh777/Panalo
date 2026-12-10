@@ -18,3 +18,4 @@ Latin and Latin Extended subsets, WOFF2.
 | `archivo-latin.woff2` | Archivo (variable width and weight), Omnibus-Type (Verse) |
 | `permanent-marker-latin.woff2` | Permanent Marker, Font Diner (Verse; Apache 2.0) |
 | `big-shoulders-display-latin.woff2` | Big Shoulders Display (variable weight), Patric King (Glass, in the app) |
+| `oxanium-latin.woff2` | Oxanium (variable weight), Severin Meyer (Glass titles, Orbit; from Google Fonts, 10 Dec 2026) |

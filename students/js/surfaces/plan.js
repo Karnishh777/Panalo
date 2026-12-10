@@ -28,6 +28,7 @@ import { sessionList, easedNote } from "../session-list.js";
 import { createEmblem, createAura } from "../motion-art.js";
 import { lifeText } from "../model/world-model.js";
 import { kindLine } from "../model/kind-lines.js";
+import { ring } from "../rings.js";
 
 let root;
 let body;
@@ -227,20 +228,18 @@ function dayCard(d, i) {
   ]);
 }
 
-// A day in the week strip: its name and date, a dot per subject it
-// holds, and a bar for how full it is beside the week's fullest day.
+// A day in the week strip: its name, a ring round its date filled as far
+// as the day is full (beside the week's fullest day), and its minutes.
+// "2h 10m": minutes in the room a ring or a stat has.
+const compact = (m) => formatMinutes(m).replace(/ h\b/, "h").replace(/ min\b/, "m");
+
 function dayTile(d, k, most) {
   const date = new Date(d.date);
-  const subjects = [...new Set(d.blocks.map((b) => b.subject).filter(Boolean))].slice(0, 4);
   const load = d.off || !d.blocks.length ? 0 : Math.max(0.08, (d.minutes || 0) / most);
   return [
-    el("span", { class: "pl-tile-top" }, [
-      el("small", { class: "pl-tile-name", title: k === 0 ? "Tomorrow" : null, text: date.toLocaleDateString(undefined, { weekday: "short" }) }),
-      el("b", { class: "pl-tile-date num", text: String(date.getDate()) }),
-    ]),
-    el("span", { class: "pl-tile-dots", "aria-hidden": "true" }, subjects.map((id) => el("i", { style: `--subj:${colourOf(id)}` }))),
-    el("span", { class: "pl-tile-bar", "aria-hidden": "true" }, el("i", { style: `width:${Math.round(load * 100)}%` })),
-    el("small", { class: "pl-tile-min faint", text: d.off ? "Off" : d.blocks.length ? formatMinutes(d.minutes) : "Free" }),
+    el("small", { class: "pl-tile-name", title: k === 0 ? "Tomorrow" : null, text: date.toLocaleDateString(undefined, { weekday: "short" }) }),
+    ring({ value: load, size: 46, stroke: 5, colour: d.off ? "var(--text-3)" : "var(--orbit)", inner: el("b", { class: "pl-tile-date num", text: String(date.getDate()) }) }),
+    el("small", { class: "pl-tile-min faint", text: d.off ? "Off" : d.blocks.length ? compact(d.minutes) : "Free" }),
   ];
 }
 
@@ -265,6 +264,7 @@ function week(plan) {
             else shown.add(d.weekday);
             keepShown(shown);
             draw();
+            if (shown.has(d.weekday)) pickTab?.("today");
           },
         }, dayTile(d, k, most))
       ),
@@ -278,16 +278,33 @@ function week(plan) {
           else plan.slice(1).forEach((d) => shown.add(d.weekday));
           keepShown(shown);
           draw();
+          if (!all) pickTab?.("today");
         },
       })
     );
   };
   draw();
-  return el("section", { class: "pl-week", "aria-labelledby": "pl-week-h" }, [
-    el("h2", { id: "pl-week-h", class: "sr-only", text: "Today" }),
-    list,
-    el("p", { class: "pl-h pl-h-sm faint", text: "The rest of the week" }),
-    chips,
+  return {
+    list: el("section", { class: "pl-week", "aria-labelledby": "pl-week-h" }, [el("h2", { id: "pl-week-h", class: "sr-only", text: "Today" }), list]),
+    strip: el("div", { class: "pl-strip" }, [el("h2", { class: "pl-side-h", text: "The rest of the week" }), chips]),
+  };
+}
+
+// Beside the Next card: the week in numbers, the rest of the week as
+// rings, and the check-in while it's owed. Fills the space beside the
+// card rather than leaving it empty.
+function weekCard(plan, total, strip) {
+  const today = plan[0];
+  const sessions = today?.sessions?.length || 0;
+  const stat = (n, label) => el("div", { class: "pl-stat" }, [el("b", { class: "num", text: n }), el("small", { class: "faint", text: label })]);
+  return el("aside", { class: "pl-side-card", "aria-label": "Your week" }, [
+    el("div", { class: "pl-stats" }, [
+      stat(compact(total), "this week"),
+      stat(today?.off ? "Off" : compact(today?.minutes || 0), "today"),
+      stat(String(sessions), sessions === 1 ? "session today" : "sessions today"),
+    ]),
+    strip,
+    checkInCard(),
   ]);
 }
 
@@ -384,8 +401,8 @@ function subjectCard(s, now, v = subjectView(s, now)) {
     v.own
       ? el("span", { class: "faint small", text: "Your own work" })
       : el("span", { class: "pl-ready" }, [
-          el("span", { class: "meter", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(ready * 100)), "aria-label": `${v.name}: ready` }, [el("i", { style: `width:${pct(ready)}` }), el("b", { class: "pl-aim", style: `left:${pct(v.target)}`, title: "Your aim" })]),
-          el("span", { class: "num small", title: v.checked ? "How ready you are" : "Not checked yet", text: v.checked ? pct(ready) : "—" }),
+          ring({ value: v.checked ? ready : 0, size: 40, stroke: 5, colour: colour, label: v.checked ? `${v.name}: ${pct(ready)} ready, aim ${pct(v.target)}` : `${v.name}: not checked in yet` }),
+          el("span", { class: "pl-ready-n" }, [el("b", { class: "num", title: v.checked ? "How ready you are" : "Not checked yet", text: v.checked ? pct(ready) : "—" }), el("small", { class: "faint", text: `aim ${pct(v.target)}` })]),
         ]),
     el("i", { class: "pl-chev", "aria-hidden": "true" }),
   ]);
@@ -530,6 +547,7 @@ function render() {
           showToast(takenOff ? "Today's back in the plan" : "Today's off. The week has re-planned around it.");
         },
       });
+  const wk = week(plan);
   const custom = el("div", { class: "pl-custom" }, [
     el("button", { type: "button", class: "btn btn-ghost", id: "plan-customize", text: "Change the plan", title: "Customize it, or tell Pan in a sentence", onClick: () => openCustomize() }),
     busyBtn,
@@ -539,12 +557,12 @@ function render() {
   ]);
   body.replaceChildren(
     ...[
-      summary,
-      custom,
+      el("div", { class: "pl-top" }, [summary, custom]),
       shortSleep ? el("p", { class: "pl-note", text: "Your bedtime leaves under 8 hours of sleep, so your plan stops 8 hours before you wake. Teenagers need 8 to 10." }) : null,
       store.progressMissing ? el("p", { class: "pl-note", text: "This Panalo can't save progress yet (supabase-phase30.sql). The plan shows, but checks won't be kept." }) : null,
+      el("div", { class: "pl-lead" }, [hero(plan), weekCard(plan, total, wk.strip)]),
       ...tabbed({
-        today: [checkInCard(), hero(plan), week(plan)],
+        today: [wk.list],
         subjects: [subjects(now)],
         results: [results()],
       }),
@@ -569,6 +587,8 @@ function tabNow() {
     return "today";
   }
 }
+// The tab picker of the page as drawn, for the week strip's days.
+let pickTab = null;
 function tabbed(parts) {
   const current = tabNow();
   const panels = TABS.map(([id]) => el("div", { class: "pl-panel", id: `pl-panel-${id}`, role: "tabpanel", "aria-labelledby": `pl-tab-${id}`, hidden: id === current ? null : "" }, parts[id].filter(Boolean)));
@@ -599,6 +619,7 @@ function tabbed(parts) {
     e.preventDefault();
     pick(TABS[(k + step + TABS.length) % TABS.length][0], true);
   });
+  pickTab = pick;
   return [bar, ...panels];
 }
 
