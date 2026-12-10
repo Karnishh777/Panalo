@@ -1,0 +1,103 @@
+/* The day as its sessions (session-list.js): a time column, then one card
+   per session with its subject's colour down the edge, its height by its
+   length, and its tasks as single lines. Layout adapted from Panalo
+   World's Plan screen (panalo-world/art/parts/plan.body). */
+.session-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sl-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.sl-time {
+  padding-top: 11px;
+  font-size: 12px;
+}
+.sl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--subj, #9ad8ff) 28%, transparent);
+  border-left: 3px solid var(--subj, #9ad8ff);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--subj, #9ad8ff) 7%, transparent);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.sl-row:hover .sl-card {
+  background: color-mix(in srgb, var(--subj, #9ad8ff) 12%, transparent);
+}
+.sl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+.sl-head b {
+  font-size: 15px;
+}
+.sl-head .num {
+  font-size: 12px;
+}
+.sl-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.sl-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  min-height: 28px;
+}
+/* One line each: the chapter's name is cut short, never wrapped. */
+.sl-task-what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sl-task-what b {
+  font-weight: 600;
+}
+.sl-task.pinned .sl-task-what b::after {
+  content: " · moved here";
+  font-weight: 400;
+  opacity: 0.7;
+}
+.sl-task-min {
+  font-size: 12px;
+}
+.sl-task .pl-more {
+  min-width: 32px;
+  min-height: 32px;
+}
+.sl-eased {
+  margin: 4px 0 0;
+}
+@media (max-width: 560px) {
+  .sl-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sl-task .pl-more {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-card {
+    transition: none;
+  }
+}

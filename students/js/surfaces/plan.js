@@ -24,6 +24,7 @@ import { openCustomSyllabus, foundLine } from "../other-subject.js";
 import * as D from "../model/diagnose.js";
 import { art, artImg, onArt, GUARDIANS, guardianOf } from "../art.js";
 import { panArt } from "../pan-art.js";
+import { sessionList, easedNote } from "../session-list.js";
 import { createEmblem, createAura } from "../motion-art.js";
 import { lifeText } from "../model/world-model.js";
 
@@ -40,16 +41,9 @@ function dayLabel(ms, i) {
   return new Date(ms).toLocaleDateString(undefined, { weekday: "long" });
 }
 
-function blockLine(b, { time = false, date = null, today = false } = {}) {
-  const what = P.blockTitle(b);
-  // has-time / has-more: what the row's grid makes room for (not :has(), for older browsers).
-  return el("li", { class: `pl-block k-${b.kind}${b.pinned ? " pinned" : ""}${time ? " has-time" : ""}${date != null ? " has-more" : ""}`, style: `--subj:${colourOf(b.subject)}`, title: P.blockLabel(b) }, [
-    time ? el("span", { class: "pl-time num faint", text: hhmm(b.start) }) : null,
-    el("i", { class: "pl-dot", "aria-hidden": "true" }),
-    el("span", { class: "pl-what" }, [el("b", { text: what }), el("small", { class: "faint", text: `${P.blockSub(b)}${b.pinned ? " · moved here" : ""}` })]),
-    el("span", { class: "pl-min num faint", text: `${b.minutes} min` }),
-    date != null ? el("button", { type: "button", class: "pl-more", "aria-label": `Change: ${what}`, title: "Skip it, or do it today", text: "⋯", onClick: () => blockSheet(b, date, today) }) : null,
-  ]);
+/** A task's ⋯: start it, pull it into today, or skip it. */
+function moreButton(b, date, today) {
+  return el("button", { type: "button", class: "pl-more", "aria-label": `Change: ${P.blockTitle(b)}`, title: "Start, skip, or do it today", text: "⋯", onClick: () => blockSheet(b, date, today) });
 }
 
 // One block, changed by hand: start it, pull it into today, or skip it.
@@ -216,7 +210,8 @@ function dayNote(d) {
 function dayCard(d, i) {
   return el("li", { class: `pl-day${i === 0 ? " today" : ""}${d.light ? " light" : ""}${d.off ? " off" : ""}${d.crash ? " crash" : ""}`, "data-weekday": String(d.weekday) }, [
     el("div", { class: "pl-day-head" }, [el("b", { text: dayLabel(d.date, i) }), el("span", { class: "faint", text: dayNote(d) })]),
-    d.blocks.length ? el("ul", { class: "pl-blocks" }, d.blocks.map((b) => blockLine(b, { time: true, date: d.date, today: i === 0 }))) : i === 0 ? el("p", { class: "faint small", text: d.off ? "Today's off." : "Nothing more today." }) : null,
+    easedNote(d),
+    d.blocks.length ? sessionList(d, { more: (b) => moreButton(b, d.date, i === 0) }) : i === 0 ? el("p", { class: "faint small", text: d.off ? "Today's off." : "Nothing more today." }) : null,
     d.life?.length ? el("p", { class: "pl-life faint small", text: `Also ${i === 0 ? "today" : "this day"}: ${lifeText(d.life, formatMinutes)}` }) : null,
   ]);
 }

@@ -23,6 +23,7 @@ import { nextBlock, blockTitle, blockSub, blockTask } from "../model/plan.js";
 import { startBlock } from "../block-check.js";
 import { art, onArt } from "../art.js";
 import { panArt } from "../pan-art.js";
+import { sessionList, easedNote } from "../session-list.js";
 
 let root;
 let orbitSlot;
@@ -257,7 +258,6 @@ function renderLog() {
   globe?.setLayers(w.layers, w.moons);
 }
 
-const hhmm = (m) => clockOf(m);
 
 function planPanel(now, w) {
   const today = currentPlan({ now, days: 1 })[0];
@@ -266,19 +266,9 @@ function planPanel(now, w) {
   const t = loadTimer();
   const live = t.phase !== "idle" ? el("p", { class: "now-live" }, [el("span", { class: "live-dot", "aria-hidden": "true" }), `${t.phase === "focus" ? "Focusing" : "Resting"}${t.subject ? ` on ${t.subject}` : ""} — ${T.readout(T.remaining(t, now))} left${t.status === "paused" ? " (paused)" : ""}`]) : null;
   return panel("tone-focus", "Today's plan", { href: "#/plan", label: "The week" }, [
+    easedNote(today),
     blocks.length
-      ? el(
-          "ol",
-          { class: "now-list plan-today" },
-          blocks.map((b) =>
-            el("li", { style: `--subj:${colourOf(b.subject)}` }, [
-              el("span", { class: "num faint", text: hhmm(b.start) }),
-              el("i", { class: "pl-dot", "aria-hidden": "true" }),
-              el("span", {}, [el("b", { text: blockTitle(b) }), el("small", { class: "faint", text: ` ${b.own ? blockTask(b) : blockSub(b)}` })]),
-              el("span", { class: "num faint", text: `${b.minutes}m` }),
-            ])
-          )
-        )
+      ? sessionList(today)
       : el("p", { class: "muted", text: done ? "That's today's plan done. The rest of the evening is yours." : "Nothing more planned for today." }),
     live,
     today?.life?.length ? el("p", { class: "small now-life", text: `Also today: ${lifeText(today.life, formatMinutes)}` }) : null,
