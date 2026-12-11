@@ -8,7 +8,7 @@ import { el, emptyState, reportError, shortDate, longDate, showToast } from "../
 import { store, api, redrawOn } from "../store.js";
 import { dayOrbit } from "../dayorbit.js";
 import { createGlobe } from "../world-render.js";
-import { buildWorld, weatherLine, lifeText } from "../model/world-model.js";
+import { buildWorld, lifeText } from "../model/world-model.js";
 import { nextUp, tasksAsDeadlines, EVENT_KINDS, countdowns } from "../model/timeline.js";
 import { relTime, clockTime, clockOf, formatMinutes, DAY, sameDay } from "../model/time.js";
 import * as T from "../model/focus-timer.js";
@@ -26,9 +26,12 @@ import { kpiStrip, heatPanel, sharePanel } from "../dash-cards.js";
 import { nextBlock, blockTitle, blockSub, blockTask } from "../model/plan.js";
 import { startBlock } from "../block-check.js";
 import { onArt, guardianOf } from "../art.js";
-import { setSky } from "../nebula.js";
+import { setGallery } from "../nebula.js";
 import { panArt } from "../pan-art.js";
+import { subjectIcon } from "../subject-icons.js";
 import { sessionList, easedNote } from "../session-list.js";
+import { points, levelOf, LEVELS, dayQuests } from "../model/progress-game.js";
+import { starBurstOn } from "../stars.js";
 
 let root;
 let orbitSlot;
@@ -238,21 +241,8 @@ function renderLog() {
     ])
   );
 
-  // 4. World.
-  const weekly = w.moons.filter((m) => store.goals.find((g) => g.id === m.id)?.weekly_minutes);
-  parts.push(
-    panel("tone-world", store.student?.world_name || "Your world", { href: "#/world", label: "World" }, [
-      el("p", { class: "muted", text: weatherLine(w.stats) }),
-      ...weekly.slice(0, 2).map((m) =>
-        el("div", { class: "moon-line" }, [
-          el("span", { text: m.title }),
-          el("span", { class: "meter", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(m.value * 100)), "aria-label": `${m.title} progress` }, [el("i", { style: `width:${Math.round(m.value * 100)}%` })]),
-          el("span", { class: "num faint", text: `${Math.round(m.value * 100)}%` }),
-        ])
-      ),
-      w.discoveries[0] && Date.parse(w.discoveries[0].at) > now - 3 * DAY ? el("p", { class: "now-disc" }, [el("b", { text: `Discovery: ${w.discoveries[0].title}. ` }), w.discoveries[0].detail]) : null,
-    ])
-  );
+  // The "Your world" card left Now (the owner, 11 Dec 2026: "remove"):
+  // the globe below and World itself say it better.
 
   logEl.replaceChildren(...parts);
   pulseEl.replaceChildren(...pulse(now, w));
@@ -274,15 +264,16 @@ function renderLog() {
 }
 
 
-// The day at a glance (the owner, 10 Dec 2026: Now "doesn't feel like a
-// dashboard"): three rings, one inside the other, in the manner of a
-// fitness app's -- today's minutes against today's plan, the week against
-// the week's plan, blocks done today -- with Pan beside them saying one
-// plain thing about where the day stands. Pan sits here, not in the
-// headline, where he looked stuck on (the owner, same day).
+// The day at a glance, as a game (the owner, 10 and 11 Dec 2026: "make
+// this more gamified"). On top, your level: points earned by learning
+// (model/progress-game.js), a bar to the next title. Below, three rings in
+// the manner of a fitness app's and, beside them, today's three quests,
+// each ticked as it's done. Clear all three and Pan cheers; reach a new
+// level and stars burst from the badge. Nothing is lost by a day away.
 const RING_TODAY = "var(--sky)";
 const RING_WEEK = "#7fd6c2";
 const RING_BLOCKS = "#ffc47a";
+const LEVEL_SEEN = "panalo.level.seen";
 function pulse(now, w) {
   const planned = hasPlan() && banksReady();
   const today = planned ? currentPlan({ now, days: 1 })[0] : null;
@@ -294,22 +285,64 @@ function pulse(now, w) {
   const todayGoal = done + left.reduce((n, b) => n + (b.minutes || 0), 0);
   const weekGoal = planned ? weekCapacity(profile()).reduce((n, d) => n + d.planned, 0) : 0;
   const share = (a, b) => (b > 0 ? a / b : a > 0 ? 1 : 0);
+  const quests = dayQuests({ minutes: done, goalMinutes: todayGoal, blocks: blocksDone, goalBlocks: blocksDone + left.length, closed: Boolean(todayEntry(store.entries, now)?.closed_at) });
+  const [qMin, qBlocks] = quests.list;
   const rows = [
-    { colour: RING_TODAY, value: share(done, todayGoal), label: "Today", text: formatMinutes(done), goal: todayGoal ? formatMinutes(todayGoal) : "" },
-    { colour: RING_WEEK, value: share(w.stats.focusMinutesWeek, weekGoal), label: "This week", text: formatMinutes(w.stats.focusMinutesWeek), goal: weekGoal ? formatMinutes(weekGoal) : "" },
-    { colour: RING_BLOCKS, value: share(blocksDone, blocksDone + left.length), label: "Blocks", text: String(blocksDone), goal: String(blocksDone + left.length) },
+    { colour: RING_TODAY, value: share(qMin.have, qMin.goal) },
+    { colour: RING_WEEK, value: share(w.stats.focusMinutesWeek, weekGoal) },
+    { colour: RING_BLOCKS, value: share(qBlocks.have, qBlocks.goal) },
   ];
-  const sizes = [156, 118, 80];
-  const rings = el("div", { class: "pulse-rings", role: "img", "aria-label": rows.map((r) => `${r.label}: ${r.text}${r.goal ? ` of ${r.goal}` : ""}`).join(". ") }, rows.map((r, i) => ring({ value: r.value, colour: r.colour, size: sizes[i], stroke: 13 })));
-  const key = el("ul", { class: "pulse-key" }, rows.map((r) => el("li", { style: `--rg:${r.colour}` }, [el("i", { "aria-hidden": "true" }), el("small", { text: r.label }), el("b", { class: "num" }, [r.text, r.goal ? el("span", { class: "pulse-of", text: ` / ${r.goal}` }) : null])])));
+  const sizes = [150, 112, 74];
+  const rings = el("div", { class: "pulse-rings", role: "img", "aria-label": `Today ${formatMinutes(done)}${todayGoal ? ` of ${formatMinutes(todayGoal)}` : ""}. This week ${formatMinutes(w.stats.focusMinutesWeek)}${weekGoal ? ` of ${formatMinutes(weekGoal)}` : ""}. Blocks ${qBlocks.have} of ${qBlocks.goal}.` }, rows.map((r, i) => ring({ value: r.value, colour: r.colour, size: sizes[i], stroke: 12 })));
+  const questColour = { minutes: RING_TODAY, blocks: RING_BLOCKS, close: "var(--text-2)" };
+  const questList = el("ul", { class: "quests", "aria-label": `Today's quests: ${quests.done} of 3 done` }, quests.list.map((q) =>
+    el("li", { class: q.done ? "done" : "", style: `--rg:${questColour[q.id]}` }, [
+      el("i", { class: "q-check", "aria-hidden": "true" }),
+      el("span", { class: "q-title", text: q.title }),
+      el("b", { class: "q-num num", text: q.done ? "Done" : `${q.have}/${q.goal}${q.unit ? ` ${q.unit}` : ""}` }),
+    ])
+  ));
+  const week = el("p", { class: "pulse-week", style: `--rg:${RING_WEEK}` }, [el("i", { "aria-hidden": "true" }), "Week ", el("b", { class: "num", text: formatMinutes(w.stats.focusMinutesWeek) }), weekGoal ? ` / ${formatMinutes(weekGoal)}` : ""]);
+
+  const lv = levelOf(points({ sessions: store.sessions, topics: store.topics, results: store.results }));
+  const seen = Number(localStorage.getItem(LEVEL_SEEN)) || 0;
+  const levelledUp = seen > 0 && lv.level > seen;
+  if (lv.level !== seen) localStorage.setItem(LEVEL_SEEN, String(lv.level));
+  const next = LEVELS[Math.min(lv.level, LEVELS.length - 1)];
+  const badge = el("span", { class: "lv-badge num", "aria-hidden": "true", text: String(lv.level) });
+  const level = el("div", { class: "pulse-level", role: "group", "aria-label": `Level ${lv.level}, ${lv.title}. ${lv.need} points to the next level.` }, [
+    badge,
+    el("div", { class: "lv-body" }, [
+      el("p", { class: "lv-line" }, [el("b", { text: `Level ${lv.level} · ${lv.title}` }), el("span", { class: "num faint", text: `${lv.points} pts` })]),
+      el("span", { class: "lv-bar", "aria-hidden": "true" }, [el("i", { style: `width:${Math.round(lv.fraction * 100)}%` })]),
+      el("small", { class: "faint", text: `${lv.need} to ${lv.level < LEVELS.length ? next : `level ${lv.level + 1}`}` }),
+    ]),
+    el("span", { class: `lv-day${quests.cleared ? " cleared" : ""}`, text: quests.cleared ? "Day cleared" : `${quests.done}/3 quests` }),
+  ]);
+  if (levelledUp || (quests.cleared && !pulseCleared)) setTimeout(() => starBurstOn(levelledUp ? badge : level.querySelector(".lv-day"), { count: 16, reach: 120, big: true }), 300);
+  pulseCleared = quests.cleared;
+
   const t = loadTimer();
-  const allDone = planned && !left.length && done > 0;
-  const said = t.phase === "focus" ? ["think", "Deep in it. I'll keep quiet."] : allDone ? ["cheer", "That's today's plan done. Nice work, the rest is yours."] : done > 0 && left.length ? ["idle", `Good going. ${formatMinutes(todayGoal - done)} left today.`] : left.length ? ["idle", `Ready when you are. First up: ${nameOf(left[0].subject)}.`] : planned ? ["sleep", "Nothing more planned today. Rest counts too."] : ["idle", "Set up your plan and I'll line up your days."];
+  const said = levelledUp
+    ? ["cheer", `Level up! You're a ${lv.title} now.`]
+    : t.phase === "focus"
+      ? ["think", "Deep in it. I'll keep quiet."]
+      : quests.cleared
+        ? ["cheer", "All three quests done. Day cleared, nice one."]
+        : done > 0 && left.length
+          ? ["idle", `Good going. ${formatMinutes(todayGoal - done)} to the next quest.`]
+          : left.length
+            ? ["idle", `First quest: ${nameOf(left[0].subject)}. Ready when you are.`]
+            : planned
+              ? ["sleep", "Nothing more planned today. Rest counts too."]
+              : ["idle", "Set up your plan and I'll line up your quests."];
   return [
-    el("div", { class: "pulse-main" }, [rings, key]),
-    el("div", { class: `pulse-pan${allDone ? " is-cheer" : ""}` }, [panArt(said[0], { cls: "pulse-pan-img", size: 96 }), el("p", { class: "pulse-say", text: said[1] })]),
+    level,
+    el("div", { class: "pulse-main" }, [rings, el("div", { class: "pulse-side" }, [questList, week])]),
+    el("div", { class: `pulse-pan${said[0] === "cheer" ? " is-cheer" : ""}` }, [panArt(said[0], { cls: "pulse-pan-img", size: 96 }), el("p", { class: "pulse-say", text: said[1] })]),
   ];
 }
+let pulseCleared = false;
 
 // The student's subjects by name and colour, as sessions record them.
 function subjectList() {
@@ -330,15 +363,17 @@ function planPanel(now, w) {
   const blocks = today?.blocks || [];
   const t = loadTimer();
   const live = t.phase !== "idle" ? el("p", { class: "now-live" }, [el("span", { class: "live-dot", "aria-hidden": "true" }), `${t.phase === "focus" ? "Focusing" : "Resting"}${t.subject ? ` on ${t.subject}` : ""} — ${T.readout(T.remaining(t, now))} left${t.status === "paused" ? " (paused)" : ""}`]) : null;
-  return panel("tone-focus", "Today's plan", { href: "#/plan", label: "The week" }, [
+  const card = panel("tone-focus", "Today's plan", { href: "#/plan", label: "The week" }, [
     easedNote(today),
     blocks.length
-      ? sessionList(today)
+      ? sessionList(today, { icons: true, nowMin: (now - new Date(now).setHours(0, 0, 0, 0)) / 60000 })
       : el("p", { class: "muted", text: done ? "That's today's plan done. The rest of the evening is yours." : "Nothing more planned for today." }),
     live,
     today?.life?.length ? el("p", { class: "small now-life", text: `Also today: ${lifeText(today.life, formatMinutes)}` }) : null,
     el("p", { class: "faint small plan-studied", text: `${formatMinutes(done)} studied today · ${formatMinutes(w.stats.focusMinutesWeek)} this week` }),
   ]);
+  card.classList.add("now-plan");
+  return card;
 }
 
 // The one thing Now is for: the next piece of work, one tap from starting.
@@ -348,7 +383,9 @@ function planPanel(now, w) {
 function nextStep(now) {
   stepEl.classList.remove("plan-step");
   stepEl.style.removeProperty("--subj");
-  setSky(null);
+  // Now's sky is every subject together (nebula.js setGallery).
+  const families = profile().subjects.map((x) => guardianOf(x.id));
+  setGallery(families);
   const t = loadTimer();
   if (t.phase === "focus") {
     const task = t.taskId ? store.tasks.find((x) => x.id === t.taskId) : null;
@@ -363,9 +400,16 @@ function nextStep(now) {
     if (b) {
       stepEl.classList.add("plan-step");
       stepEl.style.setProperty("--subj", colourOf(b.subject));
-      setSky(guardianOf(b.subject));
+      setGallery(families, guardianOf(b.subject));
+      // The next block as a card with its subject's mark and how soon it
+      // starts (the owner, 11 Dec 2026: "make it more nice").
+      const at = new Date(now);
+      at.setHours(0, 0, 0, 0);
+      const startsAt = at.getTime() + b.start * 60000;
+      const soon = startsAt > now ? `in ${relTime(startsAt, now).replace(/^in /, "")}` : "now";
       return [
-        el("span", { class: "step-label", text: `Next step · ${clockOf(b.start)}` }),
+        el("span", { class: "step-icon", "aria-hidden": "true" }, [subjectIcon(guardianOf(b.subject), { size: 30, colour: colourOf(b.subject) })]),
+        el("span", { class: "step-label", text: `Next step · ${clockOf(b.start)} · ${soon}` }),
         el("b", { class: "step-subj", text: blockTitle(b) }),
         el("span", { class: "muted step-meta", text: `${b.own ? blockTask(b) : blockSub(b)}, ${b.minutes} min` }),
         el("button", { type: "button", class: "btn btn-primary btn-sm", id: "now-plan-go", text: "Start", onClick: () => startBlock(b) }),
@@ -412,7 +456,11 @@ export function mount(section, ctx) {
   root.append(
     el("div", { class: "s-head now-top" }, [el("div", { class: "now-head" }, [el("p", { class: "kicker toned tone-time", text: longDate(new Date()) }), greetEl, subEl, stepEl, captureForm()]), pulseEl]),
     kpiEl,
-    el("div", { class: "now-grid" }, [el("div", { class: "now-instrument" }, [sleeper, orbitSlot, el("p", { class: "orbit-legend faint" }, [legend("time", "classes & events"), legend("focus", "focus done"), legend("alert", "deadlines"), legend("hand", "now")])]), workEl, heatEl, shareEl, logEl])
+    // The first screen (the owner, 11 Dec 2026): the head and the game,
+    // the four tiles, then today's plan and the Today card whole. The
+    // globe, half cut by the fold, moves down to a row of its own.
+    logEl,
+    el("div", { class: "now-grid" }, [el("div", { class: "now-instrument" }, [sleeper, orbitSlot, el("p", { class: "orbit-legend faint" }, [legend("time", "classes & events"), legend("focus", "focus done"), legend("alert", "deadlines"), legend("hand", "now")])]), workEl, heatEl, shareEl])
   );
   section.append(root);
   try {

@@ -122,3 +122,34 @@ export function resultsTrend(results, recent = 3) {
   const before = points.slice(-recent * 2, -recent);
   return { points, count: points.length, average: mean(last), before: mean(before) };
 }
+
+const dayAt = (d, offset) => {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() + offset);
+  return x;
+};
+
+/**
+ * The study index as candles (the owner, 11 Dec 2026: "stock market
+ * themed, green rise and red fall, hammer candlesticks"). The index is
+ * your minutes over the last `window` days. Each day it opens where
+ * yesterday closed; at midnight the day leaving the window drops out (the
+ * low); then the day's own study lifts it (the close). A day that studies
+ * more than the day it replaces is green; a quieter one is red; a big day
+ * leaving and a good day after it draws a hammer.
+ * @returns {{date: Date, open: number, high: number, low: number, close: number, minutes: number, up: boolean}[]}
+ */
+export function studyCandles(sessions, now = new Date(), days = 14, window = 7) {
+  const list = rows(sessions);
+  const today = dayAt(now, 0);
+  return Array.from({ length: days }, (_, i) => {
+    const date = dayAt(today, i - (days - 1));
+    const next = dayAt(date, 1);
+    const open = sumBetween(list, dayAt(date, -window), date);
+    const dropped = sumBetween(list, dayAt(date, -window), dayAt(date, -window + 1));
+    const minutes = sumBetween(list, date, next);
+    const low = open - dropped;
+    const close = low + minutes;
+    return { date, open, high: Math.max(open, close), low: Math.min(low, close), close, minutes, up: close >= open };
+  });
+}

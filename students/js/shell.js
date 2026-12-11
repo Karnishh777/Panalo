@@ -25,6 +25,7 @@ import { createEmbers } from "./motion-art.js";
 import { createNebula, setSky } from "./nebula.js";
 import { installStarPress } from "./stars.js";
 import { installLookArt } from "./look-art.js";
+import { installLevelChip } from "./level-chip.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -63,7 +64,8 @@ function arrive(name, section) {
   ambient?.setPaused(!EXPRESSIVE.has(name) || !lively());
   embersFollow(name);
   // Now and Plan choose the sky themselves (their subject); elsewhere, home.
-  if (!SKY_CHOOSERS.has(name)) setSky(null);
+  // Calendar has a nebula of its own (nebula.js SKIES.calendar).
+  if (!SKY_CHOOSERS.has(name)) setSky(name === "calendar" ? "calendar" : null);
   if (reducedMotion() || name === "study") return;
   enter(section);
   if (!EXPRESSIVE.has(name) || !comic()) return;
@@ -378,6 +380,7 @@ export function initShell(h) {
   hooks = h;
   installStarPress();
   installLookArt();
+  installLevelChip();
   window.addEventListener("hashchange", () => {
     if (active && location.hash.startsWith("#/")) route();
   });

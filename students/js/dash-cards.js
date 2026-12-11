@@ -5,7 +5,7 @@
 // thing in words as well. Called by surfaces/now.js.
 import { el } from "./ui.js";
 import { formatMinutes } from "./model/time.js";
-import { weekCompare, lastDays, studyHeat, timeShare, resultsTrend, BANDS, WEEKDAYS } from "./model/dash-stats.js";
+import { weekCompare, studyHeat, timeShare, resultsTrend, studyCandles, BANDS, WEEKDAYS } from "./model/dash-stats.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const HEAT_WEEKS = 4;
@@ -32,14 +32,64 @@ function change(fraction, against) {
   return el("span", { class: `dk-chip ${up ? "up" : "down"}`, text: `${up ? "▲" : "▼"} ${pct(Math.abs(fraction))}${against ? ` on ${against}` : ""}` });
 }
 
-/** Little bars, one a day, today last and brightest. */
-function sparkBars(days) {
-  const max = Math.max(1, ...days.map((d) => d.minutes));
-  const w = SPARK_W / days.length;
-  return svg("svg", { class: "dk-spark", viewBox: `0 0 ${SPARK_W} ${SPARK_H}`, "aria-hidden": "true" }, days.map((d, i) => {
-    const h = Math.max(2, (d.minutes / max) * (SPARK_H - 2));
-    return svg("rect", { x: i * w + 2, y: SPARK_H - h, width: w - 4, height: h, rx: 2, class: i === days.length - 1 ? "today" : "" });
-  }));
+const CANDLE_DAYS = 14;
+const CANDLE_W = 280;
+const CANDLE_H = 78;
+const CANDLE_PAD = 6;
+const dayName = (d) => d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+
+/**
+ * The study index as candles: green when a day lifted it, red when it
+ * fell, the wick down to where the index dipped at midnight. Faint grid
+ * lines and the latest close marked on the right, like a ticker.
+ */
+function candleChart(candles) {
+  const hi = Math.max(1, ...candles.map((c) => c.high));
+  const lo = Math.min(...candles.map((c) => c.low));
+  const span = Math.max(1, hi - lo);
+  const y = (v) => CANDLE_PAD + (1 - (v - lo) / span) * (CANDLE_H - CANDLE_PAD * 2);
+  const step = CANDLE_W / candles.length;
+  const body = Math.max(4, step * 0.58);
+  const grid = [0.25, 0.5, 0.75].map((f) => svg("line", { x1: 0, x2: CANDLE_W, y1: CANDLE_PAD + f * (CANDLE_H - CANDLE_PAD * 2), y2: CANDLE_PAD + f * (CANDLE_H - CANDLE_PAD * 2), class: "cd-grid" }));
+  const last = candles[candles.length - 1];
+  const marks = candles.map((c, i) => {
+    const cx = i * step + step / 2;
+    const top = y(Math.max(c.open, c.close));
+    const bottom = y(Math.min(c.open, c.close));
+    const cls = `cd ${c.up ? "up" : "down"}${i === candles.length - 1 ? " now" : ""}`;
+    return svg("g", { class: cls, style: `--n:${i}` }, [
+      svg("title", {}, [`${dayName(c.date)}: ${formatMinutes(c.minutes)} studied; index ${formatMinutes(c.open)} → ${formatMinutes(c.close)}`]),
+      svg("line", { x1: cx, x2: cx, y1: y(c.high), y2: y(c.low), class: "cd-wick" }),
+      svg("rect", { x: cx - body / 2, y: top, width: body, height: Math.max(1.5, bottom - top), rx: 1.5, class: "cd-body" }),
+    ]);
+  });
+  return svg("svg", { class: "dk-candles", viewBox: `0 0 ${CANDLE_W} ${CANDLE_H}`, preserveAspectRatio: "none", role: "img", "aria-label": `Study index over ${candles.length} days, now ${formatMinutes(last.close)}` }, [
+    ...grid,
+    svg("line", { x1: 0, x2: CANDLE_W, y1: y(last.close), y2: y(last.close), class: `cd-last ${last.up ? "up" : "down"}` }),
+    ...marks,
+  ]);
+}
+
+/** The study index tile: a ticker for your last seven days. */
+function indexTile(sessions, now, w) {
+  const candles = studyCandles(sessions, now, CANDLE_DAYS, 7);
+  const last = candles[candles.length - 1];
+  const greens = candles.filter((c) => c.up && c.close > c.open).length;
+  const dayChange = last.close - last.open;
+  return el("li", { class: "dk-tile dk-index" }, [
+    el("div", { class: "dk-index-head" }, [
+      el("div", {}, [
+        el("p", { class: "dk-label", text: "Study index · 7 days" }),
+        el("p", { class: "dk-value num" }, [formatMinutes(last.close)]),
+      ]),
+      el("div", { class: "dk-index-side" }, [
+        el("span", { class: `dk-tick num ${dayChange >= 0 ? "up" : "down"}`, text: `${dayChange >= 0 ? "▲" : "▼"} ${formatMinutes(Math.abs(dayChange))} today` }),
+        change(w.change, "last week"),
+      ]),
+    ]),
+    candleChart(candles),
+    el("p", { class: "dk-sub", text: `${greens} green days of the last ${CANDLE_DAYS}. A day beats the one leaving your week, and the index rises.` }),
+  ]);
 }
 
 /** A line through the results, with a soft fill under it. */
@@ -49,14 +99,15 @@ function sparkLine(points) {
   const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
   const last = xy[xy.length - 1];
   return svg("svg", { class: "dk-spark dk-line", viewBox: `0 0 ${SPARK_W} ${SPARK_H}`, "aria-hidden": "true" }, [
+    svg("defs", {}, [svg("linearGradient", { id: "dk-line-fill", x1: "0", y1: "0", x2: "0", y2: "1" }, [svg("stop", { offset: "0", class: "g0" }), svg("stop", { offset: "1", class: "g1" })])]),
     svg("path", { class: "fill", d: `${line} L${last[0].toFixed(1)} ${SPARK_H} L${xy[0][0].toFixed(1)} ${SPARK_H} Z` }),
     svg("path", { class: "stroke", d: line }),
     svg("circle", { cx: last[0], cy: last[1], r: 3.2 }),
   ]);
 }
 
-function tile(label, value, sub, art, extra = null) {
-  return el("li", { class: "dk-tile" }, [
+function tile(label, value, sub, art, extra = null, kind = "") {
+  return el("li", { class: `dk-tile${kind ? ` dk-${kind}` : ""}` }, [
     el("p", { class: "dk-label", text: label }),
     el("p", { class: "dk-value num" }, [value]),
     el("div", { class: "dk-row" }, [el("p", { class: "dk-sub", text: sub }), extra]),
@@ -70,7 +121,6 @@ function tile(label, value, sub, art, extra = null) {
  */
 export function kpiStrip({ sessions, results, subjects, now }) {
   const w = weekCompare(sessions, now);
-  const days = lastDays(sessions, now, 7);
   const r = resultsTrend(results, 3);
   const heat = studyHeat(sessions, now, HEAT_WEEKS);
   const touched = new Set(timeShare(sessions, weekStartOf(now)).map((x) => x.name));
@@ -79,16 +129,16 @@ export function kpiStrip({ sessions, results, subjects, now }) {
     const max = Math.max(1, ...heat.byBand);
     const h = Math.max(2, (m / max) * (SPARK_H - 2));
     const bw = SPARK_W / BANDS.length;
-    return svg("rect", { x: i * bw + 3, y: SPARK_H - h, width: bw - 6, height: h, rx: 2, class: heat.best && BANDS[i].id === heat.best.id ? "today" : "" });
+    return svg("rect", { x: i * bw + 3, y: SPARK_H - h, width: bw - 6, height: h, rx: 2, class: `b-${BANDS[i].id}${heat.best && BANDS[i].id === heat.best.id ? " today" : ""}` });
   }));
   const resultChange = r.average !== null && r.before !== null ? r.average - r.before : null;
   return el("ul", { class: "dk-strip", "aria-label": "Your study at a glance" }, [
-    tile("This week", formatMinutes(w.thisWeek), "Last 7 days", sparkBars(days), change(w.change, "last week")),
+    indexTile(sessions, now, w),
     r.count
-      ? tile("Results", pct(r.average), `Average of your last ${Math.min(3, r.count)}`, sparkLine(r.points.slice(-8)), resultChange === null ? null : el("span", { class: `dk-chip ${resultChange >= 0 ? "up" : "down"}`, text: `${resultChange >= 0 ? "▲" : "▼"} ${Math.round(Math.abs(resultChange) * 100)} pts` }))
-      : tile("Results", "—", "Add a mark on Plan to see the trend", null),
-    heat.best ? tile("Best time", heat.best.label, `${BAND_HOURS[heat.best.id]} · ${pct(heat.byBand[BANDS.indexOf(heat.best)] / heat.total)} of your focus`, bandBars) : tile("Best time", "—", "Shows after a few blocks", null),
-    tile("Subjects this week", subjects.length ? `${subjects.filter((s) => touched.has(s.name)).length} of ${subjects.length}` : String(touched.size), "Studied at least once", null, dots),
+      ? tile("Results", pct(r.average), `Average of your last ${Math.min(3, r.count)}`, sparkLine(r.points.slice(-8)), resultChange === null ? null : el("span", { class: `dk-chip ${resultChange >= 0 ? "up" : "down"}`, text: `${resultChange >= 0 ? "▲" : "▼"} ${Math.round(Math.abs(resultChange) * 100)} pts` }), "results")
+      : tile("Results", "—", "Add a mark on Plan to see the trend", null, null, "results"),
+    heat.best ? tile("Best time", heat.best.label, `${BAND_HOURS[heat.best.id]} · ${pct(heat.byBand[BANDS.indexOf(heat.best)] / heat.total)} of your focus`, bandBars, null, "best") : tile("Best time", "—", "Shows after a few blocks", null, null, "best"),
+    tile("Subjects this week", subjects.length ? `${subjects.filter((s) => touched.has(s.name)).length} of ${subjects.length}` : String(touched.size), "Studied at least once", null, dots, "subjects"),
   ]);
 }
 

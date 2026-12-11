@@ -7,6 +7,8 @@ import { el } from "./ui.js";
 import * as P from "./model/plan.js";
 import { clockOf, formatMinutes } from "./model/time.js";
 import { colourOf } from "./planner.js";
+import { guardianOf } from "./art.js";
+import { subjectIcon } from "./subject-icons.js";
 
 const PX_PER_MINUTE = 1.1; // a session card's height grows with its length
 const MIN_CARD_PX = 64;
@@ -24,10 +26,13 @@ function taskLine(b, more) {
 /**
  * The sessions of one plan day.
  * @param {object} day a buildPlan() day
- * @param {{ more?: (block: object) => HTMLElement }} [o] a per-task control (Plan's ⋯)
+ * @param {{ more?: (block: object) => HTMLElement, icons?: boolean, nowMin?: number|null }} [o]
+ *   more: a per-task control (Plan's ⋯); icons: the subject's mark on each
+ *   card (Now's timeline); nowMin: minutes since midnight, to mark the
+ *   sessions already past and the one running.
  * @returns {HTMLElement}
  */
-export function sessionList(day, { more = null } = {}) {
+export function sessionList(day, { more = null, icons = false, nowMin = null } = {}) {
   const sessions = day.sessions?.length ? day.sessions : [];
   return el(
     "ol",
@@ -35,10 +40,15 @@ export function sessionList(day, { more = null } = {}) {
     sessions.map((s) => {
       const span = s.end - s.start;
       const height = Math.round(Math.min(MAX_CARD_PX, Math.max(MIN_CARD_PX, span * PX_PER_MINUTE)));
-      return el("li", { class: "sl-row", style: `--subj:${colourOf(s.subject)}` }, [
+      const when = nowMin == null ? "" : nowMin >= s.end ? " past" : nowMin >= s.start ? " live" : "";
+      return el("li", { class: `sl-row${when}`, style: `--subj:${colourOf(s.subject)}` }, [
         el("span", { class: "sl-time num faint", text: clockOf(s.start) }),
         el("div", { class: "sl-card", style: `min-height:${height}px` }, [
-          el("p", { class: "sl-head" }, [el("b", { text: s.subjectName }), el("span", { class: "num faint", text: `${clockOf(s.start)}–${clockOf(s.end)} · ${formatMinutes(s.minutes)}` })]),
+          el("p", { class: "sl-head" }, [
+            icons ? el("span", { class: "sl-icon", "aria-hidden": "true" }, [subjectIcon(guardianOf(s.subject), { size: 22, colour: colourOf(s.subject) })]) : null,
+            el("b", { text: s.subjectName }),
+            el("span", { class: "num faint", text: `${clockOf(s.start)}–${clockOf(s.end)} · ${formatMinutes(s.minutes)}` }),
+          ]),
           el("ul", { class: "sl-tasks" }, s.blocks.map((b) => taskLine(b, more))),
         ]),
       ]);

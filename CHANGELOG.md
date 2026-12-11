@@ -10,6 +10,29 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **Now's first screen, a game and a sky of your subjects** (11 December,
+  the fifth round). Without scrolling, Now shows the greeting, the next
+  step (its subject's mark, how soon it starts, Start in its colour), the
+  game card, four tiles, then today's plan and the Today card whole. The
+  globe, which the fold used to cut in half, moves to a row of its own
+  below. The "Your world" card is gone. The game card
+  (`model/progress-game.js`, tested) shows your level: points earned only
+  by learning (focus minutes, chapters covered, reviews, results), titles
+  from Spark to Galaxy, never lost. Beside the rings are three quests for
+  the day, each ticked when done; clearing them all, or reaching a new
+  level, makes Pan cheer and stars burst. No streaks, nothing lost by a
+  day away. The level also sits in the bar (`level-chip.js`) as a ring
+  that fills towards the next one, and Glass draws a slow line of the
+  subjects' colours along the bar's edge. The first tile is a study index
+  in candlesticks (`studyCandles`, tested): your last seven days of minutes
+  each day, green when a day beat the one leaving the week, red when it
+  fell, the wick showing the dip. The other tiles each take their own
+  colour. Today's plan reads along a line, each session a card with its
+  mark, the running one lit and past ones dimmed. How you've worked has
+  depth: bevelled cells, glossy fills, today in gold. Now's sky is every
+  subject at once (`setGallery` in `nebula.js`): a nebula or spiral galaxy
+  each in its own colours, around the calendar's nebula, which is also
+  Calendar's own sky now.
 - **Room to think, each look its own, a fuller dashboard** (11 December,
   the fourth round). Sheets have room and a system (`css/sheets.css`):
   wider, ruled section labels, labelled fields, a progress bar in
