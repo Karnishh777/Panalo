@@ -10,6 +10,27 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **Calm motion, smoother pages, ready to launch** (11 December, the ninth
+  round). Plan's motion was "too random": it now has one easing and two
+  lengths, and moves only what changed (the tab pill, a part fading up
+  once, a block ticked off, folding or gliding to its new place); the
+  cascades, pops, hover lifts and pointer drift are gone. Pages were
+  "clunky": Glass brought every page in out of a 14 px blur for 900 ms
+  over glass that blurs what's behind it, the heaviest thing a browser
+  can draw; it is now a 320 ms fade and a small lift. The entrance also
+  started two frames after a page showed, so a page flashed whole, hid,
+  then faded in; it starts at once now. The main pages' code is fetched
+  while the app is idle (not on a data saver or 2G), so a first visit
+  doesn't freeze, and World shows before its globe, which fades in a
+  frame later (it blocked for half a second). The bar's moving colour
+  line, the level bar's shine and today's candle pulse repainted all the
+  time and moved on their own: lively effects only now. For launch:
+  Lighthouse on a phone gives the landing and privacy pages 100 for
+  accessibility, best practices and SEO; the landing's guardians overlap
+  less on phones so each is a real tap target; text links have a 28 px
+  tap area; the landing's main picture is preloaded and the guardians
+  have 360 px copies (tools/art/thumbs.py) for small screens, which took
+  the main picture from 4.1 s to 1.35 s on a mid-range phone over 4G.
 - **Ticked off, and blocks that move** (11 December, the eighth round).
   When a block leaves today because it was done (in a quick check or a
   Study block: its topic moved on), its row stays a moment, a ring closes

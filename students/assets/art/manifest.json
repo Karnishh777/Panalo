@@ -112,5 +112,31 @@
       1920,
       1071
     ]
+  },
+  "variants": {
+    "guardian-art": [
+      360
+    ],
+    "guardian-biology": [
+      360
+    ],
+    "guardian-chemistry": [
+      360
+    ],
+    "guardian-commerce": [
+      360
+    ],
+    "guardian-computing": [
+      360
+    ],
+    "guardian-maths": [
+      360
+    ],
+    "guardian-physics": [
+      360
+    ],
+    "guardian-words": [
+      360
+    ]
   }
 }

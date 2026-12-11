@@ -39,6 +39,24 @@ const SURFACES = {
   settings: () => import("./surfaces/settings.js"),
   moderate: () => import("./surfaces/moderate.js"),
 };
+// The main pages' code, fetched quietly once the app is idle, so a page's
+// first visit doesn't wait on its download (a second's freeze on Plan).
+// Not on a saver connection or a slow one: that data is the student's.
+const WARM = ["now", "plan", "study", "calendar", "world", "settings"];
+function warmSurfaces() {
+  const net = navigator.connection;
+  if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType || "")) return;
+  const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
+  const next = (i) => {
+    if (i >= WARM.length) return;
+    later(() => {
+      SURFACES[WARM[i]]()
+        .catch((e) => console.warn("Couldn't fetch a page ahead", WARM[i], e))
+        .finally(() => next(i + 1));
+    });
+  };
+  next(0);
+}
 const TITLES = { now: "Now", plan: "Plan", study: "Study Room", world: "World", calendar: "Calendar", safety: "Privacy & data", settings: "Settings", moderate: "Moderation" };
 
 // Each surface's colour, for the ink that wipes across when you arrive.
@@ -457,6 +475,7 @@ export async function enterShell({ firstTime = false } = {}) {
     const settle = () => document.body.dataset.view !== "study" && settleTimer(Date.now(), { clear: true }).then((r) => r?.minutes && showToast(`Focus session finished — ${r.minutes} min recorded.`, "success"));
     settle();
     settleTimerId = setInterval(settle, 20000);
+    warmSurfaces();
   }
   // Changing the hash routes (hashchange); only route by hand when it
   // doesn't change, or the surface would be shown twice.

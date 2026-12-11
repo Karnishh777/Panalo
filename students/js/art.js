@@ -6,6 +6,7 @@
 const BASE = "assets/art/";
 let have = null;
 let sizes = {};
+let variants = {}; // name -> smaller widths made by tools/art/thumbs.py
 let loading = null;
 const listeners = new Set();
 
@@ -18,6 +19,7 @@ export function loadArt() {
     .then((j) => {
       have = new Set(Array.isArray(j.files) ? j.files : []);
       sizes = j.sizes && typeof j.sizes === "object" ? j.sizes : {};
+      variants = j.variants && typeof j.variants === "object" ? j.variants : {};
       listeners.forEach((fn) => fn());
       return have;
     });
@@ -72,11 +74,22 @@ export function guardianOf(subjectId) {
   return FAMILY[subjectId] || "words";
 }
 
-/** A <img> for a piece of art, or null. Decorative unless given alt text. */
-export function artImg(name, { cls = "", alt = "" } = {}) {
+/**
+ * A <img> for a piece of art, or null. Decorative unless given alt text.
+ * Given `sizes` (how wide it shows, as for <img sizes>), the browser may
+ * pick a smaller copy where one exists, so a phone doesn't fetch a 720 px
+ * painting to show it 125 px wide.
+ */
+export function artImg(name, { cls = "", alt = "", sizes: shown = "" } = {}) {
   const src = art(name);
   if (!src) return null;
   const img = document.createElement("img");
+  const full = sizes[name]?.[0];
+  const smaller = Array.isArray(variants[name]) ? variants[name].filter((w) => Number.isFinite(w) && w > 0 && (!full || w < full)) : [];
+  if (shown && full && smaller.length) {
+    img.srcset = [...smaller.map((w) => `${BASE}${name}-${w}.webp ${w}w`), `${src} ${full}w`].join(", ");
+    img.sizes = shown;
+  }
   img.src = src;
   img.alt = alt;
   img.decoding = "async";

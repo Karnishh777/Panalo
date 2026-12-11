@@ -440,16 +440,26 @@ export function mount(section) {
       ])
     );
   section.append(root);
+  unsubs.push(redrawOn(root, render));
+  render();
+  // The globe builds its GPU programs (half a second on a first visit), so
+  // the page shows first and the globe a frame later, fading in, rather
+  // than the whole page waiting on it.
+  requestAnimationFrame(() => setTimeout(() => makeGlobe(canvas, stage), 0));
+}
+
+function makeGlobe(canvas, stage) {
+  if (!root?.isConnected) return;
   try {
     globe = createGlobe(canvas, { seed: state.currentUser.id, interactive: true, maxDisk: 320, onMotion: (m) => dock?.sync(m) });
     dock = globeDock(globe, { label: "Control your world" });
     stage.append(dock.node);
+    stage.classList.add("globe-ready");
+    render();
   } catch (e) {
     console.error(e);
     canvas.replaceWith(emptyState("Your world can't be drawn in this browser.", "Everything it would show is listed beside it."));
   }
-  unsubs.push(redrawOn(root, render));
-  render();
 }
 
 export function show(param) {

@@ -329,20 +329,23 @@ html[data-look="glass"] .toast {
     box-shadow: var(--glass-edge), 0 20px 50px -20px rgba(0, 0, 0, 0.9);
   }
 }
-/* Arriving: out of a soft focus, parts rising one after another. */
+/* Arriving: the page fades up, its first few parts a beat apart. Opacity
+   and a small lift only: animating a blur over glass that already blurs
+   what's behind it made every page change stutter (the owner, 11 Dec
+   2026: "the pages feel too clunky"). */
 html[data-look="glass"] .surface.look-enter {
-  animation: glass-in 900ms var(--ease-out) both;
+  animation: glass-in 320ms var(--ease-out) both;
 }
 html[data-look="glass"] .surface.look-enter .panel,
 html[data-look="glass"] .surface.look-enter .s-head {
-  animation: glass-rise 900ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  animation: glass-rise 420ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 4) * 40ms);
 }
 @keyframes glass-in {
-  from { opacity: 0; filter: blur(14px); transform: scale(0.985); }
+  from { opacity: 0; }
 }
 @keyframes glass-rise {
-  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  from { opacity: 0; transform: translateY(10px); }
 }
 
 /* ===== Signal ============================================================ */

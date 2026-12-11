@@ -79,7 +79,7 @@ function cast() {
     b.style.setProperty("--g", GUARDIANS[f]);
     b.style.setProperty("--i", String(i));
     b.setAttribute("aria-label", label);
-    b.append(artImg(`guardian-${f}`, { cls: "cast-img" }));
+    b.append(artImg(`guardian-${f}`, { cls: "cast-img", sizes: "(max-width: 860px) 14vw, 11vw" }));
     b.addEventListener("pointerenter", () => pick(f, label));
     b.addEventListener("focus", () => pick(f, label));
     b.addEventListener("click", () => pick(f, label));

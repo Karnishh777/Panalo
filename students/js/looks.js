@@ -208,9 +208,11 @@ export function enter(section) {
   if (reducedMotion() || !section) return;
   const index = () => section.querySelectorAll(".panel").forEach((p, i) => p.style.setProperty("--i", String(Math.min(i, 8))));
   index();
-  // Restart the entrance a frame later rather than forcing a layout now.
+  // Restart the entrance now, in the same frame the page is shown: adding
+  // it two frames later showed the page whole, hid it, then faded it in.
   section.classList.remove("look-enter");
-  requestAnimationFrame(() => requestAnimationFrame(() => section.classList.add("look-enter")));
+  void section.offsetWidth;
+  section.classList.add("look-enter");
   // Content may still be arriving (a first visit loads the surface).
   setTimeout(index, 60);
   setTimeout(index, 400);

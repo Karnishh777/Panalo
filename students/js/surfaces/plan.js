@@ -159,18 +159,6 @@ function stage(plan, fams) {
   const figure = painted ? el("div", { class: "st-figure", "aria-hidden": "true" }, fams.map((f) => artImg(`guardian-${f}`, { cls: "st-fig" }))) : null;
   const right = el("div", { class: "st-right" }, [feature, figure, row].filter(Boolean));
   const root = el("section", { class: "pl-stage", "aria-labelledby": "pl-next" }, [sceneA, sceneB, info, right]);
-  // The figure and the room drift a little against the pointer, for depth.
-  if (!reducedMotion()) {
-    root.addEventListener("pointermove", (e) => {
-      const r = root.getBoundingClientRect();
-      root.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-      root.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-    });
-    root.addEventListener("pointerleave", () => {
-      root.style.setProperty("--px", "0");
-      root.style.setProperty("--py", "0");
-    });
-  }
   const big = new Map();
   let playing = null;
   const aura = painted ? null : createAura({ always: lively });

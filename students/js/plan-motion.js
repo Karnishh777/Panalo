@@ -3,9 +3,9 @@
 // worked out from the difference between the two drawings:
 // - a block that left today because it was done (its topic moved on) stays
 //   a moment: a ring closes round a tick, then the row folds away;
-// - a block that left today otherwise (skipped, moved, a day off) slides
-//   out and folds;
-// - a block new to today slides in with its subject's glow;
+// - a block that left today otherwise (skipped, moved, a day off) fades
+//   and folds;
+// - a block new to today fades in with a soft edge in its subject's colour;
 // - a block on screen both times glides from where it was to where it is;
 // - the week card's numbers count to their new values (only with lively
 //   effects: numbers that count up are decoration, motion.js).
@@ -15,11 +15,12 @@ import { statValue, statText } from "./model/dash-stats.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const TODAY_TASKS = ".pl-day.today .sl-task[data-key]";
-const GLIDE = "cubic-bezier(0.2, 1, 0.3, 1)";
-const TICK_HOLD_MS = 950; // the ring and tick, before the row folds
-const FOLD_MS = 420;
-const MOVE_MS = 520;
-const COUNT_MS = 700;
+// One easing and two lengths, the same as plan-motion.css.
+const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+const QUICK_MS = 240;
+const MOVE_MS = 420;
+const TICK_HOLD_MS = MOVE_MS + QUICK_MS + 200; // the ring, the tick, a beat, then the row folds
+const COUNT_MS = MOVE_MS;
 const RECENT_MS = 3 * 60 * 60 * 1000; // a block finished while Plan was out of sight, within this, still ticks off
 
 const still = () => reducedMotion() || document.documentElement.hasAttribute("data-lite");
@@ -63,7 +64,7 @@ const shift = (was, n) => {
 
 function glide(n, dx, dy) {
   if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-  n.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: MOVE_MS, easing: GLIDE });
+  n.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: MOVE_MS, easing: EASE });
 }
 
 /**
@@ -105,7 +106,7 @@ export function play(body, before, sig) {
     // only a block done today, lately, comes back to be ticked off.
     if (!old.shown && !(done && before.day === new Date().toDateString() && Date.now() - before.at < RECENT_MS)) continue;
     const ghost = placeGhost(body, old);
-    if (ghost) (done ? tickOff : slideOut)(ghost);
+    if (ghost) (done ? tickOff : fadeOut)(ghost);
   }
   // Glide what was on screen and still is: cards first, then tasks by
   // what's left of their move once their card has moved.
@@ -187,9 +188,9 @@ function tickOff(ghost) {
   fold(ghost, TICK_HOLD_MS);
 }
 
-function slideOut(ghost) {
-  ghost.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(28px)", opacity: 0 }], { duration: 360, easing: "ease-in", fill: "forwards" });
-  fold(ghost, 300);
+function fadeOut(ghost) {
+  ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: QUICK_MS, easing: EASE, fill: "forwards" });
+  fold(ghost, QUICK_MS);
 }
 
 function fold(node, delay) {
@@ -200,7 +201,7 @@ function fold(node, delay) {
       { height: `${h}px`, marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1, overflow: "hidden" },
       { height: "0px", marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0, overflow: "hidden" },
     ],
-    { duration: FOLD_MS, delay, easing: GLIDE, fill: "forwards" }
+    { duration: MOVE_MS, delay, easing: EASE, fill: "forwards" }
   );
   a.onfinish = () => node.remove();
   a.oncancel = () => node.remove();
@@ -208,8 +209,8 @@ function fold(node, delay) {
 
 function arrive(n) {
   n.classList.add("sl-arrived");
-  n.animate([{ transform: "translateX(-22px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, easing: GLIDE });
-  setTimeout(() => n.classList.remove("sl-arrived"), 1800);
+  n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MOVE_MS, easing: EASE });
+  setTimeout(() => n.classList.remove("sl-arrived"), 1600);
 }
 
 function countStats(body, was) {
@@ -217,7 +218,6 @@ function countStats(body, was) {
   now.forEach((b, i) => {
     const target = b.textContent;
     if (was[i] == null || was[i] === target) return;
-    b.closest(".pl-stat")?.animate([{ transform: "scale(1.06)" }, { transform: "none" }], { duration: 500, easing: GLIDE });
     const from = statValue(was[i]);
     const to = statValue(target);
     if (!lively() || !from || !to || from.unit !== to.unit) return;

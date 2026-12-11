@@ -66,6 +66,8 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%) -100% 0 / 50% 100% no-repeat;
+}
+html[data-effects="lively"] .lv-bar i::after {
   animation: lv-shine 3.6s ease-in-out 1.4s infinite;
 }
 @keyframes lv-fill {
@@ -270,7 +272,7 @@ html dialog .pulse-main,
   transform-origin: bottom;
 }
 
-.cd.now .cd-body {
+html[data-effects="lively"] .cd.now .cd-body {
   animation: cd-pulse 2.4s ease-in-out infinite;
 }
 @keyframes cd-in {
@@ -582,6 +584,10 @@ html[data-look="glass"] body.in-app .bar {
   background-repeat: no-repeat;
   background-size: 200% 1px;
   background-position: 0 100%;
+}
+/* The line drifts only with lively effects: it repaints a blurred bar
+   every frame, and moving on its own is decoration (motion.js). */
+html[data-look="glass"][data-effects="lively"] body.in-app .bar {
   animation: bar-sauce 18s linear infinite;
 }
 @keyframes bar-sauce {
@@ -1070,4 +1076,12 @@ body.in-app :is(main, dialog) a {
 }
 body.in-app :is(main, dialog) a.faint:hover {
   color: var(--text);
+}
+/* Text actions: a tap area at least 28 px tall, the same layout (the
+   padding is given back as negative margin). Launch check, 11 Dec 2026. */
+body.in-app :is(main, dialog) .link-btn {
+  padding-block: 4px;
+  margin-block: -4px;
+  padding-inline: 4px;
+  margin-inline: -4px;
 }

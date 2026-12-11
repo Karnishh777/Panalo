@@ -2026,9 +2026,15 @@ input[type="range"].range {
     min-height: 280px;
     overflow: hidden;
   }
+  /* Less overlap on a phone, so each guardian keeps a tap target at
+     least 24 px wide (Lighthouse, target-size), and the row shared out
+     evenly so all eight fit, the chosen one included. */
   .cast-guard {
-    width: clamp(60px, 16vw, 140px);
-    margin: 0 -12px;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    max-width: 140px;
+    margin: 0 -3px;
   }
 
 }
