@@ -91,7 +91,8 @@ try {
     await page.waitForTimeout(600);
     check("the landing page is shown to a visitor", await page.isVisible("#landing"));
     check("the landing says what it is and who it is for", /fits your life/i.test(await page.textContent(".hero")) && /IGCSE, AS and A Level/.test(await page.textContent(".hero")));
-    check("no mascot on the landing", (await page.$$(".cast-pan, .pan, img[src*='pan-']")).length === 0);
+    // Pan is back (the owner, 9 Dec 2026): introduced in the landing's cast.
+    check("Pan is introduced on the landing", (await page.$$(".cast-pan")).length === 1);
     const foot = await page.evaluate(() => [...document.querySelectorAll("a")].map((x) => x.getAttribute("href")));
     check("the footer links Contact and the Grievance Officer", foot.includes("contact.html") && foot.includes("contact.html#grievance"));
     check("the welcome is your world over real photographs: the Webb sky, the Moon's horizon, the live globe", /hero-sky/.test(await page.evaluate(() => getComputedStyle(document.querySelector("#landing .hero")).backgroundImage)) && (await page.isVisible(".hero-moon")) && (await page.isVisible("#hero-globe")) && /CC BY 4\.0/.test(await page.textContent(".land-foot")));
@@ -119,12 +120,12 @@ try {
     check("the landing opens in the Glass look", (await page.evaluate(() => document.documentElement.dataset.look)) === "glass");
     check("…with the look switch on it", await page.isVisible("#land-look-open"));
     await page.click("#land-look-open");
-    check("the welcome's look menu lists every look", (await page.locator("#land-look-menu .look-opt").count()) === 5);
+    check("the welcome's look menu lists every look: Glass, Signal, Verse", (await page.locator("#land-look-menu .look-opt").count()) === 3);
     await page.keyboard.press("Escape");
     {
       const dayVisitor = await qa.open({ viewport: "mobile", path: "students/", storage: { "panalo.students.prefs": JSON.stringify({ look: "day" }) } });
       await dayVisitor.waitForTimeout(600);
-      check("the welcome stays Night even where Day was chosen", (await dayVisitor.evaluate(() => document.documentElement.dataset.look)) === "night");
+      check("a saved Day (a removed look) opens as Glass", (await dayVisitor.evaluate(() => document.documentElement.dataset.look)) === "glass");
       await dayVisitor.close();
     }
     // The thread: a star per chapter, each a link; reaching a chapter lights it.
@@ -251,12 +252,21 @@ try {
     await page.waitForSelector(":is(.pl-stage, .pl-hero) #plan-start", { timeout: 10000 });
     check("the plan leads with the next block", await page.isVisible("#plan-start"));
     check("the plan shows today, and other days when asked", (await page.locator(".pl-day").count()) === 1 && (await page.locator(".pl-day-chip").count()) === 6);
+    // The rest of the week is its own tab, beside Results.
+    await page.click("#pl-tab-days");
     await page.click(".pl-day-chip >> nth=1");
     check("…one day at a time", (await page.locator(".pl-day").count()) === 2);
     await page.click("#plan-days-all");
     check("…or the whole week", (await page.locator(".pl-day").count()) === 7 && /Only today/.test(await page.textContent("#plan-days-all")));
     check("each subject is a map of its topics, grey until met", (await page.locator(".pl-subject").count()) === 2 && (await page.locator(".pl-topic:not(.met)").count()) > 10);
-    check("the shelf has a spine for each subject, each one a way to it", (await page.locator(".pl-shelf .pl-spine").count()) === 2 && (await page.evaluate(() => [...document.querySelectorAll(".pl-spine")].every((a) => document.querySelector(a.getAttribute("href"))))));
+    // The plan in four parts, one at a time (less scrolling): Today first.
+    await page.click("#pl-tab-today");
+    check("the plan is in four tabs, Other days last, Today showing", (await page.locator(".pl-tab").count()) === 4 && /Other days/.test(await page.textContent(".pl-tab:last-child")) && (await page.getAttribute("#pl-tab-today", "aria-selected")) === "true" && (await page.isVisible(".pl-week")) && !(await page.isVisible(".pl-subjects")));
+    await page.click("#pl-tab-subjects");
+    check("…Subjects is one row each, details on tap", (await page.isVisible(".pl-subjects")) && !(await page.isVisible(".pl-week")) && !(await page.isVisible("#pl-subj-phy .pl-topics")));
+    await page.click("#pl-subj-phy .pl-subject-toggle");
+    check("…and a tap opens a subject's topics", await page.isVisible("#pl-subj-phy .pl-topics"));
+    await page.click("#pl-tab-today");
     check("a new student's first block is a quick check", /Quick check/.test(await page.textContent(":is(.pl-stage, .pl-hero)")));
     check("the exam from the setup shows on its subject", /Exam in \d+ days/.test(await page.textContent(".pl-subjects")));
     await shot(page, "plan");
@@ -291,6 +301,7 @@ try {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(200);
     }
+    await page.click("#pl-tab-results");
     await page.click("#plan-add-result");
     await page.fill("#res-title", "Mock, Paper 1");
     await page.fill("#res-score", "18");
@@ -302,11 +313,16 @@ try {
     await page.click(".sheet-foot .btn-primary");
     await page.waitForTimeout(400);
     check("a result can be added", await page.evaluate(() => window.__qa.db.student_results.some((r) => r.title === "Mock, Paper 1" && Number(r.score) === 18)));
+    await page.waitForSelector(".cheer-layer #cheer-on", { timeout: 4000 }).catch(() => {});
+    check("…a low mark gets a kind word, not a telling-off", /No problem, dude/.test((await page.textContent(".cheer-layer").catch(() => "")) || ""));
+    await page.click("#cheer-on").catch(() => {});
+    await page.waitForSelector(".cheer-layer", { state: "detached", timeout: 3000 }).catch(() => {});
     check("…and it shows on the plan", /Mock, Paper 1/.test(await page.textContent(".pl-results")));
     const after = await thetaOf();
     check("a poor mark lowers the topics it covered", after != null && (before == null ? after < 0 : after < before), `${before} → ${after}`);
 
     // ---- Check-in: past marks, then a check-over or chapter by chapter ----
+    await page.click("#pl-tab-today");
     await page.click("#plan-checkin-start");
     await page.waitForSelector(".check-in #ci-exam-title");
     check("the check-in starts with past exams", /Check-in · Physics/.test(await page.textContent(".check-in h2")));
@@ -341,12 +357,14 @@ try {
     check("the check-in is saved to every topic", phy.length >= chapters && phy.some((t) => Number(t.covered) === 0) && phy.some((t) => Number(t.covered) === 1));
     check("…the exam mark with it", await page.evaluate(() => window.__qa.db.student_results.some((r) => r.title === "Mid-term" && r.subject === "phy" && Number(r.out_of) === 50)));
     check("once every subject is checked in, the card goes", !(await page.isVisible("#plan-checkin")) && /not taught yet/.test(await page.textContent(".pl-subjects")));
-    check("untaught chapters get learn blocks", /Learn/.test(await page.textContent(".pl-week")));
+    check("untaught chapters get learn blocks", await page.evaluate(() => /Learn/.test([...document.querySelectorAll(".pl-day")].map((d) => d.textContent).join(" "))));
     check("a check-in can be redone any time", (await page.locator(".pl-checkin [data-checkin]").count()) === 2);
 
     // ---- Papers: which ones, when; exam-style questions; past-paper marks ----
     const subj = await page.evaluate(() => window.__qa.db.student_profiles.find((r) => r.setup_at)?.subjects || []);
     check("the setup chose each subject's usual papers", subj.find((x) => x.id === "phy")?.papers?.join() === "1,2,3" && subj.find((x) => x.id === "chem")?.papers?.join() === "1,2,3", JSON.stringify(subj));
+    await page.click("#pl-tab-subjects");
+    if ((await page.getAttribute("#pl-subj-phy .pl-subject-toggle", "aria-expanded")) !== "true") await page.click("#pl-subj-phy .pl-subject-toggle");
     await page.click('[data-papers="phy"]');
     await page.waitForSelector(".papers-sheet #pp-date-2");
     await page.click('.papers-sheet .pp-paper[data-paper="3"]');
@@ -419,6 +437,7 @@ try {
     await page.waitForTimeout(400);
     const sunday = await page.evaluate(() => document.querySelector('.pl-day[data-weekday="0"]')?.textContent || "");
     check("the week follows them: Sunday is a day off", /day off/.test(sunday) && /Your changes/.test(await page.textContent("#plan-own")), sunday.slice(0, 80));
+    await page.click("#pl-tab-days");
     await page.click(".pl-day:not(.today):not(.off) .pl-more");
     await page.waitForSelector("#blk-skip", { timeout: 5000 }).catch(() => {});
     check("a block can be skipped or pulled into today", (await page.isVisible("#blk-skip")) && (await page.isVisible("#blk-today")));
@@ -487,7 +506,10 @@ try {
   check("Now leads with the next step, one tap from a focus block", (await page.isVisible(".now-step")) && /Next step/.test(await page.textContent(".now-step")));
   check("Panalo is calm by default: no drifting decoration", (await page.evaluate(() => document.documentElement.dataset.effects)) === "calm" && !(await page.isVisible(".fx-ambient")));
   const order = await page.evaluate(() => [...document.querySelectorAll(".now-log .panel-head h2")].map((h) => h.textContent));
-  check("the work comes first on Now", order.indexOf("Due soon") > -1 && order.indexOf("Due soon") < order.findIndex((h) => !/Today|Now|Next|Focus|Due/.test(h)));
+  // Empty panels are left out (less scrolling); work, when there is any, comes first.
+  const firstOther = order.findIndex((h) => !/Today|Now|Next|Focus|Due|Exams/.test(h));
+  check("the work comes first on Now", order.every((h, k) => !/Due soon|Today's plan/.test(h) || firstOther === -1 || k < firstOther), JSON.stringify(order));
+  check("…and an empty panel isn't shown", !/Nothing due in the next week/.test(await page.textContent(".now-log")));
   await shot(page, "now");
   // Left alone, Now fades to just the world; any movement brings it back.
   await page.evaluate(() => (window.__qa.idleMs = 400));
@@ -500,6 +522,9 @@ try {
   await page.evaluate(() => (window.__qa.idleMs = 0));
 
   await go(page, "#/study");
+  // Study is minimal: the ring and Begin; the rest waits behind one row.
+  check("Study shows the ring and Begin, the rest folded", (await page.isVisible("#study-start")) && !(await page.isVisible(".task-form")) && !(await page.isVisible(".study-history")) && (await page.locator(".study-tray-btn").count()) === 3);
+  await page.click("#st-tray-tasks");
   await page.fill(".task-form input[type=text]", "Finish optics problem set");
   await page.click(".task-form button[type=submit]");
   await page.waitForTimeout(400);
@@ -592,15 +617,14 @@ try {
   check("Glass has its own type (Geist)", /Geist/.test(await page.evaluate(() => getComputedStyle(document.body).fontFamily)));
   await page.evaluate(() => (location.hash = "#/settings"));
   await page.waitForTimeout(900);
-  check("Settings offers five looks", (await page.locator(".settings-look .look-opt").count()) === 5 && (await page.locator(".settings-look .look-opt-signal").count()) === 1 && (await page.locator(".settings-look .look-opt-verse").count()) === 1);
+  check("Settings offers three looks", (await page.locator(".settings-look .look-opt").count()) === 3 && (await page.locator(".settings-look .look-opt-signal").count()) === 1 && (await page.locator(".settings-look .look-opt-verse").count()) === 1);
   await page.locator(".settings-look .look-opt-signal").click();
   const isSignal = await page.waitForFunction(() => document.documentElement.dataset.look === "signal", null, { timeout: 3000 }).then(() => true, () => false);
   check("choosing Signal switches to it", isSignal && !/Inter Tight/.test(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--f-display"))));
-  await page.locator(".settings-look .look-opt-day").click();
-  await page.locator(".settings-look .look-opt-day").click();
-  const isDay = await page.waitForFunction(() => document.documentElement.dataset.look === "day", null, { timeout: 3000 }).then(() => true, () => false);
-  const dayBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-  check("choosing Day turns Panalo paper-white at once", isDay && dayBg === "#f6f4fb");
+  check("Night and Day are gone from the looks", (await page.locator(".settings-look .look-opt-night, .settings-look .look-opt-day").count()) === 0);
+  await page.locator(".settings-look .look-opt-glass").click();
+  const isGlass = await page.waitForFunction(() => document.documentElement.dataset.look === "glass", null, { timeout: 3000 }).then(() => true, () => false);
+  check("choosing Glass switches back to it", isGlass);
   const livelyBox = page.locator("label.setting", { hasText: "Lively effects" }).locator("input");
   check("Lively effects are off until you turn them on", !(await livelyBox.isChecked()));
   // Wait for the effect, not the checkbox. The switch sits low on the page,
@@ -629,9 +653,11 @@ try {
   if (!off) console.log("  lively switch:", await whatsThere());
   await page.evaluate(() => (location.hash = "#/now"));
   await page.waitForTimeout(900);
-  check("Today opens on the climb: the photo, with a ring for today's plan", await page.isVisible(".today-hero .climb-ring") && /Today's\s*climb/.test(await page.textContent(".today-hero h2")));
-  check("…and in Day the banner stays a night window, light words on the photo", (await page.evaluate(() => getComputedStyle(document.querySelector(".today-hero h2")).color)) === "rgb(244, 242, 251)");
-  check("…and the ember wallpaper is gone", await page.evaluate(() => [...document.querySelectorAll(".wall")].every((w) => getComputedStyle(w).display === "none")));
+  await page.waitForSelector(".now .session-list .sl-card", { timeout: 5000 }).catch(() => null);
+  const cards = await page.locator(".now .session-list .sl-card").count();
+  check("Today's plan is a few session cards, each with its tasks", cards >= 1 && cards <= 3 && (await page.locator(".now .sl-card .sl-task").count()) >= 1, `${cards} cards`);
+  const wallShown = await page.waitForFunction(() => [...document.querySelectorAll(".wall")].some((w) => Number(getComputedStyle(w).opacity) > 0.5), null, { timeout: 3000 }).then(() => true, () => false);
+  check("…and the painted wallpaper is back behind Now", wallShown);
 
   // Reload: the session, the world and the data survive.
   await page.reload();
@@ -653,7 +679,7 @@ try {
     return { saved, had, kept, refused: r.error?.code === "not-loaded", untouched: window.__qa.db.student_topics.length === saved, cleared: !m.store.loadFailed.size };
   });
   check("a failed load never saves over saved progress", guard.kept === guard.had && guard.refused && guard.untouched && guard.cleared, JSON.stringify(guard));
-  check("Day is set before the first paint after a reload", (await page.evaluate(() => document.documentElement.dataset.look)) === "day");
+  check("Glass is set before the first paint after a reload", (await page.evaluate(() => document.documentElement.dataset.look)) === "glass");
   // Verse is back: a saved Verse opens as Verse.
   await page.evaluate(() => {
     const p = JSON.parse(localStorage.getItem("panalo.students.prefs") || "{}");
@@ -905,7 +931,7 @@ try {
     await go(u, "#/calendar", 900);
     await u.fill("#quick-add", "Physics test fri 10am");
     await u.waitForTimeout(150);
-    check("quick add previews what it understood", /^Exam · .*10:00 · “Physics test”/.test(await u.textContent("#quick-add-preview")));
+    check("quick add previews what it understood", /^Exam · .*10:00 — “Physics test”/.test(await u.textContent("#quick-add-preview")));
     await u.press("#quick-add", "Enter");
     await u.waitForTimeout(600);
     const ev = await u.evaluate(() => window.__qa.db.student_events.find((e) => e.title === "Physics test"));
@@ -922,6 +948,7 @@ try {
 
     // Study: a plan of two blocks; the rest starts itself; how deep was it?
     await go(u, "#/study", 900);
+    if ((await u.getAttribute("#st-tray-settings", "aria-expanded")) !== "true") await u.click("#st-tray-settings");
     await u.click("[data-plan='2']");
     check("a plan for today shows the next block", /Block 1 of 2 next/.test(await u.textContent(".study-phase")));
     await u.keyboard.press(" ");
@@ -1212,6 +1239,7 @@ try {
 
     // Settings follow the account (phase 21): a change here goes up...
     await go(p, "#/study");
+    if ((await p.getAttribute("#st-tray-settings", "aria-expanded")) !== "true") await p.click("#st-tray-settings");
     await p.click(".chip:has-text('Custom')").catch(() => {});
     await p.waitForTimeout(1800);
     const up = await p.evaluate(() => window.__qa.db.student_profiles.find((r) => r.device_state)?.device_state?.prefs?.v?.studyPreset);
@@ -1281,6 +1309,8 @@ try {
     const card = `.pl-subject:has([data-syllabus="${fm.id}"])`;
     check("the plan works through the other subject's topics", (await o.locator(`${card} .pl-topic`).count()) === 2 && /Pan found/.test(await o.textContent(`${card} .pl-papers-line`)));
     check("an other subject without topics is your own work", /own work/.test(await o.textContent('.pl-subject:has-text("World History")')));
+    await o.click("#pl-tab-subjects");
+    await o.click(`${card} .pl-subject-toggle`);
     await o.click(`[data-syllabus="${fm.id}"]`);
     await o.waitForSelector("#cs-topics input");
     await o.fill("#cs-topics li:nth-child(2) input", "Marine ecosystems");

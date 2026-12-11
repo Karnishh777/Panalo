@@ -1,4 +1,4 @@
-// Coded art (v0.2): the eight subject emblems and the
+// Coded art (v0.2): Pan the mascot, the eight subject emblems and the
 // ember layer, drawn live on <canvas>. They stand in for the painted
 // bitmaps (art.js) until those exist, and need no files at all.
 //
@@ -74,6 +74,259 @@ function unregister(p) {
 }
 
 const rand = (a, b) => a + Math.random() * (b - a);
+
+// ---- Pan -------------------------------------------------------------------------------
+
+/**
+ * Pan, the mascot: a young star of molten light with a flame crown.
+ * Poses: "idle" (floats, waves), "cheer" (sparks burst), "think" (looks
+ * up), "sleep" (eyes closed, dimmed). Returns { canvas, setPose, destroy }.
+ */
+export function createPan({ size = 120, pose = "idle", label = "" } = {}) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "pan pan-live";
+  canvas.style.width = canvas.style.height = `${size}px`;
+  if (label) {
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", label);
+  } else canvas.setAttribute("aria-hidden", "true");
+  const S = size;
+  const ctx = setup(canvas, S, S);
+  const flames = [];
+  const sparks = [];
+  let blink = 0;
+  let nextBlink = rand(1.5, 4);
+
+  // The lava core: dark blotches, drawn once, turned slowly.
+  const core = document.createElement("canvas");
+  core.width = core.height = 128;
+  const cc = core.getContext("2d");
+  for (let i = 0; i < 26; i++) {
+    const x = rand(10, 118);
+    const y = rand(10, 118);
+    const r = rand(6, 20);
+    const g = cc.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(70,24,8,0.55)");
+    g.addColorStop(1, "rgba(70,24,8,0)");
+    cc.fillStyle = g;
+    cc.beginPath();
+    cc.arc(x, y, r, 0, TAU);
+    cc.fill();
+  }
+
+  const p = {
+    canvas,
+    animate: true,
+    pose,
+    draw(dt) {
+      const t = this.t;
+      const sleep = this.pose === "sleep";
+      const cheer = this.pose === "cheer";
+      const think = this.pose === "think";
+      const bob = Math.sin(t * (sleep ? 0.9 : 1.6)) * S * (sleep ? 0.01 : 0.022) - (cheer ? Math.abs(Math.sin(t * 6)) * S * 0.03 : 0);
+      const cx = S / 2;
+      const cy = S * 0.58 + bob;
+      const r = S * 0.25;
+      ctx.clearRect(0, 0, S, S);
+
+      // Flame crown: particles rising from the top, added light.
+      const rate = sleep ? 0.25 : cheer ? 2.4 : 1;
+      for (let i = 0; i < Math.ceil(rate * 2); i++) {
+        if (flames.length < 70 && Math.random() < rate * 0.9) {
+          const a = -Math.PI / 2 + rand(-0.55, 0.55);
+          flames.push({ x: cx + Math.cos(a) * r * 0.85, y: cy + Math.sin(a) * r * 0.85, vx: rand(-6, 6), vy: -rand(18, 34) * (sleep ? 0.5 : 1) * (cheer ? 1.5 : 1), life: 1, s: rand(0.05, 0.09) * S });
+        }
+      }
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = flames.length - 1; i >= 0; i--) {
+        const f = flames[i];
+        f.life -= dt * (sleep ? 0.9 : 1.6);
+        if (f.life <= 0) {
+          flames.splice(i, 1);
+          continue;
+        }
+        f.x += (f.vx + Math.sin(t * 4 + i) * 6) * dt;
+        f.y += f.vy * dt;
+        const s = f.s * f.life;
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, s);
+        g.addColorStop(0, `rgba(255,236,170,${0.9 * f.life})`);
+        g.addColorStop(0.4, `rgba(255,150,40,${0.55 * f.life})`);
+        g.addColorStop(1, "rgba(255,60,10,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, s, 0, TAU);
+        ctx.fill();
+      }
+
+      // Outer glow.
+      const glow = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.9);
+      glow.addColorStop(0, `rgba(255,140,40,${sleep ? 0.18 : 0.32})`);
+      glow.addColorStop(1, "rgba(255,90,20,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.9, 0, TAU);
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+
+      // Arms (behind the body).
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#ffae42";
+      ctx.lineWidth = S * 0.055;
+      const arm = (side, angle) => {
+        const sx = cx + side * r * 0.88;
+        const sy = cy + r * 0.1;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(angle) * r * 0.42 * side, sy + Math.sin(angle) * r * 0.42);
+        ctx.stroke();
+      };
+      if (cheer) {
+        arm(-1, -1.1 + Math.sin(t * 10) * 0.15);
+        arm(1, -1.1 + Math.sin(t * 10 + 1) * 0.15);
+      } else if (think) {
+        arm(-1, 0.5);
+        ctx.beginPath(); // a hand at the chin
+        ctx.moveTo(cx + r * 0.85, cy + r * 0.15);
+        ctx.quadraticCurveTo(cx + r * 0.95, cy + r * 0.6, cx + r * 0.42, cy + r * 0.5);
+        ctx.stroke();
+      } else if (sleep) {
+        arm(-1, 0.9);
+        arm(1, 0.9);
+      } else {
+        arm(-1, 0.6);
+        arm(1, -0.9 + Math.sin(t * 5) * 0.45); // the wave
+      }
+
+      // Body: molten light, the core turning inside.
+      const body = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r);
+      body.addColorStop(0, sleep ? "#ffe0a3" : "#fff4c8");
+      body.addColorStop(0.35, sleep ? "#f5a54a" : "#ffbe55");
+      body.addColorStop(0.8, sleep ? "#d0661f" : "#ff7d1f");
+      body.addColorStop(1, sleep ? "#8f3a10" : "#c2410c");
+      ctx.save();
+      ctx.shadowColor = "rgba(255,120,30,0.8)";
+      ctx.shadowBlur = sleep ? S * 0.06 : S * 0.12;
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, TAU);
+      ctx.clip();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.15);
+      ctx.globalAlpha = 0.8;
+      ctx.drawImage(core, -r, -r, r * 2, r * 2);
+      ctx.restore();
+
+      // Face.
+      blink -= dt;
+      if (blink <= 0 && (nextBlink -= dt) <= 0) {
+        blink = 0.14;
+        nextBlink = rand(2.5, 5.5);
+      }
+      const ex = r * 0.36;
+      const ey = cy - r * 0.08;
+      const look = think ? { x: r * 0.06, y: -r * 0.08 } : { x: Math.sin(t * 0.5) * r * 0.03, y: 0 };
+      ctx.fillStyle = "#1a0f0a";
+      ctx.strokeStyle = "#1a0f0a";
+      for (const side of [-1, 1]) {
+        const x = cx + side * ex + look.x;
+        if (sleep) {
+          ctx.lineWidth = S * 0.022;
+          ctx.beginPath();
+          ctx.arc(x, ey, r * 0.12, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          continue;
+        }
+        const open = blink > 0 ? 0.12 : 1;
+        ctx.beginPath();
+        ctx.ellipse(x, ey + look.y, r * 0.13, r * 0.18 * open, 0, 0, TAU);
+        ctx.fill();
+        if (open > 0.5) {
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(x - r * 0.04 + look.x * 0.5, ey + look.y - r * 0.07, r * 0.045, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "#1a0f0a";
+        }
+      }
+      ctx.lineWidth = S * 0.02;
+      ctx.beginPath();
+      if (cheer) {
+        ctx.arc(cx, cy + r * 0.24, r * 0.17, 0.05 * Math.PI, 0.95 * Math.PI);
+        ctx.fill();
+      } else if (!sleep) {
+        ctx.arc(cx + (think ? r * 0.08 : 0), cy + r * 0.2, r * 0.13, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+
+      // Scarf: deep blue with a fluttering tail and tiny stars.
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.lineWidth = S * 0.07;
+      ctx.beginPath();
+      ctx.arc(cx, cy - r * 0.05, r * 0.98, 0.22 * Math.PI, 0.78 * Math.PI);
+      ctx.stroke();
+      ctx.fillStyle = "#1e3a8a";
+      const tx = cx + r * 0.55;
+      const ty = cy + r * 0.8;
+      const flap = Math.sin(t * 4) * r * 0.12;
+      ctx.beginPath();
+      ctx.moveTo(tx - r * 0.1, ty - r * 0.05);
+      ctx.quadraticCurveTo(tx + r * 0.3, ty + r * 0.2 + flap, tx + r * 0.45, ty + r * 0.45 + flap);
+      ctx.lineTo(tx + r * 0.25, ty + r * 0.5 + flap);
+      ctx.quadraticCurveTo(tx + r * 0.1, ty + r * 0.25, tx - r * 0.18, ty + r * 0.08);
+      ctx.fill();
+      ctx.fillStyle = "rgba(190,215,255,0.85)";
+      for (let i = 0; i < 5; i++) {
+        const a = (0.3 + i * 0.1) * Math.PI;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * r * 0.98, cy - r * 0.05 + Math.sin(a) * r * 0.98, S * 0.006, 0, TAU);
+        ctx.fill();
+      }
+
+      // Cheer: a ring of sparks; sleep: one ember drifting up.
+      ctx.globalCompositeOperation = "lighter";
+      if (cheer && sparks.length < 40 && Math.random() < 0.5) {
+        const a = rand(0, TAU);
+        sparks.push({ x: cx, y: cy, vx: Math.cos(a) * rand(40, 90), vy: Math.sin(a) * rand(40, 90), life: 1 });
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.life -= dt * 1.4;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        ctx.fillStyle = `rgba(255,${180 + ((i * 7) % 60)},90,${s.life})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, S * 0.012 * s.life + 0.6, 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    },
+  };
+  register(p);
+  return {
+    canvas,
+    setPose(next) {
+      p.pose = next;
+      if (next === "cheer") {
+        for (let i = 0; i < 28; i++) {
+          const a = (i / 28) * TAU;
+          sparks.push({ x: S / 2, y: S * 0.58, vx: Math.cos(a) * rand(60, 110), vy: Math.sin(a) * rand(60, 110), life: 1 });
+        }
+      }
+      p.draw(0);
+      kick();
+    },
+    destroy: () => unregister(p),
+  };
+}
 
 // ---- Subject emblems -------------------------------------------------------------------
 
@@ -349,13 +602,20 @@ export function createEmbers({ animate = false } = {}) {
   let w = window.innerWidth;
   let h = window.innerHeight;
   let ctx = setup(canvas, w, h);
-  const motes = Array.from({ length: Math.round(Math.min(90, (w * h) / 16000)) }, () => ({
+  const motes = Array.from({ length: Math.round(Math.min(60, (w * h) / 22000)) }, () => ({
     x: Math.random(),
     y: Math.random(),
-    s: rand(0.6, 2.4),
+    s: rand(0.5, 1.8),
     v: rand(0.006, 0.02),
     ph: rand(0, TAU),
   }));
+  // One glowing mote, drawn once and stamped (a gradient per mote per frame
+  // was the cost on phones).
+  const sprite = emberSprite();
+  // Now and then a small asteroid streaks across the top of the sky, the
+  // way the painting's big one does: one at a time, 14 to 30 seconds apart.
+  let meteor = null;
+  let nextMeteor = rand(4, 10);
   const onResize = () => {
     w = window.innerWidth;
     h = window.innerHeight;
@@ -377,16 +637,24 @@ export function createEmbers({ animate = false } = {}) {
         }
         const x = (m.x + Math.sin(this.t * 0.3 + m.ph) * 0.01) * w;
         const y = m.y * h;
-        // Brighter low down, fading as they rise.
-        const a = 0.15 + 0.55 * m.y;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, m.s * 4);
-        g.addColorStop(0, `rgba(255,200,120,${a})`);
-        g.addColorStop(0.4, `rgba(255,120,40,${a * 0.5})`);
-        g.addColorStop(1, "rgba(255,80,20,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, m.s * 4, 0, TAU);
-        ctx.fill();
+        // Soft (10 Dec 2026: "softer, less contrast"): faint, a little
+        // brighter low down, fading as they rise.
+        ctx.globalAlpha = Math.min(1, 0.08 + 0.32 * m.y);
+        const r = m.s * 4;
+        ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+      if (dt > 0) {
+        nextMeteor -= dt;
+        if (!meteor && nextMeteor <= 0) meteor = { x: rand(0.15, 0.95), y: rand(0.02, 0.3), age: 0, life: rand(1.1, 1.6), len: rand(0.08, 0.16) };
+        if (meteor) {
+          drawMeteor(ctx, meteor, w, h);
+          meteor.age += dt;
+          if (meteor.age > meteor.life) {
+            meteor = null;
+            nextMeteor = rand(14, 30);
+          }
+        }
       }
       ctx.globalCompositeOperation = "source-over";
     },
@@ -403,6 +671,41 @@ export function createEmbers({ animate = false } = {}) {
       unregister(p);
     },
   };
+}
+
+/** A soft ember, 64 px, for createEmbers to stamp. */
+function emberSprite() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d");
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,226,196,0.9)");
+  g.addColorStop(0.35, "rgba(236,160,112,0.32)");
+  g.addColorStop(1, "rgba(220,130,90,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  return c;
+}
+
+/** A small asteroid: a bright head and a fading tail, down and to the left. */
+function drawMeteor(ctx, m, w, h) {
+  const k = m.age / m.life;
+  const fade = Math.sin(Math.PI * Math.min(1, k));
+  const hx = (m.x - k * 0.22) * w;
+  const hy = (m.y + k * 0.12) * h;
+  const tx = hx + m.len * w;
+  const ty = hy - m.len * w * 0.55;
+  const g = ctx.createLinearGradient(hx, hy, tx, ty);
+  g.addColorStop(0, `rgba(255,236,200,${0.9 * fade})`);
+  g.addColorStop(0.25, `rgba(255,150,60,${0.45 * fade})`);
+  g.addColorStop(1, "rgba(255,90,30,0)");
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(hx, hy);
+  ctx.lineTo(tx, ty);
+  ctx.stroke();
 }
 
 // ---- Auras -----------------------------------------------------------------------------

@@ -1,0 +1,194 @@
+/* Plan in motion: one language, few moves (the owner, 11 Dec 2026: the
+   motion was "too random"). One easing and two lengths for everything;
+   nothing staggers, pops, wobbles or follows the pointer. What moves is
+   what changed:
+   - the chosen tab: one pill slides to it;
+   - a part opened: it fades up once, as one piece;
+   - a block done: a ring closes round a tick, the row folds (plan-motion.js);
+   - a block moved: it glides to its new place; new to today: it fades in.
+   Reduced motion stops all of it; lite mode already does (base.css).
+   Loaded after now-game.css. */
+
+:root {
+  --pl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pl-quick: 240ms;
+  --pl-move: 420ms;
+}
+
+/* ---- The tabs: one pill that slides (plan.js tabbed) ---- */
+html[data-look] body.in-app .pl-tabs.has-ink {
+  isolation: isolate;
+}
+/* Glass makes the bar static; the pill needs a box to sit in. Elsewhere
+   the bar is sticky, which already is one. */
+html[data-look="glass"] body.in-app .pl-tabs.has-ink {
+  position: relative;
+  top: auto;
+}
+.pl-tab-ink {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: -1;
+  width: var(--w, 0);
+  border-radius: 999px;
+  /* The same fill the chosen tab had: the look's accent, Glass's ink. */
+  background: var(--accent);
+  transform: translateX(var(--x, 0));
+  transition: transform var(--pl-move) var(--pl-ease), width var(--pl-move) var(--pl-ease);
+  pointer-events: none;
+}
+html[data-look="glass"] body.in-app .pl-tab-ink {
+  background: var(--ink);
+}
+.pl-tabs:not(.has-ink) .pl-tab-ink {
+  display: none;
+}
+html[data-look] body.in-app .pl-tabs.has-ink .pl-tab[aria-selected="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+.pl-tab {
+  white-space: nowrap;
+  transition: color var(--pl-quick) var(--pl-ease);
+}
+@media (max-width: 480px) {
+  html[data-look] body.in-app .pl-tab {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
+
+/* ---- A part opened: it fades up once, as one piece ---- */
+.pl-panel:not([hidden]) {
+  animation: pl-part var(--pl-move) var(--pl-ease) both;
+}
+@keyframes pl-part {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* A redraw because something changed isn't an arrival (plan.js render):
+   only a part just picked (.pl-fresh) fades up again. Rings fill once. */
+.pl-calm .pl-panel:not(.pl-fresh),
+.pl-calm .rg-arc {
+  animation: none;
+}
+
+/* ---- Done: a ring closes round a tick, then the row folds ---- */
+.sl-ghost {
+  pointer-events: none;
+}
+.sl-ghost .pl-more {
+  visibility: hidden;
+}
+.sl-task.sl-ghost,
+.sl-ghost .sl-task {
+  position: relative;
+}
+.sl-ticked .sl-task-what {
+  opacity: 0.55;
+  transition: opacity var(--pl-quick) var(--pl-ease);
+}
+.sl-tick {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  overflow: visible;
+}
+.sl-tick-ring {
+  fill: color-mix(in srgb, var(--subj, #3ddc84) 18%, transparent);
+  stroke: var(--subj, #3ddc84);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 70;
+  stroke-dashoffset: 70;
+  transform: rotate(-90deg);
+  transform-origin: 14px 14px;
+  animation: sl-draw var(--pl-move) var(--pl-ease) forwards;
+}
+.sl-tick-check {
+  fill: none;
+  stroke: var(--text, #fff);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: sl-draw var(--pl-quick) var(--pl-ease) var(--pl-move) forwards;
+}
+@keyframes sl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- New to today: a soft edge in its subject's colour, fading ---- */
+.pl-day .sl-task {
+  border-radius: 8px;
+  transition: box-shadow 1.2s var(--pl-ease);
+}
+.sl-task.sl-arrived {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--subj, var(--sky)) 50%, transparent);
+}
+
+/* ---- Text actions on Plan as quiet pills, not underlines ---- */
+body.in-app .pl-papers-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.in-app .pl-papers-acts .link-btn,
+body.in-app .pl-checkin .link-btn,
+body.in-app .pl-day-all {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-2);
+  font-size: 12.5px;
+  box-shadow: none;
+  transition: background-color var(--pl-quick) var(--pl-ease), color var(--pl-quick) var(--pl-ease);
+}
+body.in-app .pl-papers-acts .link-btn:hover,
+body.in-app .pl-checkin .link-btn:hover,
+body.in-app .pl-day-all:hover {
+  background: color-mix(in srgb, var(--sky, #7fd6c2) 16%, transparent);
+  color: var(--text);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-tab-ink,
+  .pl-tab,
+  .pl-panel:not([hidden]),
+  .pl-day .sl-task {
+    animation: none;
+    transition: none;
+  }
+  .sl-tick-ring,
+  .sl-tick-check {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* World's globe is built a frame after the page shows (world.js): it
+   fades in rather than popping. */
+.world-stage .world-globe {
+  opacity: 0;
+  transition: opacity 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.world-stage.globe-ready .world-globe {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-stage .world-globe {
+    transition: none;
+  }
+}

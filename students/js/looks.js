@@ -1,21 +1,17 @@
-// Looks: how Panalo looks and moves. Five, chosen in Settings or from the
+// Looks: how Panalo looks and moves. Three, chosen in Settings or from the
 // Look button (on the welcome page too):
 //
 //   glass   Cinematic Glass -- frosted, layered panels floating over your
-//           world; wide display headlines; light that catches edges. The
-//           default, with one ember accent. Calm.
+//           world; serif headlines; light that catches edges. Calm. The
+//           default.
 //   signal  Signal -- pure black, dot-matrix numerals, one red, a strict grid
 //           of rounded tiles. Bold, precise, playful.
 //   verse   Verse -- your day laid out in orbit around your world, drawn
 //           like a comic book torn between universes. Halftone, ink,
 //           caption boxes, speed lines.
-//   night   Panalo Night -- near-black, one violet glow, frosted cards,
-//           heavy display type and big pill buttons (css/night.css).
-//   day     Night in daylight: paper-white, ink type, the same violet
-//           (css/day.css). Only inside the app; the welcome shows Night.
 //
-// Glass, Signal and Verse were retired in v0.2 and brought back in v0.3,
-// when the owner preferred them. The fonts are the site's own
+// Night and Day (v0.2) were removed in v0.3 at the owner's request; a saved
+// Night or Day opens as Glass. The fonts are the site's own
 // (css/fonts.css). The look is a preference (prefs.look), so it follows
 // you to every device. boot.js applies it before the first paint (no flash
 // of the wrong look); this module switches it live, with a transition in
@@ -24,15 +20,13 @@ import { getPrefs, setPrefs, el } from "./ui.js";
 import { reducedMotion, lively } from "./motion.js";
 
 export const LOOKS = [
-  { id: "glass", name: "Glass", line: "Dark glass and ember: wide type, calm by default." },
+  { id: "glass", name: "Glass", line: "Dark glass and ember: poster type, calm by default." },
   { id: "signal", name: "Signal", line: "Black, dot-matrix, one red." },
   { id: "verse", name: "Verse", line: "Your day in orbit, drawn like a comic between universes." },
-  { id: "night", name: "Night", line: "Dark, one violet glow." },
-  { id: "day", name: "Day", line: "Paper-white and ink, for bright rooms and daytime." },
 ];
 export const DEFAULT_LOOK = "glass";
 const EVENT = "panalo:look";
-const THEME = { glass: "#070912", signal: "#000000", verse: "#0b0a12", night: "#0b0a12", day: "#f6f4fb" };
+const THEME = { glass: "#070912", signal: "#000000", verse: "#0b0a12" };
 
 const byId = (id) => LOOKS.find((l) => l.id === id) || LOOKS[0];
 
@@ -41,16 +35,14 @@ export function getLook() {
   return LOOKS.some((l) => l.id === id) ? id : DEFAULT_LOOK;
 }
 
-// Day is for the app: signed out (the welcome, signing in) is always Night.
-let inside = document.documentElement.dataset.boot === "app";
-export function setInside(on) {
-  inside = !!on;
+/** Signing in or out: every look shows on both sides, so this only re-applies. */
+export function setInside() {
   applyLook();
 }
 
 /** Put a look on the page now (no saving, no transition). */
 export function applyLook(id = getLook()) {
-  const look = byId(id === "day" && !inside ? "night" : id);
+  const look = byId(id);
   if (document.documentElement.dataset.look !== look.id) {
     document.documentElement.dataset.look = look.id;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME[look.id] || "#0b0a12");
@@ -211,26 +203,16 @@ export function initLooks() {
   });
 }
 
-// Groups of tiles that arrive one after another, each from its own first
-// tile: Now's bento, Plan's shelf and subjects, World's numbers. The rest
-// of a page's panels keep their order on the page.
-const TILE_GROUPS = ".now-bento, .pl-shelf, .pl-subjects, .wn-stats";
-// The tiles in a group, in page order (Now's bento keeps some in a wrapper).
-const TILES = ".panel, .pl-spine";
-const MAX_STEP = 8;
-const step = (node, i) => node.style.setProperty("--i", String(Math.min(i, MAX_STEP)));
-
 /** A surface arriving: play the look's entrance on it and its panels. */
 export function enter(section) {
   if (reducedMotion() || !section) return;
-  const index = () => {
-    section.querySelectorAll(".panel").forEach(step);
-    section.querySelectorAll(TILE_GROUPS).forEach((group) => group.querySelectorAll(TILES).forEach((tile, i) => step(tile, i + 1)));
-  };
+  const index = () => section.querySelectorAll(".panel").forEach((p, i) => p.style.setProperty("--i", String(Math.min(i, 8))));
   index();
-  // Restart the entrance a frame later rather than forcing a layout now.
+  // Restart the entrance now, in the same frame the page is shown: adding
+  // it two frames later showed the page whole, hid it, then faded it in.
   section.classList.remove("look-enter");
-  requestAnimationFrame(() => requestAnimationFrame(() => section.classList.add("look-enter")));
+  void section.offsetWidth;
+  section.classList.add("look-enter");
   // Content may still be arriving (a first visit loads the surface).
   setTimeout(index, 60);
   setTimeout(index, 400);

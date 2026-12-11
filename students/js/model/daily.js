@@ -113,12 +113,16 @@ export function rhythm(days, now = Date.now()) {
   return { week, count };
 }
 
-/** A line about the week that never scolds. */
+/**
+ * A line about the week that never scolds and never counts days: the
+ * owner found the count ("5 of the last 7 days", "today's star is still
+ * unlit") not nice on Now (11 Dec 2026), and a tally of days is a streak
+ * by another name. The dots above it already show the week.
+ */
 export function rhythmLine(count, todayActive) {
-  if (count === 0) return "A fresh week of sky. Any one thing lights today's star.";
-  if (count >= 5) return `${count} of the last 7 days. Your ring is out.`;
-  if (todayActive) return `${count} of the last 7 days, today included.`;
-  return `${count} of the last 7 days. Today's star is still unlit.`;
+  if (todayActive) return "You've been here today. That's plenty.";
+  if (count === 0) return "A fresh week. Whenever you're ready.";
+  return "Your week so far, in light.";
 }
 
 function seeded(seed) {

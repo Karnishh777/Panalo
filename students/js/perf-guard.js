@@ -10,7 +10,11 @@ export function guardFrames() {
   if (started) return;
   started = true;
   const root = document.documentElement;
-  if (deviceTier().tier === "low") return root.setAttribute("data-lite", "");
+  const lite = () => {
+    root.setAttribute("data-lite", "");
+    window.dispatchEvent(new CustomEvent("panalo:lite"));
+  };
+  if (deviceTier().tier === "low") return lite();
   let last = 0;
   let frames = 0;
   let slow = 0;
@@ -23,7 +27,7 @@ export function guardFrames() {
       last = t;
     }
     if (frames < 120) return requestAnimationFrame(tick);
-    if (slow / frames > 0.25) root.setAttribute("data-lite", "");
+    if (slow / frames > 0.25) lite();
   };
   // Not while the app is still loading: that would count as slow.
   setTimeout(() => requestAnimationFrame(tick), 4000);

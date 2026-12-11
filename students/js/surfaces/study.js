@@ -15,7 +15,9 @@ import { loadTimer, saveTimer, onTimer, settleTimer, recordSession } from "../ti
 import { SOUNDS, playAmbient, setVolume, chime, currentSound } from "../ambient.js";
 import { startOfDay, startOfWeek, addDays, formatMinutes, clockTime, DAY, relTime, dayKey } from "../model/time.js";
 import { openBlockCheck } from "../block-check.js";
-import { loadBanks, nameOf, topicName, colourOf } from "../planner.js";
+import { openProof, loadProofs, proofs } from "../proof.js";
+import { needsProof } from "../model/proof.js";
+import { loadBanks, nameOf, topicName, colourOf, questionsFor } from "../planner.js";
 import { KINDS, chapterOf } from "../model/plan.js";
 import { openTopical } from "../exam-questions.js";
 
@@ -87,16 +89,7 @@ function svgRing() {
   const body = document.createElementNS(NS, "circle");
   body.setAttribute("r", "4.5");
   body.setAttribute("class", "ring-body");
-  // A minute scale outside the ring, every fifth mark longer.
-  const ticks = document.createElementNS(NS, "path");
-  ticks.setAttribute("class", "ring-ticks");
-  ticks.setAttribute("d", Array.from({ length: 60 }, (_, i) => {
-    const a = (i / 60) * Math.PI * 2;
-    const [r0, r1] = i % 5 ? [R + 7.5, R + 10] : [R + 6, R + 11];
-    const p = (r) => `${(130 + Math.cos(a) * r).toFixed(2)} ${(130 + Math.sin(a) * r).toFixed(2)}`;
-    return `M${p(r0)}L${p(r1)}`;
-  }).join(""));
-  svg.append(ticks, track, arc, body);
+  svg.append(track, arc, body);
   return { svg, arc, body };
 }
 
@@ -160,15 +153,12 @@ function renderBlock() {
   blockEl.hidden = !b;
   if (!b) return blockEl.replaceChildren();
   blockEl.style.setProperty("--subj", colourOf(b.subject));
-  // (Filtered: replaceChildren would print a null as the word "null".)
   blockEl.replaceChildren(
-    ...[
-      el("span", { class: "sb-kind", text: KINDS[b.kind]?.label || "" }),
-      el("b", { text: [chapterOf(b.topic), topicName(b.subject, b.topic)].filter(Boolean).join(" ") }),
-      el("span", { class: "faint", text: KINDS[b.kind]?.verb || "" }),
-      // A topical set's questions stay a tap away while the timer runs.
-      b.kind === "topical" ? el("button", { type: "button", class: "btn btn-quiet btn-sm", id: "sb-questions", text: "See the questions", onClick: () => openTopical(b, { during: true }) }) : null,
-    ].filter(Boolean)
+    el("span", { class: "sb-kind", text: KINDS[b.kind]?.label || "" }),
+    el("b", { text: [chapterOf(b.topic), topicName(b.subject, b.topic)].filter(Boolean).join(" ") }),
+    el("span", { class: "faint", text: KINDS[b.kind]?.verb || "" }),
+    // A topical set's questions stay a tap away while the timer runs.
+    b.kind === "topical" ? el("button", { type: "button", class: "btn btn-quiet btn-sm", id: "sb-questions", text: "See the questions", onClick: () => openTopical(b, { during: true }) }) : null
   );
 }
 
@@ -184,7 +174,7 @@ async function endEarly() {
     const row = T.sessionRow(timer, now);
     if (row) {
       const { error, transient } = await recordSession(row);
-      if (error && transient) return reportError(error, "You're offline, so the session wasn't saved yet. Try again.");
+      if (error && transient) return reportError(error, "You're offline — the session wasn't saved yet. Try again.");
       if (error) {
         reportError(error, "That session couldn't be saved.");
         return update(T.idle());
@@ -194,11 +184,34 @@ async function endEarly() {
       if (timer.block && row.focused_minutes >= 5) {
         const was = timer;
         update(T.idle());
-        return openBlockCheck(was.block, { minutes: row.focused_minutes, sessionId: sessionFor(was)?.id });
+        return proveBlock(was.block, row.focused_minutes, sessionFor(was)?.id);
       }
-    } else showToast("Under a minute, so nothing was recorded.", "");
+    } else showToast("Under a minute — nothing recorded.", "");
   }
   update(T.idle());
+}
+
+// A planned block ends in its proof (proof.js): its check's questions, or a
+// photo of the work and then only how it went. Without questions to ask
+// (own work, a topic with no bank), a photo is the way.
+function proveBlock(block, minutes, sessionId) {
+  const check = (extra = {}) => openBlockCheck(block, { minutes, sessionId, proofFor: sessionId, ...extra });
+  const hasQuestions = block.topic !== "*" && questionsFor(block.subject, block.topic).length > 0;
+  openProof({
+    sessionId,
+    block,
+    onQuestion: hasQuestions ? () => check() : null,
+    onDone: (kind) => {
+      if (kind === "photo") check({ noQuestions: true });
+      renderHistory();
+    },
+  });
+}
+
+/** "Show what you did" for a free session, if it can still be proven. */
+function proveButton(session, subject) {
+  if (!session || !needsProof(session, proofs(), Date.now())) return null;
+  return el("button", { type: "button", class: "btn btn-quiet btn-sm proof-add", text: "Show what you did", onClick: (e) => { e.currentTarget.remove(); openProof({ sessionId: session.id, subject: subject || session.subject, onDone: () => renderHistory() }); } });
 }
 
 let finishing = false;
@@ -226,8 +239,8 @@ async function finishOnce() {
   draw();
   if (was.phase === "focus" && was.block) {
     // A planned block: its check, then the plan moves on by itself.
-    noticeEl.replaceChildren(el("p", { class: "study-notice-text" }, [el("b", { text: `${formatMinutes(Math.round(was.plannedMs / 60000))} on ${topicName(was.block.subject, was.block.topic)}, added to your world.` })]));
-    openBlockCheck(was.block, { minutes: Math.round(was.plannedMs / 60000), sessionId: sessionFor(was)?.id });
+    noticeEl.replaceChildren(el("p", { class: "study-notice-text" }, [el("b", { text: `${formatMinutes(Math.round(was.plannedMs / 60000))} on ${topicName(was.block.subject, was.block.topic)} — added to your world.` })]));
+    proveBlock(was.block, Math.round(was.plannedMs / 60000), sessionFor(was)?.id);
     return;
   }
   if (was.phase === "focus") {
@@ -236,10 +249,11 @@ async function finishOnce() {
     const allDone = p && p.done >= p.total;
     noticeEl.replaceChildren(
       el("p", { class: "study-notice-text" }, [
-        el("b", { text: `${formatMinutes(Math.round(was.plannedMs / 60000))} of focus, added to your world.` }),
+        el("b", { text: `${formatMinutes(Math.round(was.plannedMs / 60000))} of focus — added to your world.` }),
         p ? ` Block ${p.done} of ${p.total}.` : "",
         allDone ? " That's the plan, kept." : " Rest your eyes for a few minutes.",
       ]),
+      proveButton(sessionFor(was), was.subject),
       reflection(),
       el("div", { class: "chips" }, [
         more ? null : el("button", { type: "button", class: "btn btn-primary btn-sm", text: `Rest ${planFor("rest")} min`, onClick: () => begin("rest") }),
@@ -340,6 +354,9 @@ function renderTasks() {
     ? [...open].sort((a, b) => (a.due_at && b.due_at ? Date.parse(a.due_at) - Date.parse(b.due_at) : a.due_at ? -1 : b.due_at ? 1 : 0))
     : inYourOrder(open, tp.order);
   taskSelect.replaceChildren(el("option", { value: "", text: "No particular task" }), ...ordered.map((t) => el("option", { value: t.id, text: t.title })));
+  taskSelect.hidden = !ordered.length;
+  taskSelect.closest(".study-what")?.classList.toggle("one", !ordered.length);
+  trayCount?.("tasks", open.length);
   if (open.some((t) => t.id === prev)) taskSelect.value = prev;
   else if (timer.taskId && open.some((t) => t.id === timer.taskId)) taskSelect.value = timer.taskId;
 
@@ -388,7 +405,7 @@ function renderTasks() {
   const tools = open.length
     ? el("div", { class: "task-tools" }, [
         seg("Order", "taskSort", [["mine", "My order", "Your order"], ["due", "By due", "By due date"]], tp.sort),
-        seg("List style", "taskMarks", [["numbers", "1.", "Numbered"], ["bullets", "•", "Bulleted"], ["none", "None", "No markers"]], tp.marks),
+        seg("List style", "taskMarks", [["numbers", "1.", "Numbered"], ["bullets", "•", "Bulleted"], ["none", "—", "No markers"]], tp.marks),
       ])
     : null;
   const filter = subjects.length > 1
@@ -471,7 +488,7 @@ function editTask(t) {
   const due = el("input", { type: "date", value: t.due_at ? dayKey(new Date(t.due_at)) : "" });
   openSheet({
     title: "Edit task",
-    body: [field("Task", title), field("Subject", subject, "Optional"), field("Due", due, "Optional. Leave empty for no date.")],
+    body: [field("Task", title), field("Subject", subject, "Optional"), field("Due", due, "Optional — leave empty for no date")],
     actions: [
       { label: "Cancel", kind: "btn-quiet" },
       {
@@ -549,9 +566,18 @@ function renderHistory() {
       : null,
     focusMap(),
     todays.length
-      ? el("ul", { class: "log hist-log" }, todays.map((s) => el("li", {}, [el("span", { class: "t", text: clockTime(s.started_at) }), el("span", { text: `${formatMinutes(s.focused_minutes)}${s.subject ? ` · ${s.subject}` : ""}${s.completed ? "" : " · ended early"}` })])))
+      ? el("ul", { class: "log hist-log" }, todays.map((s) => el("li", {}, [el("span", { class: "t", text: clockTime(s.started_at) }), el("span", { text: `${formatMinutes(s.focused_minutes)}${s.subject ? ` · ${s.subject}` : ""}${s.completed ? "" : " · ended early"}` }), proofMark(s)])))
       : el("p", { class: "faint", text: "No sessions yet today." }),
   ].filter(Boolean));
+}
+
+// Each of today's sessions: proven (a question or a photo), or a quiet
+// "add proof" while it still can be. Never a red mark.
+function proofMark(s) {
+  const p = proofs().get(s.id);
+  if (p) return el("span", { class: "proof-mark", title: p.kind === "photo" ? "Proven with a photo" : "Proven with a question", text: p.kind === "photo" ? "✓ photo" : "✓ answered" });
+  if (!needsProof(s, proofs(), Date.now())) return null;
+  return el("button", { type: "button", class: "link-btn proof-later", text: "Add proof", onClick: () => openProof({ sessionId: s.id, subject: s.subject, onDone: () => renderHistory() }) });
 }
 
 // Twelve weeks of focus, a square a day, deeper for more minutes. A picture
@@ -585,6 +611,55 @@ function focusMap() {
 }
 
 // ---- mount ---------------------------------------------------------------------
+
+// Study is the ring and Begin; the rest waits behind one quiet row, one
+// part open at a time and none to begin with (the owner, 10 Dec 2026:
+// "make study minimalistic"). The part last opened stays open here.
+const TRAY_KEY = "panalo.study.tray";
+const TRAY = [
+  ["tasks", "Tasks"],
+  ["settings", "Length & sound"],
+  ["sessions", "Sessions"],
+];
+let openTray = null;
+let trayCount = null;
+function trayNow() {
+  try {
+    const t = localStorage.getItem(TRAY_KEY);
+    return TRAY.some(([id]) => id === t) ? t : "";
+  } catch {
+    return "";
+  }
+}
+function tray(parts) {
+  const panes = TRAY.map(([id]) => el("div", { class: "study-pane", id: `st-pane-${id}`, hidden: "" }, parts[id]));
+  const buttons = TRAY.map(([id, label]) =>
+    el("button", { type: "button", class: "study-tray-btn", id: `st-tray-${id}`, "data-tray": id, "aria-expanded": "false", "aria-controls": `st-pane-${id}`, onClick: () => pick(trayNow() === id ? "" : id) }, [
+      el("span", { text: label }),
+      el("small", { class: "study-tray-n num", hidden: "" }),
+    ])
+  );
+  const pick = (id) => {
+    try {
+      localStorage.setItem(TRAY_KEY, id);
+    } catch {
+      /* private window: open for this visit */
+    }
+    TRAY.forEach(([k], i) => {
+      panes[i].hidden = k !== id;
+      buttons[i].setAttribute("aria-expanded", String(k === id));
+    });
+  };
+  openTray = pick;
+  trayCount = (id, n) => {
+    const b = buttons[TRAY.findIndex(([k]) => k === id)]?.querySelector(".study-tray-n");
+    if (!b) return;
+    b.hidden = !n;
+    b.textContent = n ? String(n) : "";
+  };
+  pick(trayNow());
+  return el("div", { class: "study-low" }, [el("div", { class: "study-tray", role: "group", "aria-label": "More in the Study Room" }, buttons), ...panes]);
+}
 
 export function mount(section, ctx) {
   navigate = ctx.navigate;
@@ -672,17 +747,17 @@ export function mount(section, ctx) {
       controls,
       noticeEl,
     ]),
-    el("div", { class: "study-low" }, [
-      el("section", { class: "study-panel study-set panel", "aria-labelledby": "st-set" }, [
-        el("h2", { id: "st-set", text: "Length and sound" }),
+    tray({
+      tasks: el("section", { class: "study-panel", "aria-labelledby": "st-tasks" }, [el("h2", { id: "st-tasks", class: "sr-only", text: "Tasks" }), form, tasksEl]),
+      settings: el("section", { class: "study-panel", "aria-labelledby": "st-set" }, [
+        el("h2", { id: "st-set", class: "sr-only", text: "Length and sound" }),
         el("div", { class: "study-field" }, [el("span", { class: "field-label", "aria-hidden": "true", text: "Each block" }), presetGroup]),
         el("div", { class: "study-field" }, [el("span", { class: "field-label", "aria-hidden": "true", text: "Blocks today" }), planGroup]),
         el("div", { class: "study-field" }, [el("span", { class: "field-label", "aria-hidden": "true", text: "Sound" }), el("div", { class: "sound-row" }, [sound, volume])]),
-        el("p", { class: "faint small study-set-note", text: "Sounds are generated on your device. Nothing to download. Space starts and pauses." }),
+        el("p", { class: "faint small", text: "Sounds are generated on your device. Nothing to download. Space starts and pauses." }),
       ]),
-      el("section", { class: "study-panel study-tasks panel", "aria-labelledby": "st-tasks" }, [el("h2", { id: "st-tasks", text: "Tasks" }), form, tasksEl]),
-      el("section", { class: "study-panel study-hist panel", "aria-labelledby": "st-hist" }, [el("h2", { id: "st-hist", text: "Your sessions" }), historyEl]),
-    ])
+      sessions: el("section", { class: "study-panel", "aria-labelledby": "st-hist" }, [el("h2", { id: "st-hist", class: "sr-only", text: "Your sessions" }), historyEl]),
+    })
   );
   section.append(root);
 
@@ -691,6 +766,8 @@ export function mount(section, ctx) {
   renderBlock();
   renderTasks();
   renderHistory();
+  // Which of today's sessions are proven: kept on this device (proof.js).
+  loadProofs().then(() => historyEl && renderHistory());
   renderControls();
   draw();
   unsubs.push(
@@ -706,7 +783,7 @@ export function mount(section, ctx) {
 
 export function show(param) {
   // Reconcile anything that finished while we were away.
-  settleTimer().then((r) => r?.minutes && showToast(`A ${formatMinutes(r.minutes)} session finished while you were away. It's recorded.`, "success"));
+  settleTimer().then((r) => r?.minutes && showToast(`A ${formatMinutes(r.minutes)} session finished while you were away — recorded.`, "success"));
   timer = loadTimer();
   if (timer.phase === "focus" && T.isDone(timer, Date.now())) {
     timer = T.idle();
@@ -742,10 +819,11 @@ export function show(param) {
       });
     }
   } else if (param === "add-task") {
+    openTray?.("tasks");
     root.querySelector(".task-form input")?.focus();
   }
   if (!store.tasks.length && !store.sessions.length && param !== "add-task") {
-    noticeEl.replaceChildren(el("p", { class: "faint", text: "First time here? Name what you're working on, press Begin, and leave everything else alone. The ring fills as you focus." }));
+    noticeEl.replaceChildren(el("p", { class: "faint", text: "Name what you're working on and press Begin. The ring fills as you focus." }));
   }
 }
 
@@ -758,6 +836,8 @@ export function hide() {
 
 export function destroy() {
   hide();
+  openTray = null;
+  trayCount = null;
   unsubs.forEach((u) => u());
   unsubs = [];
   playAmbient("off");

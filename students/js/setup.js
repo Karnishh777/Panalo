@@ -14,10 +14,12 @@ import { toRow, fromRow, ACTIVITY_KINDS, cleanActivities, prepSlotsOf, MAX_PREP 
 import { LIFE } from "./model/world-model.js";
 import { clockOfText } from "./model/time.js";
 import { art, onArt, GUARDIANS, guardianOf } from "./art.js";
+import { panArt } from "./pan-art.js";
 
-// One short line beside each question.
+// Pan, beside each question: one short line, and how Pan looks saying it.
+const POSES = { board: "idle", stage: "idle", subjects: "cheer", levels: "think", papers: "think", aim: "idle", school: "think", boarding: "think", sleep: "sleep", day: "idle", tuition: "think", life: "cheer", exams: "cheer" };
 const LINES = {
-  board: "A few quick questions, and your week is planned.",
+  board: "Hi, I'm Pan. A few quick questions, and your week is planned.",
   stage: "Which year? The syllabus changes with it.",
   subjects: "Every subject you pick gets a guardian.",
   levels: "Be honest. Weaker subjects get more time, not less.",
@@ -90,29 +92,26 @@ export function runSetup({ onDone, editing = false }) {
   document.body.classList.add("in-setup");
   stillSky(true);
 
-  // The side: the step's number, a line for each step, and the world
-  // waiting at the foot (or the painted wallpaper, when there is one).
+  // The side: the painted wallpaper and Pan, with a line for each step.
   root.querySelector(".setup-side")?.remove();
-  const sideStep = el("p", { class: "setup-side-step num" });
-  const sideNum = el("p", { class: "setup-side-num" });
-  const sideLine = el("p", { class: "setup-side-line" });
-  const side = el("aside", { class: "setup-side", "aria-hidden": "true" }, [
-    el("div", { class: "setup-side-text" }, [sideStep, sideNum, sideLine]),
-    el("div", { class: "setup-planet" }),
-  ]);
+  const panBox = el("div", { class: "setup-pan" });
+  const sideLine = el("p", { class: "setup-side-line setup-pan-line", "aria-hidden": "true" });
+  const side = el("aside", { class: "setup-side", "aria-hidden": "true" }, [panBox, sideLine]);
   root.prepend(side);
   root.classList.add("has-side");
-  let place = [1, 1];
-  const showLine = (id, i = place[0], n = place[1]) => {
-    place = [i, n];
+  let panPose = null;
+  const showLine = (id) => {
     sideLine.textContent = LINES[id] || LINES.board;
-    sideStep.textContent = `Step ${i} of ${n}`;
-    sideNum.textContent = String(i).padStart(2, "0");
+    const pose = POSES[id] || "idle";
+    if (pose === panPose && panBox.firstChild) return;
+    panPose = pose;
+    panBox.replaceChildren(panArt(pose, { cls: "setup-pan-img", size: 160 }));
   };
   onArt(() => {
     const wall = art("wall-tall") || art("wall-wide");
     if (wall) side.style.setProperty("--setup-wall", `url("${new URL(wall, location.href).href}")`);
     side.classList.toggle("painted", !!wall);
+    panPose = null;
     showLine(form.dataset.step);
   });
 
@@ -584,7 +583,7 @@ export function runSetup({ onDone, editing = false }) {
       el("div", { class: "setup-actions" }, [back, next])
     );
     form.dataset.step = s.id;
-    showLine(s.id, at + 1, list.length);
+    showLine(s.id);
     form.querySelector("button[role=radio], button.chip, input, select")?.focus();
   };
 

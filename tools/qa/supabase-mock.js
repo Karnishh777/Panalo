@@ -1078,7 +1078,8 @@
   // Waits for crypto.js (loaded right after this file) so seeded chats are
   // genuinely encrypted and exercise the real decrypt path.
   async function seed() {
-    for (let i = 0; i < 200 && !window.PanaloCrypto; i++) await sleep(10);
+    // crypto.js is a deferred script; on a busy machine it can take a few seconds.
+    for (let i = 0; i < 1000 && !window.PanaloCrypto; i++) await sleep(10);
     const C = window.PanaloCrypto;
     if (await restoreSnapshot()) return restoreSession();
     if (QA.seed === false) return restoreSession();

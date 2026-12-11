@@ -79,12 +79,15 @@ function cast() {
     b.style.setProperty("--g", GUARDIANS[f]);
     b.style.setProperty("--i", String(i));
     b.setAttribute("aria-label", label);
-    b.append(artImg(`guardian-${f}`, { cls: "cast-img" }));
+    b.append(artImg(`guardian-${f}`, { cls: "cast-img", sizes: "(max-width: 860px) 14vw, 11vw" }));
     b.addEventListener("pointerenter", () => pick(f, label));
     b.addEventListener("focus", () => pick(f, label));
     b.addEventListener("click", () => pick(f, label));
     row.append(b);
   });
+  const pan = artImg("pan-idle", { cls: "cast-pan-img", alt: "Pan, a small star of molten light with a flame crown and a blue scarf" });
+  if (pan) section.querySelector(".cast-pan-art")?.append(pan);
+  else section.querySelector(".cast-pan")?.setAttribute("hidden", "");
   section.hidden = false;
   pick(members[0][0], members[0][1]);
 }

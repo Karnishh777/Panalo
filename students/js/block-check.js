@@ -8,11 +8,16 @@
 // Quick checks and reviews are only questions, so they open here directly;
 // learn and practice blocks come here when their focus block ends.
 import { el, openSheet, reportError, showToast } from "./ui.js";
+import { reducedMotion } from "./motion.js";
 import { store, api } from "./store.js";
 import * as L from "./model/learner.js";
 import * as P from "./model/plan.js";
 import { questionsFor, topicName, nameOf, stateOf, saveTopic, savePace, colourOf, currentPlan } from "./planner.js";
 import { openPastPaper, openPaperMarks } from "./paper-sheets.js";
+import { panArt } from "./pan-art.js";
+import { verdict } from "./model/verdict.js";
+import { starBurstOn } from "./stars.js";
+import { saveProof } from "./proof.js";
 import { openTopical, openExamQuestions } from "./exam-questions.js";
 
 const COUNT = { check: 5, review: 3, practice: 3, learn: 3 };
@@ -46,8 +51,10 @@ const dayName = (ms) => {
  * @param {number} [o.minutes]   focus minutes already recorded for it (learn/practice)
  * @param {string} [o.sessionId] the focus session it closes, to note coverage on
  * @param {Function} [o.onDone]
+ * @param {boolean} [o.noQuestions] proven by a photo already: only how it went
+ * @param {string|null} [o.proofFor] the session its answers prove (proof.js)
  */
-export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone } = {}) {
+export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone, noQuestions = false, proofFor = null } = {}) {
   // A timed past paper ends in its marks, not a few questions.
   if (block.kind === "paper") return openPaperMarks(block.subject, String(block.topic).replace(/^paper-/, ""));
   // A timed topical set ends in marking its answers with the scheme.
@@ -56,7 +63,7 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone } 
   const own = block.topic === "*";
   // Unseen questions first, then the ones asked longest ago (phase 41). A
   // small bank asks fewer at a time, so it lasts longer between repeats.
-  const bank = own ? [] : questionsFor(block.subject, block.topic);
+  const bank = own || noQuestions ? [] : questionsFor(block.subject, block.topic);
   const want = Math.min(COUNT[block.kind] || 3, bank.length <= 4 ? 2 : bank.length <= 8 ? 3 : 5);
   const questions = own ? [] : L.pickQuestions(bank, stateOf(block.subject, block.topic).asked, want, Date.now());
   const answers = [];
@@ -76,41 +83,63 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone } 
   sheet.dialog.classList.add("block-check");
   sheet.dialog.style.setProperty("--subj", tone);
 
+  // A question laid out the way a good past-paper tool does it (the owner,
+  // 11 Dec 2026, after topiqal.in): a row of pips for where you are, the
+  // question on its own card, lettered answers, and, once you answer, a
+  // card that says which is right and why.
+  const LEVELS = { 1: "Core", 2: "Core", 3: "Extended" };
+  function pips() {
+    return el("ol", { class: "bc-pips", "aria-hidden": "true" }, questions.map((_, k) => {
+      const a = answers[k];
+      const state = a ? (a.correct ? "right" : "wrong") : k === i ? "now" : "";
+      return el("li", { class: state });
+    }));
+  }
+
+  function feedbackCard(right, q) {
+    return el("div", { class: `bc-card bc-why ${right ? "is-right" : "is-wrong"}` }, [
+      el("p", { class: "bc-why-head" }, [el("span", { class: "bc-why-mark", "aria-hidden": "true", text: right ? "✓" : "✗" }), el("b", { text: right ? "Right" : "Not quite" })]),
+      right ? null : el("p", { class: "bc-why-answer" }, [el("span", { class: "bc-why-label", text: "The answer" }), q.o[q.a]]),
+      q.why ? el("p", { class: "bc-why-text" }, [el("span", { class: "bc-why-label", text: "Why" }), q.why]) : null,
+    ]);
+  }
+
   function question() {
     const q = questions[i];
     const order = shuffle(q.o.map((text, idx) => ({ text, idx })));
     const opts = el("div", { class: "bc-options", role: "group", "aria-label": "Answers" });
     const feedback = el("div", { class: "bc-feedback" });
     const next = el("button", { type: "button", class: "btn btn-primary", id: "bc-next", text: i + 1 < questions.length ? "Next question" : "Continue", hidden: true, onClick: () => (++i < questions.length ? question() : after()) });
-    for (const o of order) {
-      opts.append(
-        el("button", {
-          type: "button",
-          class: "bc-option",
-          "data-correct": o.idx === q.a ? "1" : null,
-          text: o.text,
-          onClick: (e) => {
-            const right = o.idx === q.a;
-            answers.push({ correct: right, options: q.o.length, id: q.id, repeat: q.repeat, d: q.d });
-            for (const b of opts.children) {
-              b.disabled = true;
-              if (b.dataset.correct) b.classList.add("is-right");
-            }
-            if (!right) e.currentTarget.classList.add("is-wrong");
-            feedback.replaceChildren(el("b", { text: right ? "Right." : `Not quite. It's “${q.o[q.a]}”.` }), " ", q.why);
-            next.hidden = false;
-            next.focus();
-          },
-        })
-      );
-    }
-    stage.replaceChildren(
+    const rightBtn = [];
+    const head = el("div", { class: "bc-head" }, [
       el("p", { class: "bc-count faint", text: `Question ${i + 1} of ${questions.length}` }),
-      el("p", { class: "bc-q", text: q.q }),
-      opts,
-      feedback,
-      el("div", { class: "bc-foot" }, [next])
-    );
+      pips(),
+      LEVELS[q.d] ? el("span", { class: "bc-tag", text: LEVELS[q.d] }) : null,
+    ]);
+    for (const o of order) {
+      const isRight = o.idx === q.a;
+      const btn = el("button", {
+        type: "button",
+        class: "bc-option",
+        "data-correct": isRight ? "1" : null,
+        onClick: (e) => {
+          answers.push({ correct: isRight, options: q.o.length, id: q.id, repeat: q.repeat, d: q.d });
+          for (const b of opts.children) b.disabled = true;
+          rightBtn[0]?.classList.add("is-right");
+          if (!isRight) e.currentTarget.classList.add("is-wrong");
+          head.replaceChild(pips(), head.querySelector(".bc-pips"));
+          feedback.replaceChildren(feedbackCard(isRight, q));
+          next.hidden = false;
+          next.focus({ preventScroll: true });
+          // Bring the why and Next into view on a short screen.
+          const scroller = stage.closest(".sheet-body");
+          requestAnimationFrame(() => scroller?.scrollTo({ top: scroller.scrollHeight, behavior: reducedMotion() ? "auto" : "smooth" }));
+        },
+      }, [el("span", { class: "bc-letter", "aria-hidden": "true" }), el("span", { class: "bc-text", text: o.text })]);
+      if (isRight) rightBtn.push(btn);
+      opts.append(btn);
+    }
+    stage.replaceChildren(head, el("div", { class: "bc-card bc-qcard" }, [el("p", { class: "bc-q", text: q.q })]), opts, feedback, el("div", { class: "bc-foot" }, [next]));
     opts.firstChild?.focus();
   }
 
@@ -173,6 +202,11 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone } 
     } else {
       showToast("Your progress can't be saved here yet.");
     }
+    // Answering the check is this session's proof (proof.js).
+    if (proofFor && answers.length) {
+      const r = await saveProof({ sessionId: proofFor, kind: "question", correct: answers.some((a) => a.correct) });
+      if (r.error) console.warn("Proof not kept", r.error);
+    }
     summary(before, t, lead);
   }
 
@@ -190,13 +224,21 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone } 
       next && !(next.subject === block.subject && next.topic === block.topic)
         ? el("button", { type: "button", class: "btn btn-quiet", id: "bc-next-block", text: `Next: ${nameOf(next.subject)} · ${P.blockTask(next)}`, onClick: () => { sheet.close(); startBlock(next); } })
         : null;
+    // Pan cheers a good check and thinks along with a hard one.
+    const right = answers.filter((a) => a.correct).length;
+    const good = answers.length ? right / answers.length >= 0.67 : (rating || 3) >= 3 || t.covered >= 1;
+    // The kind word for the score, the same as for a result (cheer.js).
+    const said = answers.length ? verdict(right / answers.length) : null;
     stage.replaceChildren(
+      panArt(said ? said.pose : good ? "cheer" : "think", { cls: `bc-pan${good ? " cheer" : ""}`, size: 130, decorative: false }),
+      said ? el("p", { class: `bc-verdict band-${said.band}`, text: said.title }) : null,
       ...lead,
       el("div", { class: "bc-summary" }, lines.map((l) => el("p", { text: l }))),
       el("div", { class: "bc-foot" }, [nextBtn, el("button", { type: "button", class: "btn btn-primary", id: "bc-done", text: "Done", onClick: () => sheet.close() })])
     );
     onDone?.(t);
     stage.querySelector("#bc-done")?.focus();
+    if (said && (said.band === "full" || said.band === "great")) setTimeout(() => starBurstOn(stage.querySelector(".bc-verdict"), { count: said.band === "full" ? 18 : 10, reach: 110, big: true }), 200);
   }
 
   if (questions.length) question();

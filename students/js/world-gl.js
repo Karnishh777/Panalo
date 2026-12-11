@@ -172,6 +172,13 @@ vec3 shadeEarth(vec3 n, vec3 f, vec3 L, vec3 V, vec2 uv, vec3 P) {
   float wobble = (fbm(P * 38.0, 3) - 0.5) * 0.02;
   float land = smoothstep(uEarthT - 0.005, uEarthT + 0.005, e + wobble) * isLand;
   vec3 map = texture2D(uMoist, eu).rgb;
+  // Sharper than the map it has (the owner, 11 Dec 2026: "make the higher
+  // definition earth compatible for most of the devices by creating an
+  // illusion"). An unsharp mask against the map's own softer mip level
+  // lifts coasts, rivers and ridges, so the 1024 and 2048 maps that most
+  // devices load read like a bigger one; no extra download.
+  vec3 soft = texture2D(uMoist, eu, 1.8).rgb;
+  map = clamp(map + (map - soft) * 0.6, 0.0, 1.0);
   map = map * map * (0.8 + 0.2 * map);             // to linear light
   // Relief (v0.3): the land's own elevation (NASA's) tilts the ground
   // towards or away from the sun, so ranges, plateaus and valleys show,
@@ -197,6 +204,15 @@ vec3 shadeEarth(vec3 n, vec3 f, vec3 L, vec3 V, vec2 uv, vec3 P) {
   vec3 landCol = mix(map, mix(dry, map, 0.45 + 0.55 * uForest), green);
   // Sport and movement: the valleys come greener.
   landCol = mix(landCol, landCol * vec3(0.85, 1.18, 0.88), uVital * green * 0.7);
+  // Seen close, where one texel of the map spans several pixels, a fine
+  // grain of ground (the tiling detail noise, two scales) fades in, so the
+  // land keeps texture instead of going smooth: detail the eye reads as
+  // a higher-resolution map.
+  float closeK = clamp(1.0 - gPx * 260.0, 0.0, 1.0) * land;
+  if (closeK > 0.0) {
+    float grain = (tn(P * 420.0) - 0.5) * 0.7 + (tn(P * 1500.0) - 0.5) * 0.3;
+    landCol *= 1.0 + grain * 0.32 * closeK;
+  }
   // The sea: the map's own ocean, depths shaded in; and above land that
   // hasn't risen yet, shallow water over a sunken continent.
   // Before any land has risen the sea is one deep ocean; the real seafloor
@@ -985,6 +1001,12 @@ function rot(v, axis, a) {
  * `spin` is a speed multiplier (1 = one turn in about 40 seconds).
  * Returns null if WebGL can't be used on this canvas.
  */
+// adapt(): a frame slower than this (under ~40 a second) on average draws
+// fewer pixels; faster than this (about 57) for a while wins them back.
+const SLOW_FRAME_MS = 25;
+const FAST_FRAME_MS = 17.5;
+const RES_MIN = 0.45;
+
 export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, spin = 1, maxPixels = 1400, onMotion, manual = false, bloom, onBroken } = {}) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
   // fwidth, for reading the Earth's maps across the date line without a seam.
@@ -994,6 +1016,9 @@ export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, 
   // frame (a turning world judders at 30), and the glow.
   const low = deviceTier().tier === "low";
   const wantBloom = bloom ?? !low;
+  // How much of the full resolution is drawn (adapt(), below): a weak
+  // device starts lower and every device settles where it runs smoothly.
+  const res = { k: low ? 0.6 : 1, avg: 16, seen: 0 };
   // Each look sees the world its own way (in the composite pass), so the
   // passes exist wherever that might be wanted -- not in the film, which
   // asks for none. Verse is drawn as a comic, and now and then the world
@@ -1253,7 +1278,7 @@ export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, 
     sizeDirty = false;
     cssW = canvas.clientWidth || cssW || canvas.width;
     cssH = canvas.clientHeight || cssH || cssW;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(low ? 1.5 : 2, window.devicePixelRatio || 1) * res.k;
     let w = Math.max(40, Math.round(cssW * dpr));
     let h = Math.max(40, Math.round(cssH * dpr));
     const k = Math.min(1, maxPixels / Math.max(w, h));
@@ -1387,6 +1412,23 @@ export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, 
 
   // Time since the last drawn frame (the loop below draws only some).
   let acc = 0;
+  // Smooth on most devices: rather than dropping to a choppy few frames a
+  // second when the GPU can't keep up, draw fewer pixels (the canvas is
+  // scaled up by the browser, which reads as a softer, never a jerky,
+  // world), and win the detail back once frames come easily again.
+  function adapt(dt) {
+    res.avg += (dt - res.avg) * 0.08;
+    if (++res.seen < 20) return;
+    if (res.avg > SLOW_FRAME_MS && res.k > RES_MIN) {
+      res.k = Math.max(RES_MIN, res.k * 0.85);
+      res.seen = 0;
+      sizeDirty = true;
+    } else if (res.avg < FAST_FRAME_MS && res.k < 1 && res.seen > 240) {
+      res.k = Math.min(1, res.k * 1.08);
+      res.seen = 0;
+      sizeDirty = true;
+    }
+  }
   function advance(t, step) {
     const rate = motion.paused ? 0 : BASE_RATE * motion.speed * motion.direction;
     if (!dragging) rotA += (rate + fling) * step;
@@ -1397,6 +1439,7 @@ export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, 
     draw(t);
   }
   const loop = animationLoop(canvas, (t, dt) => {
+    adapt(dt);
     const lively = dragging || Math.abs(fling) > 0.01 || Math.abs(pitchNow - motion.pitch) > 0.001 || Math.abs(zoomNow - motion.zoom) > 0.001;
     acc += dt;
     // Verse: every so often the world slips into another universe.
@@ -1416,10 +1459,9 @@ export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, 
       return advance(t, step);
     }
     // The world turns slowly, so it needn't be drawn every frame: about 30
-    // a second when calm (the default), 10 on a weak or slow machine
-    // (html[data-lite]), every frame only with Lively effects or while
-    // someone is turning it.
-    const gap = livelyEffects() ? 0 : low || document.documentElement.hasAttribute("data-lite") ? 100 : 33;
+    // a second (fewer pixels, not fewer frames, on a weak machine: see
+    // adapt), every frame with Lively effects or while someone turns it.
+    const gap = livelyEffects() ? 0 : 33;
     if (!lively && acc < gap) return;
     const step = acc / 1000;
     acc = 0;

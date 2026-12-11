@@ -22,6 +22,10 @@ import { checkMomentsSoon } from "./moment.js";
 import { VERSION } from "./version.js";
 import { art, onArt } from "./art.js";
 import { createEmbers } from "./motion-art.js";
+import { createNebula, setSky } from "./nebula.js";
+import { installStarPress } from "./stars.js";
+import { installLookArt } from "./look-art.js";
+import { installLevelChip } from "./level-chip.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,6 +39,24 @@ const SURFACES = {
   settings: () => import("./surfaces/settings.js"),
   moderate: () => import("./surfaces/moderate.js"),
 };
+// The main pages' code, fetched quietly once the app is idle, so a page's
+// first visit doesn't wait on its download (a second's freeze on Plan).
+// Not on a saver connection or a slow one: that data is the student's.
+const WARM = ["now", "plan", "study", "calendar", "world", "settings"];
+function warmSurfaces() {
+  const net = navigator.connection;
+  if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType || "")) return;
+  const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
+  const next = (i) => {
+    if (i >= WARM.length) return;
+    later(() => {
+      SURFACES[WARM[i]]()
+        .catch((e) => console.warn("Couldn't fetch a page ahead", WARM[i], e))
+        .finally(() => next(i + 1));
+    });
+  };
+  next(0);
+}
 const TITLES = { now: "Now", plan: "Plan", study: "Study Room", world: "World", calendar: "Calendar", safety: "Privacy & data", settings: "Settings", moderate: "Moderation" };
 
 // Each surface's colour, for the ink that wipes across when you arrive.
@@ -44,7 +66,7 @@ let ambient = null;
 // Where effects belong. The expressive places -- your day and your world --
 // get the ink and the drifting petals. Everywhere
 // you read, file, plan or configure stays still: effects there were noise.
-// The Study Room is the quietest of all (css/study.css).
+// The Study Room is the quietest of all (css/surfaces.css).
 const EXPRESSIVE = new Set(["now", "world"]);
 
 // Arriving somewhere expressive: an ink slash in that surface's colour, and
@@ -59,6 +81,9 @@ function arrive(name, section) {
   window.dispatchEvent(new CustomEvent("panalo:arrive", { detail: { name } }));
   ambient?.setPaused(!EXPRESSIVE.has(name) || !lively());
   embersFollow(name);
+  // Now and Plan choose the sky themselves (their subject); elsewhere, home.
+  // Calendar has a nebula of its own (nebula.js SKIES.calendar).
+  if (!SKY_CHOOSERS.has(name)) setSky(name === "calendar" ? "calendar" : null);
   if (reducedMotion() || name === "study") return;
   enter(section);
   if (!EXPRESSIVE.has(name) || !comic()) return;
@@ -160,10 +185,13 @@ export function navigate(path) {
 // (Settings here, or another device).
 let lastClock12 = null;
 // The painted wallpaper (art.js) behind Now and Plan, when it exists.
-// Embers rise over it (motion-art.js): moving only with Lively effects,
-// on Now and Plan; a still frame otherwise.
+// Embers rise over it, and now and then a small asteroid passes
+// (motion-art.js): gently moving on Now and Plan by default, so the app
+// feels alive; a still frame with reduced motion or on a struggling device
+// (html[data-lite], perf-guard.js).
 let embers = null;
 const WALL_VIEWS = new Set(["now", "plan"]);
+const SKY_CHOOSERS = new Set(["now", "plan"]);
 function wallpaper() {
   let w = document.getElementById("wall");
   if (!w) {
@@ -173,6 +201,12 @@ function wallpaper() {
   if (!embers) {
     embers = createEmbers({ animate: false });
     w.append(embers.canvas);
+    // Glass draws a nebula a subject (nebula.js) in place of the painting.
+    const sky = createNebula();
+    if (sky) {
+      w.prepend(sky);
+      w.classList.add("has-nebula");
+    }
   }
   onArt(() => {
     const wide = art("wall-wide");
@@ -186,8 +220,10 @@ function wallpaper() {
     w.style.setProperty("--wall-tall", `url("${abs(tall)}")`);
   });
 }
+window.addEventListener("panalo:lite", () => embersFollow());
 function embersFollow(name) {
-  embers?.setAnimate(lively() && WALL_VIEWS.has(name || document.body.dataset.view));
+  const lite = document.documentElement.hasAttribute("data-lite");
+  embers?.setAnimate(!reducedMotion() && !lite && WALL_VIEWS.has(name || document.body.dataset.view));
 }
 
 export function applyDisplayPrefs() {
@@ -360,6 +396,9 @@ function schemaBanner() {
 
 export function initShell(h) {
   hooks = h;
+  installStarPress();
+  installLookArt();
+  installLevelChip();
   window.addEventListener("hashchange", () => {
     if (active && location.hash.startsWith("#/")) route();
   });
@@ -433,9 +472,10 @@ export async function enterShell({ firstTime = false } = {}) {
     startModeration();
     startSync();
     // A focus block that ended while the app was elsewhere still counts.
-    const settle = () => document.body.dataset.view !== "study" && settleTimer(Date.now(), { clear: true }).then((r) => r?.minutes && showToast(`Focus session finished: ${r.minutes} min recorded.`, "success"));
+    const settle = () => document.body.dataset.view !== "study" && settleTimer(Date.now(), { clear: true }).then((r) => r?.minutes && showToast(`Focus session finished — ${r.minutes} min recorded.`, "success"));
     settle();
     settleTimerId = setInterval(settle, 20000);
+    warmSurfaces();
   }
   // Changing the hash routes (hashchange); only route by hand when it
   // doesn't change, or the surface would be shown twice.

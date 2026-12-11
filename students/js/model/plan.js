@@ -33,6 +33,7 @@ import { stageOf, subjectName } from "./subjects.js";
 import { minutesOf, cleanRoutine } from "./profile.js";
 import * as R_ from "./rules.js";
 import * as PP from "./papers.js";
+import * as S_ from "./sessions.js";
 
 const DAY = 86400000;
 const BREAK = 5;
@@ -238,6 +239,17 @@ export const nextExam = (subject, events, now) => examFrom(examDates(subject, ev
 export const pad = (p) => 1 + 0.5 * Math.max(0, 1 - (p?.n || 0) / 5);
 
 const untouched = (t) => t.n === 0 && t.covered === 0 && t.minutes === 0 && t.S == null;
+/** How ready a subject is now: the mean mastery of its topics. */
+const meanMastery = (s) => {
+  const all = Object.values(s.state);
+  return all.length ? all.reduce((n, t) => n + L.mastery(t), 0) / all.length : 0;
+};
+// Within this many days of any exam, a day may hold one more session.
+const EXAM_SEASON_DAYS = 21;
+// The most sessions any day holds (a crash day).
+const CRASH_SESSIONS = 4;
+/** When a subject was last studied: its most recent topic, or -Infinity. */
+const lastStudied = (state) => Math.max(-Infinity, ...Object.values(state).map((t) => (Number.isFinite(t.last) ? t.last : -Infinity)));
 
 /**
  * What a topic needs at time `at`, or null. `ctx` carries the subject's
@@ -292,17 +304,17 @@ function simulate(t, kind, minutes, at, perTopic) {
  * @param {number} o.now       ms
  * @param {number} [o.days]    how many days, from today (7)
  * @param {object} [o.papersDone] { subjectId: { paperId: ms } }: the last past paper of each
+ * @param {object} [o.habits]  sessions.js habitsOf(): how the student really works, or null
  */
-export function buildPlan({ profile, syllabi = {}, topics = {}, pace = {}, events = [], doneToday = 0, now = Date.now(), days = 7, rules = null, papersDone = {} }) {
+export function buildPlan({ profile, syllabi = {}, topics = {}, pace = {}, events = [], doneToday = 0, now = Date.now(), days = 7, rules = null, papersDone = {}, habits = null }) {
   const target = TARGET[profile.aim] || TARGET.good;
   const R = rules || R_.empty();
   const level = stageOf(profile.stage)?.level || "other";
   // A boarder's weekend: their answer for it, or their usual (capacity.js).
   const whereOf = (ms) => R_.awayOn(R, ms, profile.schoolDays || []);
-  // How long they like to focus before a break (phase 39): a longer
-  // stretch earns a longer break.
-  const focus = cleanRoutine(profile.routine).focus;
-  const pause = focus >= 50 ? 10 : BREAK;
+  // How long a session runs and when it pauses: from how long they really
+  // focus (habits), else how long they said they like to (phase 39).
+  const rhythm = S_.rhythmOf(cleanRoutine(profile.routine).focus, habits);
 
   // Every subject's topics, with live (simulated) state.
   const subjects = (profile.subjects || []).map((s) => {
@@ -321,7 +333,7 @@ export function buildPlan({ profile, syllabi = {}, topics = {}, pace = {}, event
     const lastExam = papers.length && papers.every((p) => p.at != null) ? Math.max(...papers.map((p) => p.at)) : null;
     const name = (s.custom && s.name) || subjectName(profile.stage, s.id) || syllabus?.name || s.id;
     const exams = examDates({ name, code: syllabus?.code }, events);
-    return { id: s.id, code: syllabus?.code, name, level: s.level ?? 2, list, own, perTopic, state, papers, examOf, lastPaper, sittings, lastExam, exams };
+    return { id: s.id, code: syllabus?.code, name, level: s.level ?? 2, list, own, perTopic, state, papers, examOf, lastPaper, sittings, lastExam, exams, lastAt: lastStudied(state) };
   });
   // Does subject `s` sit an exam (a paper, or a calendar exam naming it) in [a, b)?
   const examIn = (s, a, b) => [...s.sittings.map((x) => x.at), ...s.exams].some((at) => at >= a && at < b);
@@ -385,104 +397,174 @@ export function buildPlan({ profile, syllabi = {}, topics = {}, pace = {}, event
     }
     const at = date.getTime() + Math.max(from, minutesOf("12:00")) * 60000; // a moment in the study window
     const day = { date: date.getTime(), weekday: date.getDay(), light: cap.light, school: cap.school, planned: cap.planned, from, to: cap.to, off: own.off, crash: !own.off && own.crash, capped: own.cap != null, busy: cap.windows ? 0 : busyWithin(busy, from, cap.to), prep: !!cap.prep, where: cap.where || null, travel: cap.travel || 0, life: cap.life || [], blocks: [] };
-    const perSubject = new Map(); // minutes
+    // The student's own day off, cap or crash day stands; otherwise a day
+    // eases towards what they really study when that's far below the plan.
+    if (!own.off && !own.crash && own.cap == null) {
+      const e = S_.easeRoom(room, cap.planned, habits);
+      room = e.room;
+      day.eased = e.eased;
+    }
     const blocksOf = new Map();
     const checksOf = new Map();
     const usedTopics = new Set();
-    const maxPerSubject = subjects.length > 1 ? Math.max(50, room * (own.crash ? 0.6 : 0.5)) : Infinity;
     let start = from;
-    let sinceBreak = 0;
-    // The first start at or after `start` where `minutes` fit before the
+    let session = 0; // the session each block belongs to
+    let sinceBreak = 0; // minutes since the last pause, inside a session
+    // The first quarter hour at or after `t` where `minutes` fit before the
     // day ends without crossing anything already taken; null if none.
-    const slot = (minutes) => {
-      let t = start;
+    const slotFrom = (t, minutes) => {
+      let q = S_.quarter(t);
       for (let guard = 0; guard < 20; guard++) {
-        const hit = busy.find(([a, b]) => a < t + minutes && b > t);
-        if (!hit) return t + minutes <= cap.to ? t : null;
-        t = Math.ceil((hit[1] + BREAK) / 5) * 5;
+        const hit = busy.find(([a, b]) => a < q + minutes && b > q);
+        if (!hit) return q + minutes <= cap.to ? q : null;
+        q = S_.quarter(hit[1] + BREAK);
       }
       return null;
     };
+    const fitsAt = (t, minutes) => t + minutes <= cap.to && !busy.some(([a, b]) => a < t + minutes && b > t);
+    // A new session: the next free quarter hour, ten minutes after the last.
+    const beginSession = (minutes) => {
+      const t = slotFrom(day.blocks.length ? start + S_.GAP : start, minutes);
+      if (t == null) return false;
+      if (day.blocks.length) {
+        session++;
+        room -= S_.GAP;
+      }
+      start = t;
+      sinceBreak = 0;
+      return true;
+    };
     const place = (s, tp, kind, minutes, set = null) => {
-      start = slot(minutes) ?? start;
       const what = set ? { paper: set.paper, qs: set.keys, count: set.count, marks: set.marks } : tp.paper ? { paper: tp.paper } : {};
-      day.blocks.push({ kind, subject: s.id, subjectName: s.name, topic: tp.id, topicName: tp.name, chapter: chapterOf(tp.id), minutes, start, own: s.own, ...what });
+      day.blocks.push({ kind, subject: s.id, subjectName: s.name, topic: tp.id, topicName: tp.name, chapter: chapterOf(tp.id), minutes, start, session, own: s.own, ...what });
       if (kind === "paper") s.lastPaper[tp.paper] = at;
       else s.state[tp.id] = simulate(s.state[tp.id], kind, minutes, at, s.perTopic);
       // A planned set counts as done, so the next one moves on.
       if (set) s.state[tp.id] = { ...s.state[tp.id], asked: L.noteAsked(s.state[tp.id].asked, set.ids, at) };
-      perSubject.set(s.id, (perSubject.get(s.id) || 0) + minutes);
       blocksOf.set(s.id, (blocksOf.get(s.id) || 0) + 1);
       if (kind === "check") checksOf.set(s.id, (checksOf.get(s.id) || 0) + 1);
       usedTopics.add(`${s.id}/${tp.id}`);
+      s.lastAt = at;
       sinceBreak += minutes;
-      const rest = sinceBreak >= focus ? pause : 0;
-      if (rest) sinceBreak = 0;
-      room -= minutes + rest;
-      start += minutes + rest;
+      room -= minutes;
+      start += minutes;
     };
-    // Blocks the student pulled into this day go first.
+    // Blocks the student pulled into this day go first, each subject's
+    // together.
     for (const pin of R.pins.filter((p) => p.date === own.key)) {
       const s = subjects.find((x) => x.id === pin.subject);
       const tp = s?.list.find((x) => x.id === pin.topic);
       const set = s && tp && pin.kind === "topical" ? setFor(s, tp) : null;
       const minutes = set ? set.minutes : KINDS[pin.kind]?.minutes;
-      if (!s || !tp || !minutes || minutes > room || slot(minutes) == null || examToday.has(s.id) || finished.has(s.id)) continue;
+      if (!s || !tp || !minutes || minutes > room || examToday.has(s.id) || finished.has(s.id)) continue;
+      const sameSession = day.blocks.length && day.blocks[day.blocks.length - 1].subject === s.id && fitsAt(start, minutes);
+      if (!sameSession && !beginSession(minutes)) continue;
       place(s, tp, pin.kind, minutes, set);
       day.blocks[day.blocks.length - 1].pinned = true;
     }
     const skipped = new Set(R.skips.filter((k) => k.startsWith(own.key)).map((k) => k.slice(11)));
+    const pinnedSubjects = new Set(day.blocks.map((b) => b.subject));
 
-    while (room >= 10) {
+    // The best next task for one subject that fits `left` minutes, or null.
+    // A timed past paper only ever opens a session (it is one on its own).
+    const bestFor = (s, left, opening) => {
       let best = null;
+      const count = blocksOf.get(s.id) || 0;
+      const checks = checksOf.get(s.id) || 0;
       const papersToday = day.blocks.filter((b) => b.kind === "paper").length;
-      for (const s of subjects) {
-        const weight = R.weight[s.id] ?? 1;
-        // Its exam day rests it, and after its last exam it's done.
-        if (!weight || examToday.has(s.id) || finished.has(s.id) || skipped.has(`${s.id}|*`)) continue;
-        const used = perSubject.get(s.id) || 0;
-        const count = blocksOf.get(s.id) || 0;
-        const checks = checksOf.get(s.id) || 0;
-        const calendarExam = examFrom(s.exams, t0);
-        const examFor = (tp) => Math.min(calendarExam ?? Infinity, s.examOf[tp.id] ?? Infinity);
-        // A timed past paper of each chosen paper, as its date nears.
-        for (const p of s.papers) {
-          // No timed past paper the day before, of, or after a real one.
-          if (p.at == null || !PP.timedPaper(p) || nearExam.has(s.id) || papersToday >= (own.crash ? 2 : 1) || skipped.has(`${s.id}|paper-${p.id}`)) continue;
-          const left = (p.at - date.getTime()) / DAY;
-          if (left < 1 || left > PAPER_WINDOW) continue;
-          const last = s.lastPaper[p.id];
-          if (last != null && (at - last) / DAY < paperGap(left)) continue;
-          const minutes = Math.min(180, Math.ceil(((p.minutes || 90) + 15) / 5) * 5);
-          const tp = { id: `paper-${p.id}`, name: PP.paperLabel(p), paper: p.id };
-          if (usedTopics.has(`${s.id}/${tp.id}`) || minutes > room || used + minutes > Math.max(maxPerSubject, minutes) * Math.max(1, weight) || slot(minutes) == null) continue;
-          const score = (1.3 + 2 * Math.exp(-left / 14)) * weight * Math.pow(0.75, count);
-          if (!best || score > best.score) best = { kind: "paper", score, s, tp, minutes };
-        }
-        // Only the first new topic in syllabus order is offered at a time.
-        const firstNewId = s.list.find((tp) => untouched(s.state[tp.id]) && !usedTopics.has(`${s.id}/${tp.id}`))?.id;
-        for (const tp of s.list) {
-          const key = `${s.id}/${tp.id}`;
-          if (usedTopics.has(key) || skipped.has(`${s.id}|${tp.id}`)) continue;
-          const exam = examFor(tp);
-          let n = need(s.state[tp.id], { at, target, examAt: Number.isFinite(exam) ? exam : null, level: s.level, firstNew: tp.id === firstNewId, own: s.own });
-          if (!n || (n.kind === "check" && checks >= 3)) continue;
-          // Practice on a chapter that's half known, or near its exam, is a timed topical set.
-          if (n.kind === "practice" && preferTopical(s.state[tp.id], (exam - at) / DAY)) {
-            const set = setFor(s, tp);
-            if (set) n = { ...n, kind: "topical", set };
-          }
-          // The evening before its exam: a light review at most (two blocks).
-          if (examTomorrow.has(s.id) && (n.kind !== "review" || count >= 2)) continue;
-          const minutes = n.set ? n.set.minutes : KINDS[n.kind].minutes;
-          if (minutes > room || used + minutes > maxPerSubject * Math.max(1, weight) || slot(minutes) == null) continue;
-          const score = n.score * weight * Math.pow(0.75, count);
-          if (!best || score > best.score) best = { ...n, score, s, tp, minutes };
-        }
+      const weight = R.weight[s.id] ?? 1;
+      const calendarExam = examFrom(s.exams, t0);
+      const examFor = (tp) => Math.min(calendarExam ?? Infinity, s.examOf[tp.id] ?? Infinity);
+      for (const p of opening ? s.papers : []) {
+        // No timed past paper the day before, of, or after a real one.
+        if (p.at == null || !PP.timedPaper(p) || nearExam.has(s.id) || papersToday >= (own.crash ? 2 : 1) || skipped.has(`${s.id}|paper-${p.id}`)) continue;
+        const daysLeft = (p.at - date.getTime()) / DAY;
+        if (daysLeft < 1 || daysLeft > PAPER_WINDOW) continue;
+        const last = s.lastPaper[p.id];
+        if (last != null && (at - last) / DAY < paperGap(daysLeft)) continue;
+        const minutes = Math.min(180, Math.ceil(((p.minutes || 90) + 15) / 5) * 5);
+        const tp = { id: `paper-${p.id}`, name: PP.paperLabel(p), paper: p.id };
+        if (usedTopics.has(`${s.id}/${tp.id}`) || minutes > room || slotFrom(day.blocks.length ? start + S_.GAP : start, minutes) == null) continue;
+        const score = (1.3 + 2 * Math.exp(-daysLeft / 14)) * weight;
+        if (!best || score > best.score) best = { kind: "paper", score, s, tp, minutes };
       }
-      if (!best) break;
-      place(best.s, best.tp, best.kind, best.minutes, best.set);
+      // Only the first new topic in syllabus order is offered at a time.
+      const firstNewId = s.list.find((tp) => untouched(s.state[tp.id]) && !usedTopics.has(`${s.id}/${tp.id}`))?.id;
+      for (const tp of s.list) {
+        if (usedTopics.has(`${s.id}/${tp.id}`) || skipped.has(`${s.id}|${tp.id}`)) continue;
+        const exam = examFor(tp);
+        let n = need(s.state[tp.id], { at, target, examAt: Number.isFinite(exam) ? exam : null, level: s.level, firstNew: tp.id === firstNewId, own: s.own });
+        if (!n || (n.kind === "check" && checks >= 3)) continue;
+        // Practice on a chapter that's half known, or near its exam, is a timed topical set.
+        if (n.kind === "practice" && preferTopical(s.state[tp.id], (exam - at) / DAY)) {
+          const set = setFor(s, tp);
+          if (set) n = { ...n, kind: "topical", set };
+        }
+        // The evening before its exam: a light review at most (two blocks).
+        if (examTomorrow.has(s.id) && (n.kind !== "review" || count >= 2)) continue;
+        const minutes = n.set ? n.set.minutes : KINDS[n.kind].minutes;
+        if (minutes > Math.min(left, room)) continue;
+        const score = n.score * weight;
+        if (!best || score > best.score) best = { ...n, score, s, tp, minutes };
+      }
+      return best;
+    };
+
+    // One subject's session: its best tasks, back to back, up to `length`
+    // minutes and four tasks, with a short pause once the stretch is up.
+    const fillSession = (s, length) => {
+      let left = length;
+      let placed = 0;
+      while (left >= 10 && placed < S_.MAX_BLOCKS) {
+        const c = bestFor(s, left, placed === 0);
+        if (!c) break;
+        if (placed === 0) {
+          if (!beginSession(c.minutes)) break;
+        } else {
+          const rest = sinceBreak >= rhythm.stretch ? rhythm.pause : 0;
+          // The pause lengthens the session; it doesn't eat its study time.
+          if (!fitsAt(start + rest, c.minutes) || c.minutes + rest > room) break;
+          start += rest;
+          room -= rest;
+          if (rest) sinceBreak = 0;
+        }
+        place(c.s, c.tp, c.kind, c.minutes, c.set);
+        left -= c.minutes;
+        placed++;
+      }
+      return placed;
+    };
+
+    // Which subjects today: the ones that need it most, and more so the
+    // longer they've waited. Two on a school day, three on a day off or a
+    // boarder's prep day, four on a crash day; one more in exam season.
+    const ranked = subjects
+      .filter((s) => (R.weight[s.id] ?? 1) > 0 && !examToday.has(s.id) && !finished.has(s.id) && !skipped.has(`${s.id}|*`) && !pinnedSubjects.has(s.id))
+      .map((s) => {
+        const c = bestFor(s, S_.MAX_SESSION, true);
+        return c && { s, score: c.score * S_.waitBoost((at - s.lastAt) / DAY) };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.score - a.score);
+    const examSeason = subjects.some((s) => examIn(s, t0, t0 + EXAM_SEASON_DAYS * DAY));
+    const usual = own.crash ? CRASH_SESSIONS : cap.school && !cap.prep ? 2 : 3;
+    const maxSessions = Math.min(CRASH_SESSIONS, usual + (examSeason ? 1 : 0)) - S_.sessionsOf(day.blocks).length;
+    // A crash day's sessions may run to the full hour.
+    const sessionMax = own.crash ? S_.MAX_SESSION : rhythm.sessionMax;
+    // One subject alone may have two sessions; otherwise one each.
+    const sessions = S_.sessionCount(room, ranked.length === 1 ? Math.min(2, maxSessions) : Math.min(ranked.length, maxSessions));
+    // The weakest of them goes first, while the student is fresh.
+    const chosen = (ranked.length === 1 ? [ranked[0], ranked[0]] : ranked.slice(0, sessions)).map((x) => ({ ...x, ready: meanMastery(x.s) })).sort((a, b) => a.ready - b.ready);
+    for (let i = 0; i < sessions; i++) {
+      const pick = chosen[i];
+      // "More of this subject" (Customize) makes its session longer.
+      const weight = Math.max(1, R.weight[pick?.s.id] ?? 1);
+      const share = S_.sessionLength(room, sessions - i, sessionMax);
+      const length = Math.min(Math.max(sessionMax, S_.MAX_SESSION), S_.fives(share * weight), room);
+      if (!pick || length < S_.MIN_SESSION) break;
+      fillSession(pick.s, length);
     }
+    day.sessions = S_.sessionsOf(day.blocks);
     day.minutes = day.blocks.reduce((n, b) => n + b.minutes, 0);
     out.push(day);
   }

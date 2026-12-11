@@ -5,6 +5,224 @@ in the app (the More sheet and the landing's footer) comes from
 `students/js/version.js`; bump it together with an entry here, and tag the
 merge commit `students-vX.Y.0`.
 
+## v0.3 — the original look, a calm timetable
+
+The owner asked (9 December 2026) for Panalo's original look back and a
+timetable a student can actually follow.
+
+- **Calm motion, smoother pages, ready to launch** (11 December, the ninth
+  round). Plan's motion was "too random": it now has one easing and two
+  lengths, and moves only what changed (the tab pill, a part fading up
+  once, a block ticked off, folding or gliding to its new place); the
+  cascades, pops, hover lifts and pointer drift are gone. Pages were
+  "clunky": Glass brought every page in out of a 14 px blur for 900 ms
+  over glass that blurs what's behind it, the heaviest thing a browser
+  can draw; it is now a 320 ms fade and a small lift. The entrance also
+  started two frames after a page showed, so a page flashed whole, hid,
+  then faded in; it starts at once now. The main pages' code is fetched
+  while the app is idle (not on a data saver or 2G), so a first visit
+  doesn't freeze, and World shows before its globe, which fades in a
+  frame later (it blocked for half a second). The bar's moving colour
+  line, the level bar's shine and today's candle pulse repainted all the
+  time and moved on their own: lively effects only now. For launch:
+  Lighthouse on a phone gives the landing and privacy pages 100 for
+  accessibility, best practices and SEO; the landing's guardians overlap
+  less on phones so each is a real tap target; text links have a 28 px
+  tap area; the landing's main picture is preloaded and the guardians
+  have 360 px copies (tools/art/thumbs.py) for small screens, which took
+  the main picture from 4.1 s to 1.35 s on a mid-range phone over 4G.
+- **Ticked off, and blocks that move** (11 December, the eighth round).
+  When a block leaves today because it was done (in a quick check or a
+  Study block: its topic moved on), its row stays a moment, a ring closes
+  round a tick in the subject's colour, and the row folds away. A block
+  that leaves today otherwise (skipped, moved, a day taken off) slides out;
+  one new to today slides in with its subject's glow; and every block on
+  screen before and after glides from where it was to where it is, its
+  session card as one. A change made in a sheet waits for the sheet to
+  close, so it is seen; a block finished in Study ticks off when you come
+  back to Plan the same day. The week card's numbers count to their new
+  values with lively effects, and give a small pulse otherwise. A redraw
+  no longer replays Plan's arrival (rises, rings, dots); only what
+  changed moves. The hero's breathing and Start's shine, which move on
+  their own, now play only with lively effects (Settings, Display).
+- **The quick check scrolls, no underlines, Plan in motion** (11
+  December, the seventh round). The quick check's answer card was still
+  cut off: the sheet's body is a grid with a fixed height, so its rows
+  shrank to fit and the card slid under the Next button rather than
+  overflowing into the scroll. Sheet rows are now as tall as what's in
+  them, and answering scrolls to the explanation and Next. Links inside
+  the app no longer have underlines: text actions are the sky colour and
+  semibold, and Plan's subject links (Papers & dates, Exam-style
+  questions, Past-paper marks, Redo check-in) and "The whole week" are
+  quiet pills. Plan moves: one pill slides to the tab you pick, each part
+  rises in order, the rest of the week's rings fill one after another, a
+  subject's chapters light up in syllabus order, the hero figure drifts a
+  little under the pointer and breathes at rest, and Start has a slow
+  shine. Reduced motion and lite mode stop all of it.
+- **One grid on Now, Other days beside Results, sheets that scroll**
+  (11 December, the sixth round). Now's first screen (head, game card,
+  four tiles) sits on one four-column grid: the head ends where Results
+  ends, the game card spans Best time and Subjects, and the plan and Today
+  below sit on the same columns. Together they fill the window, larger,
+  so today's plan starts just below the fold rather than peeking in. Pan
+  has a row along the bottom of the game card. Card links are small pills
+  with a chevron rather than underlines, and "Set today's one thing" is a
+  field to tap. Plan's rest of the week moved from the side card to a
+  fourth tab, Other days, beside Results. Sheets now scroll: the form
+  inside a sheet wasn't a column, so a long sheet grew past the window and
+  its buttons were cut off. Now the body scrolls between a fixed head and
+  foot, Check-in's and the quick check's own button rows stay at the
+  bottom, and phones size sheets to the visible height. The sign-in panel
+  scrolls from the top: centring had pushed a tall form's top out of
+  reach.
+- **Now's first screen, a game and a sky of your subjects** (11 December,
+  the fifth round). Without scrolling, Now shows the greeting, the next
+  step (its subject's mark, how soon it starts, Start in its colour), the
+  game card, four tiles, then today's plan and the Today card whole. The
+  globe, which the fold used to cut in half, moves to a row of its own
+  below. The "Your world" card is gone. The game card
+  (`model/progress-game.js`, tested) shows your level: points earned only
+  by learning (focus minutes, chapters covered, reviews, results), titles
+  from Spark to Galaxy, never lost. Beside the rings are three quests for
+  the day, each ticked when done; clearing them all, or reaching a new
+  level, makes Pan cheer and stars burst. No streaks, nothing lost by a
+  day away. The level also sits in the bar (`level-chip.js`) as a ring
+  that fills towards the next one, and Glass draws a slow line of the
+  subjects' colours along the bar's edge. The first tile is a study index
+  in candlesticks (`studyCandles`, tested): your last seven days of minutes
+  each day, green when a day beat the one leaving the week, red when it
+  fell, the wick showing the dip. The other tiles each take their own
+  colour. Today's plan reads along a line, each session a card with its
+  mark, the running one lit and past ones dimmed. How you've worked has
+  depth: bevelled cells, glossy fills, today in gold. Now's sky is every
+  subject at once (`setGallery` in `nebula.js`): a nebula or spiral galaxy
+  each in its own colours, around the calendar's nebula, which is also
+  Calendar's own sky now.
+- **Room to think, each look its own, a fuller dashboard** (11 December,
+  the fourth round). Sheets have room and a system (`css/sheets.css`):
+  wider, ruled section labels, labelled fields, a progress bar in
+  Check-in, each question its own block, the chosen answer tinted in the
+  subject's colour instead of a white pill; Papers are cards with a tick.
+  A quick-check question follows the shape of a good past-paper tool: a
+  pip for each question, the question on its own card, lettered answers,
+  and a card that names the answer and says why. Signal and Verse have
+  their own art and sky (`look-art.js`, `css/look-art.css`): in Signal the
+  guardians are white LED dots and Pan is red, over a black dot grid with a
+  slow red scan; in Verse they are inked like a comic, over two torn
+  universes with speed lines. The week's day tiles lay out name, ring and
+  minutes in every look (the minutes had slipped behind the ring and showed
+  as a stray glyph by the date). Now gains four tiles (this week against
+  last, results, your best time of day, subjects touched), "When you study"
+  (a heat map of the last four weeks by weekday and part of day) and
+  "Where the time goes" (a ring by subject), each with one plain line of
+  insight (`dash-cards.js`, `model/dash-stats.js`; no streaks, no ranks).
+  The Today card no longer counts days ("5 of the last 7 days", "today's
+  star is still unlit"): a tally of days is a streak by another name.
+  The Earth looks sharper on every device: the shader sharpens the map it
+  has against its own softer copy and adds a fine grain of ground seen
+  close, and the 2D globe gets crisper colour and an atmosphere, with no
+  bigger download.
+- **Rewarding, and Now as a dashboard** (10 December, the third round:
+  "the app is not rewarding except the globe"). A result gets a word: full
+  marks "Full marks. Nice one, bud.", a low mark "No problem, dude. Let's
+  crack the next one." (`cheer.js`, `model/verdict.js`), as a card after
+  adding a result and inside a quick check's summary; never a telling-off,
+  no counts. Today's plan finished shows a full ring and what the day held,
+  not a line of text. Every button press strikes a little star: a streak
+  of light and a few sparks in the subject's colour (`stars.js`; off under
+  reduced motion). Rings have depth: a gradient arc, a bright cap, a glow
+  when full. The subjects on the Plan card are drawn marks, an atom, a
+  flask, a helix, and so on, in place of cropped faces (`subject-icons.js`).
+  Now is a dashboard: three rings (today, the week, blocks) with Pan beside
+  them saying where the day stands (he left the headline, where he looked
+  stuck on), the day orbit, and "How you've worked", a calendar of the last
+  five weeks whose days fill with their subjects' colours (`work-grid.js`;
+  a picture, no streak). The nebula has more character: bright filaments,
+  dark dust pillars lit at the edges, a few spiked stars, a slow drift and
+  the odd shooting star. The account menu no longer links to Panalo Chat.
+- **A nebula, subject colours and shapes by role** (10 December, the
+  second round: "change the backdrop and the indigo colour", squircles
+  "not that great for some areas", "the characters cutout is too off and
+  the glow is too ai ish"). Violet is gone again (Maths' colour is coral
+  now). Behind the app in Glass is a nebula drawn on the device's GPU
+  (students/js/nebula.js): one of its own for each subject, painted once
+  at the screen's resolution and cross-faded with a slow push when you
+  choose a subject on the Next card or Now's next step points at one;
+  without WebGL the painted wallpaper stays. Colour answers what you do:
+  the main button is white and takes the subject's colour on hover, every
+  button presses in when clicked, and links, rings, the nav underline and
+  the Study ring glide to the chosen subject's colour. Shapes follow
+  their role: scene cards large and rounded, numbers in small square
+  tiles, sessions and subjects as flat rows with a colour edge, tabs and
+  chips as pills, squircles for buttons only. Type follows its role:
+  Oxanium for numbers, times and page titles; Geist for reading and
+  headings (the chapter title is no longer shouted in capitals); Geist
+  Mono for small labels; Instrument Serif for Plan's one quiet line. The
+  Next card shows one guardian at a time, framed like a poster and fading
+  into its scene, with no lightning or coloured halo laid over it; the
+  others are round portraits to choose from.
+- **Orbit, a redesign of Glass inside the app** (10 December: "the
+  chapter dialog should go up right to THIS WEEK", "something is feeling
+  off, redesign the ui"; references from Panalo World, Apple Fitness and
+  the owner's space videos). The owner allowed violet accents for it, an
+  exception to the no-violet rule, and chose a techno display face
+  (Oxanium, self-hosted, SIL OFL) and Fitness-style rings. Plan opens on
+  the Next card with the week beside it: the week, today and the
+  sessions in big numbers, the rest of the week as rings, and the
+  check-in while it is owed; the tabs follow. A subject's readiness is a
+  ring in its colour. Cards are glass squircles with no cut corners; titles
+  are Oxanium, buttons and nav sentence case; the main button is violet.
+  On a phone the Next card comes first, then today's sessions, then the
+  week. Now's next step keeps Start beside it; Study takes the same type.
+  Pan, the asteroid wallpaper, the embers and the guardians stay. Ideas
+  only from Panalo World (its Up next card and week-in-numbers band);
+  nothing in students/ loads from it.
+- **Calmer finish** (10 December: "make study minimalistic", squircle
+  buttons, "a softer less contrast more premium" glow). Study is the ring,
+  what you're working on and Begin; Tasks, Length & sound and Sessions sit
+  behind one quiet row. Buttons, chips and tabs are squircles in every
+  look (a true squircle where the browser can draw one). The ember is a
+  paler amber with a soft lit button; the embers are fewer and dimmer. The
+  rest of the week on Plan is a strip of day tiles: date, a dot per
+  subject, a bar for how full the day is.
+- **Shorter pages** (10 December: "the users only want what they want to
+  see"). Plan is in three tabs (Today, Subjects, Results), one at a time,
+  remembered on the device; each subject is one row that opens on tap.
+  Now leaves out empty panels; World's legend is one line a feature, its
+  explanation on tap. On a phone, Plan went from about 3,700 px to 1,800,
+  World from 3,650 to 2,870 and Now from 2,100 to 1,830.
+- **The original look is back** (as at 58a3b94, 29 Oct): Pan, the small
+  star of molten light with a blue scarf (beside the greeting, asleep by
+  your world, in the setup, the block check, Customize, the Plan hero and
+  the landing's cast), the painted asteroid wallpaper, rising embers and
+  the subject guardians. The ember-accent rework of PR #91 is reverted.
+- **Three looks: Glass, Signal, Verse.** Night and Day are removed; a
+  saved Night or Day opens as Glass.
+- **A calm timetable that adapts** (model/sessions.js). A day is two
+  subject sessions on a school day, three on a day off (four on a crash
+  day; one more in exam season), each 20 to 60 minutes of one subject's
+  tasks back to back, on the quarter hour, ten minutes apart. Subjects
+  rotate across the week, the weakest goes first, session length follows
+  how long the student really focuses, and a day eases towards what they
+  really do when it's far below the plan. No schema change.
+- **Sessions on Now and Plan:** one card per session, its tasks as single
+  lines. Layout adapted from Panalo World's Plan screen
+  (panalo-world/art/parts/plan.body).
+- **Show what you did:** a focus block is logged with proof, by answering
+  a question on what was studied or adding a photo taken during it. The
+  photo stays on the device (IndexedDB), shrunk to 1280 px. Minutes are
+  recorded either way; an unproven session only shows "Add proof".
+- **Kind words after a missed day,** adapted from Panalo World's
+  motivation lines (the LINES object in panalo-world/mockup-3d/adapt.js).
+- **A livelier, smoother background:** the wallpaper drifts slowly, embers
+  rise and now and then a small asteroid passes, by default (still with
+  reduced motion or on a struggling device). The WebGL globe keeps its
+  frame rate on slower devices by drawing fewer pixels instead of fewer
+  frames.
+- **Fixes:** no "45%" readiness before a subject is checked; Plan's
+  subject strip keeps whole names; Plan rows no longer wrap to four lines
+  on a phone.
+
 ## v0.2 — in progress
 
 Panalo Students becomes a second brain: it asks once, plans for the
@@ -13,35 +231,6 @@ AI, runs as "Pan Lite" (our own planner code does the planning; the AI
 only where nothing else can).
 
 **0.2.0 (in progress)**
-- **A new look: cinematic, and calmer to read.** Every page was redone
-  in steps from a design audit; nothing about how the app behaves changed.
-  - **Three typefaces, not twelve:** Geist for reading and the interface,
-    a wide Archivo for headlines, Geist Mono for numbers and times (their
-    digits line up). Signal keeps its dot-matrix face and Verse a narrow
-    cut of the same Archivo. Sentence case instead of capitals, no text
-    under 12px, and grey text that's dark or light enough to read.
-  - **One accent and one set of buttons:** a single warm colour for what
-    you can press and where the keyboard is; subject colours only for
-    subjects. Buttons are filled (the one thing to do), outlined (the
-    other choices) or plain words, all pills, all pressing in the same
-    way. The phone's tab bar has a different icon for each page, and
-    messages no longer cover buttons.
-  - **Now as a bento:** the next block large at the top in its subject's
-    colour, then tiles of different sizes for today's plan, your day's
-    orbit, today, focus, capturing a task and what's due.
-  - **Plan, Study, World and the setup:** Plan's week, subjects and
-    results as tiles and a shelf with one card per subject; Study with the
-    timer at the centre of the page; World with the Earth large and its
-    numbers beside it; the setup's empty half showing the step you're on
-    over an Earth's horizon.
-  - **Motion, calm by default:** tiles arrive one after another, Plan's
-    lines fill as you reach them, a pressed button sinks slightly, and the
-    setup's Earth turns very slowly. Only movement and fading are animated;
-    the landing's shine plays once instead of looping; with reduced motion (the
-    device's setting or the app's) all of it stays still.
-  - **Fixes:** Glass panels now all paint their glass plate (one bad
-    background layer had dropped it everywhere but Now), and the stray
-    word "null" under a study block is gone.
 - **Checks stop re-asking the same questions.** Each topic remembers the
   questions it asked and when; a check asks unseen ones first, then the
   ones asked longest ago, and asks fewer at a time where a topic has few.
