@@ -9,6 +9,8 @@
 dialog.sheet {
   width: min(600px, calc(100vw - 32px));
   max-height: min(90vh, 880px);
+  /* the visible height: on phones, vh counts the space behind the toolbar */
+  max-height: min(90dvh, 880px);
 }
 dialog.sheet.wide {
   width: min(880px, calc(100vw - 40px));
@@ -45,6 +47,28 @@ dialog.sheet.wide {
 .sheet-foot {
   gap: 12px;
   padding: 18px 30px 24px;
+}
+/* The body scrolls, the head and foot stay (the owner, 11 Dec 2026: "the
+   pop ups for filling answer is not scrollable, no enter button is
+   visible"). The dialog is a column, but the form inside it wasn't, so a
+   long sheet grew past the dialog and its foot was cut off unseen. */
+dialog.sheet > .sheet-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: inherit;
+}
+dialog.sheet .sheet-head,
+dialog.sheet .sheet-foot {
+  flex: none;
+}
+dialog.sheet .sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .sheet-foot .btn,
 .ci-foot .btn {
@@ -524,4 +548,26 @@ html[data-look="verse"] .bc-letter {
 html[data-look="verse"] .bc-why {
   border-radius: 3px;
   box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Sheets whose way on sits inside the body (Check-in's Back and Next, the
+   quick check's Done): the row stays at the bottom of the scroll, on the
+   sheet's own colour, so it's in view however long the questions run. */
+dialog.sheet {
+  --sheet-bg: var(--surface);
+}
+html[data-look="glass"] body.in-app dialog.sheet {
+  --sheet-bg: #0b0c13;
+}
+html[data-look="signal"] dialog.sheet {
+  --sheet-bg: var(--surface-2);
+}
+dialog.sheet .sheet-body .ci-foot,
+dialog.sheet .sheet-body .bc-foot {
+  position: sticky;
+  bottom: -26px;
+  z-index: 2;
+  margin-bottom: -26px;
+  padding-bottom: 22px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--sheet-bg) 0%, transparent), var(--sheet-bg) 26%);
 }

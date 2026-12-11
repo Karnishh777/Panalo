@@ -986,6 +986,19 @@ input[type="range"].range {
   justify-content: center;
   transition: opacity 0.5s, transform 0.5s var(--ease-out);
 }
+/* Centred while it fits, scrollable from the top when it doesn't (the
+   owner, 11 Dec 2026: "the logging not scrollable"). justify-content:
+   center pushed the top of a tall form out of reach above the scroll
+   box; two spacers that shrink to nothing do the centring instead. */
+.airlock {
+  justify-content: flex-start;
+}
+.airlock::before,
+.airlock::after {
+  content: "";
+  flex: 1 1 0;
+  min-height: 0;
+}
 .airlock-mark {
   margin-bottom: 32px;
 }

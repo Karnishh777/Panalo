@@ -252,13 +252,16 @@ try {
     await page.waitForSelector(":is(.pl-stage, .pl-hero) #plan-start", { timeout: 10000 });
     check("the plan leads with the next block", await page.isVisible("#plan-start"));
     check("the plan shows today, and other days when asked", (await page.locator(".pl-day").count()) === 1 && (await page.locator(".pl-day-chip").count()) === 6);
+    // The rest of the week is its own tab, beside Results.
+    await page.click("#pl-tab-days");
     await page.click(".pl-day-chip >> nth=1");
     check("…one day at a time", (await page.locator(".pl-day").count()) === 2);
     await page.click("#plan-days-all");
     check("…or the whole week", (await page.locator(".pl-day").count()) === 7 && /Only today/.test(await page.textContent("#plan-days-all")));
     check("each subject is a map of its topics, grey until met", (await page.locator(".pl-subject").count()) === 2 && (await page.locator(".pl-topic:not(.met)").count()) > 10);
-    // The plan in three parts, one at a time (less scrolling): Today first.
-    check("the plan is in three tabs, Today showing", (await page.locator(".pl-tab").count()) === 3 && (await page.getAttribute("#pl-tab-today", "aria-selected")) === "true" && (await page.isVisible(".pl-week")) && !(await page.isVisible(".pl-subjects")));
+    // The plan in four parts, one at a time (less scrolling): Today first.
+    await page.click("#pl-tab-today");
+    check("the plan is in four tabs, Other days last, Today showing", (await page.locator(".pl-tab").count()) === 4 && /Other days/.test(await page.textContent(".pl-tab:last-child")) && (await page.getAttribute("#pl-tab-today", "aria-selected")) === "true" && (await page.isVisible(".pl-week")) && !(await page.isVisible(".pl-subjects")));
     await page.click("#pl-tab-subjects");
     check("…Subjects is one row each, details on tap", (await page.isVisible(".pl-subjects")) && !(await page.isVisible(".pl-week")) && !(await page.isVisible("#pl-subj-phy .pl-topics")));
     await page.click("#pl-subj-phy .pl-subject-toggle");
@@ -354,7 +357,7 @@ try {
     check("the check-in is saved to every topic", phy.length >= chapters && phy.some((t) => Number(t.covered) === 0) && phy.some((t) => Number(t.covered) === 1));
     check("…the exam mark with it", await page.evaluate(() => window.__qa.db.student_results.some((r) => r.title === "Mid-term" && r.subject === "phy" && Number(r.out_of) === 50)));
     check("once every subject is checked in, the card goes", !(await page.isVisible("#plan-checkin")) && /not taught yet/.test(await page.textContent(".pl-subjects")));
-    check("untaught chapters get learn blocks", /Learn/.test(await page.textContent(".pl-week")));
+    check("untaught chapters get learn blocks", await page.evaluate(() => /Learn/.test([...document.querySelectorAll(".pl-day")].map((d) => d.textContent).join(" "))));
     check("a check-in can be redone any time", (await page.locator(".pl-checkin [data-checkin]").count()) === 2);
 
     // ---- Papers: which ones, when; exam-style questions; past-paper marks ----
@@ -434,7 +437,7 @@ try {
     await page.waitForTimeout(400);
     const sunday = await page.evaluate(() => document.querySelector('.pl-day[data-weekday="0"]')?.textContent || "");
     check("the week follows them: Sunday is a day off", /day off/.test(sunday) && /Your changes/.test(await page.textContent("#plan-own")), sunday.slice(0, 80));
-    await page.click("#pl-tab-today");
+    await page.click("#pl-tab-days");
     await page.click(".pl-day:not(.today):not(.off) .pl-more");
     await page.waitForSelector("#blk-skip", { timeout: 5000 }).catch(() => {});
     check("a block can be skipped or pulled into today", (await page.isVisible("#blk-skip")) && (await page.isVisible("#blk-today")));

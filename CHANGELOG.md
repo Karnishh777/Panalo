@@ -10,6 +10,22 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **One grid on Now, Other days beside Results, sheets that scroll**
+  (11 December, the sixth round). Now's first screen (head, game card,
+  four tiles) sits on one four-column grid: the head ends where Results
+  ends, the game card spans Best time and Subjects, and the plan and Today
+  below sit on the same columns. Together they fill the window, larger,
+  so today's plan starts just below the fold rather than peeking in. Pan
+  has a row along the bottom of the game card. Card links are small pills
+  with a chevron rather than underlines, and "Set today's one thing" is a
+  field to tap. Plan's rest of the week moved from the side card to a
+  fourth tab, Other days, beside Results. Sheets now scroll: the form
+  inside a sheet wasn't a column, so a long sheet grew past the window and
+  its buttons were cut off. Now the body scrolls between a fixed head and
+  foot, Check-in's and the quick check's own button rows stay at the
+  bottom, and phones size sheets to the visible height. The sign-in panel
+  scrolls from the top: centring had pushed a tall form's top out of
+  reach.
 - **Now's first screen, a game and a sky of your subjects** (11 December,
   the fifth round). Without scrolling, Now shows the greeting, the next
   step (its subject's mark, how soon it starts, Start in its colour), the

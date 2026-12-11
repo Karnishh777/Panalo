@@ -829,3 +829,220 @@ html[data-look="glass"] body.in-app .dk-tile::after {
 .dk-subjects .dk-value {
   color: color-mix(in srgb, var(--tile) 55%, var(--text));
 }
+
+/* ---- The first screen as one composition (the owner, 11 Dec 2026: "the
+   now page should be like this: enlarge these things ... align everything
+   like an Apple product"). Head, game and tiles share one four-column
+   grid, so the head ends exactly where Results ends and the game card
+   spans Best time and Subjects. Together they fill the window; today's
+   plan starts just below the fold rather than peeking in. */
+@media (min-width: 1100px) {
+  html[data-look="glass"] body.in-app .now {
+    --fold: calc(100svh - var(--bar-h, 64px) - 110px);
+    --cols: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr));
+    --gap: 20px;
+  }
+  html[data-look="glass"] body.in-app .now-top {
+    grid-template-columns: var(--cols);
+    gap: var(--gap);
+    min-height: max(360px, calc(var(--fold) * 0.58));
+  }
+  html[data-look="glass"] body.in-app .now-top .now-head {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  html[data-look="glass"] body.in-app .now-top .now-pulse {
+    grid-column: span 2;
+    align-self: stretch;
+    margin: 0;
+  }
+  html[data-look="glass"] body.in-app .now-kpis {
+    margin-top: var(--gap);
+  }
+  html[data-look="glass"] body.in-app .now-kpis .dk-strip {
+    grid-template-columns: var(--cols);
+    gap: var(--gap);
+  }
+  html[data-look="glass"] body.in-app .now-kpis .dk-tile {
+    min-height: max(210px, calc(var(--fold) * 0.42 - var(--gap)));
+    padding: 22px 24px 20px;
+  }
+  html[data-look="glass"] body.in-app .now-log {
+    margin-top: 72px;
+  }
+}
+/* Bigger, quieter type and charts that fill their tiles. */
+html[data-look="glass"] body.in-app .now-head h1 {
+  font-size: clamp(36px, 4.3vw, 62px);
+  line-height: 1.02;
+}
+html[data-look="glass"] body.in-app .now-head .s-sub {
+  font-size: 16px;
+}
+html[data-look="glass"] body.in-app .now-step.plan-step {
+  max-width: none;
+  padding: 22px 24px;
+}
+html[data-look="glass"] body.in-app .now-step .step-subj {
+  font-size: clamp(20px, 1.7vw, 26px);
+}
+.now-step .step-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+}
+html[data-look="glass"] body.in-app .now-kpis .dk-value {
+  font-size: clamp(28px, 2.5vw, 38px);
+}
+html[data-look="glass"] body.in-app .dk-index {
+  grid-template-rows: auto minmax(90px, 1fr) auto;
+}
+html[data-look="glass"] body.in-app .dk-index .dk-candles {
+  height: 100%;
+  min-height: 90px;
+}
+html[data-look="glass"] body.in-app .now-kpis .dk-spark {
+  height: 56px;
+  align-self: end;
+}
+html[data-look="glass"] body.in-app .now-pulse .pulse-rings {
+  width: 150px;
+  height: 150px;
+}
+html[data-look="glass"] body.in-app .now-pulse .pulse-rings .rg {
+  scale: 1;
+}
+html[data-look="glass"] body.in-app .quests li {
+  padding: 9px 12px;
+  font-size: 14.5px;
+}
+html[data-look="glass"] body.in-app .lv-badge {
+  width: 52px;
+  height: 52px;
+  font-size: 21px;
+}
+html[data-look="glass"] body.in-app .lv-line {
+  font-size: 16px;
+}
+@media (min-width: 1100px) {
+  html[data-look="glass"] body.in-app .now-pulse .pulse-pan-img {
+    width: 92px;
+  }
+  html[data-look="glass"] body.in-app .now-pulse .pulse-pan {
+    max-width: 150px;
+  }
+}
+
+/* Links on Now's cards as small pills with a chevron, not underlines. */
+.now .panel-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.now .panel-head a::after {
+  content: "›";
+  font-size: 15px;
+  line-height: 1;
+}
+.now .panel-head a:hover {
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+  color: var(--text);
+}
+/* Today's one thing: a field to tap, not an underlined italic line. */
+html:not([data-look="verse"]) .now .intention-set {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px dashed color-mix(in srgb, var(--text) 24%, transparent);
+  border-radius: 14px;
+  color: var(--text-2);
+  font: 500 15px/1.3 var(--f-body);
+  text-align: left;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+html:not([data-look="verse"]) .now .intention-set::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sky, #7fd6c2) 22%, transparent);
+  color: var(--sky, #7fd6c2);
+  font-weight: 700;
+}
+html:not([data-look="verse"]) .now .intention-set:hover {
+  border-color: color-mix(in srgb, var(--sky, #7fd6c2) 55%, transparent);
+  background: color-mix(in srgb, var(--sky, #7fd6c2) 6%, transparent);
+  color: var(--text);
+}
+
+/* The game card in three rows on wide screens, where it's two tiles wide:
+   the level, then rings and quests, then Pan and what they say, side by
+   side along the bottom. Nothing crowds the quests. */
+@media (min-width: 1100px) {
+  html[data-look="glass"] body.in-app .now-top .now-pulse {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    align-content: space-between;
+    gap: 18px;
+    padding: 24px 26px;
+  }
+  html[data-look="glass"] body.in-app .now-pulse .pulse-main {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 26px;
+  }
+  html[data-look="glass"] body.in-app .now-top .now-pulse .pulse-pan {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-self: stretch;
+    gap: 14px;
+    max-width: none;
+    padding-top: 14px;
+    border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+    text-align: left;
+  }
+  html[data-look="glass"] body.in-app .now-pulse .pulse-pan-img {
+    width: 54px;
+    flex: none;
+  }
+  html[data-look="glass"] body.in-app .now-pulse .pulse-say {
+    flex: 1;
+    font-size: 13.5px;
+  }
+  html[data-look="glass"] body.in-app .now-pulse .pulse-say::before {
+    top: 50%;
+    left: -6px;
+    border-top: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transform: translateY(-50%) rotate(45deg);
+  }
+}
+
+/* The plan and Today on the tiles' four columns: the plan under the index
+   and Results, Today under Best time and Subjects. */
+@media (min-width: 1100px) {
+  html[data-look="glass"] body.in-app .now-log {
+    grid-template-columns: var(--cols);
+    gap: var(--gap);
+  }
+  html[data-look="glass"] body.in-app .now-log > .panel {
+    grid-column: span 2;
+  }
+}

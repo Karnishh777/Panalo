@@ -438,7 +438,7 @@ html[data-look="glass"] body.in-app .pl-stat small {
   margin: 0 0 8px;
   color: var(--text-3);
 }
-.pl-side-card .pl-day-chips {
+.pl-strip .pl-day-chips {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 2px;
   margin: 0;
@@ -446,7 +446,7 @@ html[data-look="glass"] body.in-app .pl-stat small {
 /* The tile is name, ring, minutes in every look. The old four-row grid
    (name, dots, bar, minutes) squeezed the minutes in behind the ring, and
    Signal and Verse showed them as a stray glyph beside the date. */
-.pl-side-card .pl-day-chip {
+.pl-strip .pl-day-chip {
   grid-template-rows: none;
   justify-items: center;
   gap: 6px;
@@ -454,7 +454,7 @@ html[data-look="glass"] body.in-app .pl-stat small {
   padding: 8px 2px;
   text-align: center;
 }
-html[data-look="glass"] body.in-app .pl-side-card .pl-day-chip {
+html[data-look="glass"] body.in-app .pl-strip .pl-day-chip {
   display: grid;
   grid-template-rows: none;
   justify-items: center;
@@ -468,13 +468,13 @@ html[data-look="glass"] body.in-app .pl-side-card .pl-day-chip {
   text-align: center;
   transition: background-color 0.25s ease, transform 0.12s ease;
 }
-.pl-side-card .pl-day-chip:hover {
+.pl-strip .pl-day-chip:hover {
   background: rgba(255, 255, 255, 0.05);
 }
-.pl-side-card .pl-day-chip:active {
+.pl-strip .pl-day-chip:active {
   transform: scale(0.95);
 }
-.pl-side-card .pl-day-chip[aria-pressed="true"] {
+.pl-strip .pl-day-chip[aria-pressed="true"] {
   background: rgba(255, 255, 255, 0.09);
 }
 .pl-tile-date {
@@ -482,16 +482,16 @@ html[data-look="glass"] body.in-app .pl-side-card .pl-day-chip {
   font-size: 14px;
   color: #fff;
 }
-.pl-side-card .pl-tile-name {
+.pl-strip .pl-tile-name {
   font: 500 11px var(--f-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.pl-side-card .pl-tile-min {
+.pl-strip .pl-tile-min {
   font-size: 11.5px;
   white-space: nowrap;
 }
-.pl-side-card .pl-day-all {
+.pl-strip .pl-day-all {
   justify-self: center;
 }
 /* The check-in, while it's owed. */

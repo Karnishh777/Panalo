@@ -277,13 +277,19 @@ function dayTile(d, k, most) {
   ];
 }
 
+// Today's card on the Today tab; the rest of the week on its own tab,
+// beside Results (the owner, 11 Dec 2026): the days as rings, and the
+// days chosen from them as cards below.
 function week(plan) {
   const shown = shownDays();
   const list = el("ol", { class: "pl-days" });
+  const others = el("ol", { class: "pl-days pl-days-others" });
   const chips = el("div", { class: "pl-day-chips", role: "group", "aria-label": "Show other days" });
   const most = Math.max(1, ...plan.slice(1).map((d) => d.minutes || 0));
   const draw = () => {
-    list.replaceChildren(...plan.map((d, i) => (i === 0 || shown.has(d.weekday) ? dayCard(d, i) : null)).filter(Boolean));
+    list.replaceChildren(dayCard(plan[0], 0));
+    others.replaceChildren(...plan.map((d, i) => (i > 0 && shown.has(d.weekday) ? dayCard(d, i) : null)).filter(Boolean));
+    others.hidden = !others.children.length;
     const all = plan.slice(1).every((d) => shown.has(d.weekday));
     chips.replaceChildren(
       ...plan.slice(1).map((d, k) =>
@@ -298,7 +304,6 @@ function week(plan) {
             else shown.add(d.weekday);
             keepShown(shown);
             draw();
-            if (shown.has(d.weekday)) pickTab?.("today");
           },
         }, dayTile(d, k, most))
       ),
@@ -312,7 +317,6 @@ function week(plan) {
           else plan.slice(1).forEach((d) => shown.add(d.weekday));
           keepShown(shown);
           draw();
-          if (!all) pickTab?.("today");
         },
       })
     );
@@ -320,14 +324,17 @@ function week(plan) {
   draw();
   return {
     list: el("section", { class: "pl-week", "aria-labelledby": "pl-week-h" }, [el("h2", { id: "pl-week-h", class: "sr-only", text: "Today" }), list]),
-    strip: el("div", { class: "pl-strip" }, [el("h2", { class: "pl-side-h", text: "The rest of the week" }), chips]),
+    days: el("section", { class: "pl-otherdays", "aria-labelledby": "pl-others-h" }, [
+      el("div", { class: "pl-strip" }, [el("h2", { id: "pl-others-h", class: "pl-side-h", text: "The rest of the week" }), el("p", { class: "faint small pl-strip-lead", text: "Tap a day to see its sessions." }), chips]),
+      others,
+    ]),
   };
 }
 
 // Beside the Next card: the week in numbers, the rest of the week as
 // rings, and the check-in while it's owed. Fills the space beside the
 // card rather than leaving it empty.
-function weekCard(plan, total, strip) {
+function weekCard(plan, total) {
   const today = plan[0];
   const sessions = today?.sessions?.length || 0;
   const stat = (n, label) => el("div", { class: "pl-stat" }, [el("b", { class: "num", text: n }), el("small", { class: "faint", text: label })]);
@@ -337,7 +344,6 @@ function weekCard(plan, total, strip) {
       stat(today?.off ? "Off" : compact(today?.minutes || 0), "today"),
       stat(String(sessions), sessions === 1 ? "session today" : "sessions today"),
     ]),
-    strip,
     checkInCard(),
   ]);
 }
@@ -594,24 +600,26 @@ function render() {
       el("div", { class: "pl-top" }, [summary, custom]),
       shortSleep ? el("p", { class: "pl-note", text: "Your bedtime leaves under 8 hours of sleep, so your plan stops 8 hours before you wake. Teenagers need 8 to 10." }) : null,
       store.progressMissing ? el("p", { class: "pl-note", text: "This Panalo can't save progress yet (supabase-phase30.sql). The plan shows, but checks won't be kept." }) : null,
-      el("div", { class: "pl-lead" }, [hero(plan), weekCard(plan, total, wk.strip)]),
+      el("div", { class: "pl-lead" }, [hero(plan), weekCard(plan, total)]),
       ...tabbed({
         today: [wk.list],
         subjects: [subjects(now)],
         results: [results()],
+        days: [wk.days],
       }),
     ].filter(Boolean)
   );
 }
 
-// The plan in three parts, one at a time, so a phone isn't four screens
-// long: Today (what's next and today's sessions, other days on tap),
-// Subjects and Results. The part chosen stays chosen on this device.
+// The plan in four parts, one at a time, so a phone isn't four screens
+// long: Today (what's next and today's sessions), Subjects, Results and
+// Other days (the rest of the week). The part chosen stays chosen on this device.
 const TAB_KEY = "panalo.plan.tab";
 const TABS = [
   ["today", "Today"],
   ["subjects", "Subjects"],
   ["results", "Results"],
+  ["days", "Other days"],
 ];
 function tabNow() {
   try {
@@ -621,8 +629,6 @@ function tabNow() {
     return "today";
   }
 }
-// The tab picker of the page as drawn, for the week strip's days.
-let pickTab = null;
 function tabbed(parts) {
   const current = tabNow();
   const panels = TABS.map(([id]) => el("div", { class: "pl-panel", id: `pl-panel-${id}`, role: "tabpanel", "aria-labelledby": `pl-tab-${id}`, hidden: id === current ? null : "" }, parts[id].filter(Boolean)));
@@ -653,7 +659,6 @@ function tabbed(parts) {
     e.preventDefault();
     pick(TABS[(k + step + TABS.length) % TABS.length][0], true);
   });
-  pickTab = pick;
   return [bar, ...panels];
 }
 
