@@ -7,7 +7,7 @@
 //
 // Quick checks and reviews are only questions, so they open here directly;
 // learn and practice blocks come here when their focus block ends.
-import { el, openSheet, reportError, showToast } from "./ui.js";
+import { el, openSheet, reportError, showToast, fill } from "./ui.js";
 import { reducedMotion } from "./motion.js";
 import { store, api } from "./store.js";
 import * as L from "./model/learner.js";
@@ -232,7 +232,7 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone, n
     const good = answers.length ? right / answers.length >= 0.67 : (rating || 3) >= 3 || t.covered >= 1;
     // The kind word for the score, the same as for a result (cheer.js).
     const said = answers.length ? verdict(right / answers.length) : null;
-    stage.replaceChildren(
+    fill(stage,
       panArt(said ? said.pose : good ? "cheer" : "think", { cls: `bc-pan${good ? " cheer" : ""}`, size: 130, decorative: false }),
       said ? el("p", { class: `bc-verdict band-${said.band}`, text: said.title }) : null,
       ...lead,

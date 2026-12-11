@@ -6,6 +6,16 @@ import { el, showToast as pageToast } from "../../src/util.js";
 
 export { el };
 
+/**
+ * Replace a node's children, leaving out null, undefined and false: the
+ * native replaceChildren writes a null as the text "null".
+ * @param {Element} node
+ * @param {...(Node|string|null|undefined|false)} kids
+ */
+export function fill(node, ...kids) {
+  node.replaceChildren(...kids.filter((k) => k != null && k !== false));
+}
+
 // Messages must be seen where the person is looking. A modal sheet puts
 // the rest of the page under a backdrop and makes it inert, so a toast in
 // the page would be dimmed and skipped by screen readers. While a sheet is

@@ -8,7 +8,7 @@
 // The timer is timestamps, not ticks (model/focus-timer.js): it survives a
 // reload, a closed lid and navigating away. Finished blocks are recorded as
 // focus sessions -- the thing that grows the land on your world.
-import { el, showToast, getPrefs, setPrefs, reportError, shortDate, openSheet, field } from "../ui.js";
+import { el, showToast, getPrefs, setPrefs, reportError, shortDate, openSheet, field, fill } from "../ui.js";
 import { store, on, api } from "../store.js";
 import * as T from "../model/focus-timer.js";
 import { loadTimer, saveTimer, onTimer, settleTimer, recordSession } from "../timer-state.js";
@@ -154,7 +154,7 @@ function renderBlock() {
   blockEl.hidden = !b;
   if (!b) return blockEl.replaceChildren();
   blockEl.style.setProperty("--subj", colourOf(b.subject));
-  blockEl.replaceChildren(
+  fill(blockEl,
     el("span", { class: "sb-kind", text: KINDS[b.kind]?.label || "" }),
     el("b", { text: [chapterOf(b.topic), topicName(b.subject, b.topic)].filter(Boolean).join(" ") }),
     el("span", { class: "faint", text: KINDS[b.kind]?.verb || "" }),
@@ -248,7 +248,7 @@ async function finishOnce() {
     const p = planStep();
     const more = p && p.done < p.total;
     const allDone = p && p.done >= p.total;
-    noticeEl.replaceChildren(
+    fill(noticeEl,
       el("p", { class: "study-notice-text" }, [
         el("b", { text: `${formatMinutes(Math.round(was.plannedMs / 60000))} of focus — added to your world.` }),
         p ? ` Block ${p.done} of ${p.total}.` : "",
