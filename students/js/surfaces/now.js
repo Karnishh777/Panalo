@@ -18,10 +18,11 @@ import { activeDays } from "../model/world-model.js";
 import { todayEntry, rhythm, rhythmLine, dayPart, MOODS } from "../model/daily.js";
 import { openCheckin, openIntention } from "../checkin.js";
 import { parseQuickAdd } from "../model/quick-add.js";
-import { hasPlan, currentPlan, loadBanks, banksReady, colourOf, focusedToday, worldInput, profile, nameOf } from "../planner.js";
+import { hasPlan, currentPlan, loadBanks, banksReady, colourOf, focusedToday, worldInput, profile, nameOf, planEvents } from "../planner.js";
 import { weekCapacity } from "../model/capacity.js";
 import { ring } from "../rings.js";
-import { workGrid } from "../work-grid.js";
+import { monthGlance } from "../month-glance.js";
+import { dayKey } from "../model/work-days.js";
 import { kpiStrip, heatPanel, sharePanel } from "../dash-cards.js";
 import { nextBlock, blockTitle, blockSub, blockTask } from "../model/plan.js";
 import { startBlock } from "../block-check.js";
@@ -349,11 +350,25 @@ function subjectList() {
   return hasPlan() ? profile().subjects.map((x) => ({ name: nameOf(x.id), colour: colourOf(x.id) })) : [];
 }
 
+// What the plan has ahead, and exams, by day, for the month on Now.
+function aheadByDay(now) {
+  const planned = new Map();
+  const exams = new Map();
+  if (hasPlan() && banksReady()) {
+    for (const d of currentPlan({ now, days: 14 })) if (d.minutes) planned.set(dayKey(new Date(d.date + DAY / 2)), d.minutes);
+  }
+  for (const c of countdowns([...store.events, ...planEvents(now).filter((e) => e.kind === "exam")], now, 40)) {
+    const k = dayKey(c.at);
+    exams.set(k, exams.has(k) ? `${exams.get(k)}, ${c.title}` : c.title);
+  }
+  return { planned, exams };
+}
+
 function workPanel(now) {
   const subjects = subjectList();
   return [
-    el("div", { class: "panel-head" }, [el("h2", { text: "How you've worked" }), el("a", { href: "#/calendar", text: "Calendar" })]),
-    workGrid({ sessions: store.sessions, subjects, now }),
+    el("div", { class: "panel-head" }, [el("h2", { text: "Your month" }), el("a", { href: "#/calendar", text: "Calendar" })]),
+    monthGlance({ sessions: store.sessions, subjects, now, ...aheadByDay(now) }),
   ];
 }
 
@@ -446,7 +461,7 @@ export function mount(section, ctx) {
   orbitSlot = el("a", { class: "orbit-wrap", href: "#/world", "aria-label": "Your day and your world" }, [globeCanvas]);
   logEl = el("div", { class: "now-log" });
   pulseEl = el("section", { class: "now-pulse panel", "aria-label": "Today at a glance" });
-  workEl = el("section", { class: "now-work panel tone-focus", "aria-label": "How you've worked" });
+  workEl = el("section", { class: "now-work panel tone-focus", "aria-label": "Your month" });
   kpiEl = el("section", { class: "now-kpis", "aria-label": "Your study at a glance" });
   heatEl = el("section", { class: "now-heat panel", "aria-label": "When you study" });
   shareEl = el("section", { class: "now-share panel", "aria-label": "Where the time goes" });

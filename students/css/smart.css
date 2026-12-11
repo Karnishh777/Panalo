@@ -39,3 +39,133 @@
 .month-dots i.plan {
   opacity: 0.7;
 }
+
+/* ---- Now's month ------------------------------------------------------------ */
+
+.mg {
+  display: grid;
+  gap: 8px;
+}
+.mg-heads,
+.mg-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.mg-heads span {
+  padding: 0 8px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.mg-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mg-day {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 56px;
+  padding: 6px 7px 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mg-date {
+  justify-self: start;
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.mg-day.ahead .mg-date {
+  color: var(--text-3);
+}
+.mg-day.today .mg-date {
+  background: var(--text);
+  color: var(--bg, #05060c);
+  font-weight: 700;
+}
+.mg-day.today {
+  background: rgba(255, 255, 255, 0.035);
+}
+.mg-exam {
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffc47a;
+  transform: rotate(45deg);
+}
+.mg-line,
+.mg-plan {
+  grid-row: 3;
+  align-self: end;
+  display: flex;
+  width: calc(var(--w) * 100%);
+  min-width: 10px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.mg-line i {
+  flex: var(--p) 0 0;
+  background: var(--c);
+}
+.mg-plan {
+  height: 0;
+  border-top: 2px dashed rgba(255, 255, 255, 0.32);
+  border-radius: 0;
+}
+.mg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.mg-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mg-key i {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.mg-key.planned i {
+  height: 0;
+  border-top: 2px dashed rgba(255, 255, 255, 0.4);
+  background: none;
+}
+.mg-key.exam i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffc47a;
+  transform: rotate(45deg);
+}
+@media (max-width: 599px) {
+  .mg-day {
+    min-height: 48px;
+    padding: 5px 4px 6px;
+  }
+  .mg-heads span {
+    padding: 0 4px 6px;
+    font-size: 10px;
+  }
+}

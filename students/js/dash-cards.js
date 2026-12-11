@@ -163,7 +163,15 @@ export function heatPanel({ sessions, now }) {
       cells.push(el("span", { class: `hm-cell${m ? " lit" : ""}`, style: `--v:${level.toFixed(3)}`, title: `${WEEKDAYS[d]} ${BANDS[b].label.toLowerCase()}: ${formatMinutes(m)}` }));
     });
   });
-  const split = el("div", { class: "hm-split" }, BANDS.map((b, i) => (h.byBand[i] ? el("span", { style: `flex:${h.byBand[i]}`, class: h.best.id === b.id ? "best" : "" }, [el("b", { class: "num", text: pct(h.byBand[i] / h.total) }), el("small", { text: b.label })]) : null)).filter(Boolean));
+  // A slice too thin for its words keeps them in its title: labels on a
+  // sliver of 1% sat on top of the next one's.
+  const LABEL_SHARE = 0.14;
+  const split = el("div", { class: "hm-split" }, BANDS.map((b, i) => {
+    if (!h.byBand[i]) return null;
+    const part = h.byBand[i] / h.total;
+    const words = [el("b", { class: "num", text: pct(part) }), el("small", { text: b.label })];
+    return el("span", { style: `flex:${h.byBand[i]}`, class: h.best.id === b.id ? "best" : "", title: `${b.label}: ${pct(part)}` }, part >= LABEL_SHARE ? words : []);
+  }).filter(Boolean));
   return [
     head,
     el("div", { class: "hm-grid", role: "img", "aria-label": `Most of your focus lands in the ${h.best.label.toLowerCase()}, ${BAND_HOURS[h.best.id]}.` }, cells),
