@@ -501,8 +501,9 @@ function bankRow(id, now) {
   const c = bankCounts(id, now);
   if (!c.total) return null;
   const due = c.book.due ? ` · ${c.book.due} to retry` : "";
-  return el("div", { class: "pl-papers" }, [
-    el("p", { class: "small pl-papers-line", text: `${c.done} of ${c.total} questions tried · ${c.solved + c.strong} strong or solved${due}` }),
+  // Its own line class: .pl-papers-line is the papers' (and QA reads it).
+  return el("div", { class: "pl-papers pl-bank" }, [
+    el("p", { class: "small pl-bank-line", text: `${c.done} of ${c.total} questions tried · ${c.solved + c.strong} strong or solved${due}` }),
     el("div", { class: "pl-papers-acts" }, [el("button", { type: "button", class: "link-btn", "data-bank": id, text: "Question bank", onClick: () => openQuestionBank(id) })]),
   ]);
 }
