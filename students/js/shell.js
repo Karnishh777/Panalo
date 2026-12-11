@@ -476,6 +476,8 @@ export async function enterShell({ firstTime = false } = {}) {
     settle();
     settleTimerId = setInterval(settle, 20000);
     warmSurfaces();
+    const ver = document.getElementById("app-version");
+    if (ver) ver.textContent = `Students v${VERSION}`;
   }
   // Changing the hash routes (hashchange); only route by hand when it
   // doesn't change, or the surface would be shown twice.
