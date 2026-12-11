@@ -16,12 +16,18 @@ export function installLevelChip() {
   const right = document.querySelector(".bar .bar-right");
   if (!right || right.querySelector(".bar-level")) return;
   const chip = el("a", { class: "bar-level", href: "#/now" });
+  const level = el("span", { class: "bar-level-main" });
+  chip.append(level);
+  // The clock sits in the same pill (11 Dec 2026: the level and the time
+  // were two loose pieces). shell.js still ticks it by its id.
+  const clock = document.getElementById("bar-clock");
+  if (clock) chip.append(el("i", { class: "bar-level-sep", "aria-hidden": "true" }), clock);
   right.prepend(chip);
   const draw = () => {
     const lv = levelOf(points({ sessions: store.sessions, topics: store.topics, results: store.results }));
     chip.setAttribute("aria-label", `Level ${lv.level}, ${lv.title}: ${lv.need} points to the next level`);
     chip.title = `Level ${lv.level} · ${lv.title} · ${lv.points} pts`;
-    chip.replaceChildren(
+    level.replaceChildren(
       ring({ value: lv.fraction, colour: "#ffc47a", size: SIZE, stroke: STROKE, inner: el("b", { class: "num", text: String(lv.level) }) }),
       el("span", { class: "bar-level-name", text: lv.title })
     );

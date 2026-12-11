@@ -30,7 +30,7 @@
 // fails, createGlobe() falls back to the 2D renderer.
 import { reducedMotion, animationLoop, lively as livelyEffects } from "./motion.js";
 import { surfaceFor, paint, thresholdFor, TW, TH } from "./world-surface.js";
-import { getLight, onLight, lightVector } from "./world-light.js";
+import { getLight, onLight, lightVector, PRESETS } from "./world-light.js";
 import { deviceTier } from "./device-tier.js";
 import { loadEarthCore, loadEarthExtras, earthLevels, earthSizeFor, FIRST_SIZE } from "./earth.js";
 
@@ -1175,6 +1175,16 @@ export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, 
   let lighting = getLight();
   let light = lightVector(lighting);
   let lightOverride = false; // a film directing its own sun
+  // The legend's preview of a night feature (aurora, city lights...) turns
+  // the sun behind the world for a moment: 0 is the saved light, 1 night.
+  let nightPeek = 0;
+  const shownLight = () => {
+    if (!nightPeek) return light;
+    const night = lightVector({ ...lighting, mode: "night", ...PRESETS.night });
+    const v = light.map((x, i) => x + (night[i] - x) * nightPeek);
+    const l = Math.hypot(...v) || 1;
+    return v.map((x) => x / l);
+  };
   let framing = null; // { x, y, r }: a camera's framing, CSS px
   let skyOn = {}; // { stars, par, warp, warpAt }
   const offLight = onLight((l) => {
@@ -1383,7 +1393,7 @@ export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, 
     gl.uniform1f(u.uGlow, layers.glow);
     // Rest lays moonlight on the night side.
     gl.uniform1f(u.uNight, lighting.night + (1 - lighting.night) * 0.5 * (layers.moonlight || 0));
-    gl.uniform3fv(u.uLight, light);
+    gl.uniform3fv(u.uLight, shownLight());
     gl.uniform3fv(u.uRingN, rot(ringBase, "x", pitchNow));
     moonUniforms(t);
     // The relief lives in slot 6, which the glow passes borrow for the
@@ -1577,6 +1587,11 @@ export function createGlobeGL(canvas, { seed, tilt = 0.38, interactive = false, 
     /** For a film: advance and draw one frame now (manual mode). */
     frame(t, dtMs) {
       advance(t, dtMs / 1000);
+    },
+    /** The legend's preview: 0..1 of the way to night, drawn now. */
+    setNightPeek(k) {
+      nightPeek = Math.max(0, Math.min(1, Number(k) || 0));
+      draw(performance.now());
     },
     /** For a film: aim the sun directly, ignoring the saved choice. */
     setSun(vec, night = lighting.night) {

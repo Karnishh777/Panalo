@@ -11,6 +11,8 @@ import { dayOrbit } from "../dayorbit.js";
 import { occurrencesOnDay, occurrencesBetween, tasksAsDeadlines, EVENT_KINDS, countdowns } from "../model/timeline.js";
 import { parseQuickAdd } from "../model/quick-add.js";
 import { toIcs } from "../model/ics.js";
+import { planEvents, loadBanks, hasPlan } from "../planner.js";
+import { blockTitle, blockTask } from "../model/plan.js";
 import { startOfDay, startOfWeek, addDays, clockTime, sameDay, formatMinutes, DAY, HOUR, isClock12, hourLabel } from "../model/time.js";
 
 let root;
@@ -22,8 +24,21 @@ let countEl;
 let unsubs = [];
 let navigate;
 
+// The calendar's entries: your own, tasks with a due date, and the plan's
+// study sessions and paper dates (model/plan-events.js), worked out once a
+// draw.
+let cached = null;
 function events() {
-  return [...store.events, ...tasksAsDeadlines(store.tasks)];
+  cached ??= [...store.events, ...tasksAsDeadlines(store.tasks), ...planEvents()];
+  return cached;
+}
+
+// Where an entry leads: a task to Study, the plan's own to Plan, yours to
+// its editor.
+function pick(ev) {
+  if (ev._task) return navigate("study");
+  if (ev._plan || ev._paper) return navigate("plan");
+  return openEvent(ev);
 }
 
 function tone(kind) {
@@ -38,9 +53,10 @@ function occLine(o, { showDay = false } = {}) {
     { class: `agenda-item ${tone(ev.kind)}` },
     [
       el("span", { class: "agenda-time num", text: showDay ? `${o.start.toLocaleDateString(undefined, { weekday: "short" })} ${time}` : time }),
-      el("button", { type: "button", class: "agenda-body", onClick: () => (ev._task ? navigate("study") : openEvent(ev)) }, [
+      el("button", { type: "button", class: `agenda-body${ev._plan ? " from-plan" : ""}`, onClick: () => pick(ev) }, [
         el("b", { text: ev.title }),
-        el("span", { class: "muted" }, [el("span", { class: "tag", text: EVENT_KINDS[ev.kind]?.label }), ev.repeat_weekly ? " · every week" : "", ev.location ? ` · ${ev.location}` : "", ev._task ? " · from your tasks" : ""]),
+        el("span", { class: "muted" }, [el("span", { class: "tag", text: ev._plan ? "Plan" : EVENT_KINDS[ev.kind]?.label }), ev.repeat_weekly ? " · every week" : "", ev.location ? ` · ${ev.location}` : "", ev._task ? " · from your tasks" : "", ev._paper ? " · from your papers" : ""]),
+        ev._plan ? el("ul", { class: "agenda-blocks" }, ev._plan.blocks.map((b) => el("li", { text: [blockTitle(b), blockTask(b), `${b.minutes} min`].filter(Boolean).join(" · ") }))) : null,
       ]),
     ]
   );
@@ -53,14 +69,14 @@ function renderDay() {
   const focused = focus.reduce((n, s) => n + s.focused_minutes, 0);
   bodyEl.replaceChildren(
     el("div", { class: "cal-day" }, [
-      el("div", { class: "cal-orbit" }, [dayOrbit({ day, events: events(), sessions: store.sessions, tasks: store.tasks, onPick: (o) => (o.event._task ? navigate("study") : openEvent(o.event)) })]),
+      el("div", { class: "cal-orbit" }, [dayOrbit({ day, events: events(), sessions: store.sessions, tasks: store.tasks, onPick: (o) => pick(o.event) })]),
       el("div", { class: "cal-agenda" }, [
         el("section", { class: "panel tone-time" }, [
           el("div", { class: "panel-head" }, [el("h2", { text: sameDay(day, Date.now()) ? "Today" : day.toLocaleDateString(undefined, { weekday: "long" }) }), el("button", { type: "button", class: "link-btn", text: "Add", onClick: () => openEvent(null) })]),
           occ.length
             ? el("ul", { class: "agenda" }, occ.map((o) => occLine(o)))
             : el("div", { class: "cal-empty" }, [
-                el("p", { class: "cal-empty-lead", text: "No classes or events on this day yet. Your study blocks are on the Plan; add classes, tests and plans here." }),
+                el("p", { class: "cal-empty-lead", text: hasPlan() ? "Nothing planned on this day: a rest from the plan. Add classes, tests and plans here." : "No classes or events on this day yet. Add classes, tests and plans here; once you have a plan, its study sessions appear here too." }),
                 el("div", { class: "quick-add" }, Object.entries(EVENT_KINDS).map(([k, v]) =>
                   el("button", { type: "button", class: `quick-chip tone-${v.tone}`, onClick: () => openEvent(null, k) }, [el("i", { "aria-hidden": "true" }), el("span", { text: v.label })]))),
                 el("p", { class: "faint", text: "Classes can repeat every week — add your timetable once and it fills every orbit." }),
@@ -102,7 +118,7 @@ function renderWeek() {
         const top = ((o.start.getHours() + o.start.getMinutes() / 60 - first) / hours) * 100;
         const h = Math.max(((o.end - o.start) / HOUR / hours) * 100, 3.2);
         lane.append(
-          el("button", { type: "button", class: `week-ev ${tone(o.event.kind)}${o.event.kind === "deadline" ? " point" : ""}`, style: `top:${top}%;height:${h}%`, title: `${o.event.title} · ${clockTime(o.start)}`, onClick: () => (o.event._task ? navigate("study") : openEvent(o.event)) }, [el("b", { text: o.event.title }), el("span", { text: clockTime(o.start) })])
+          el("button", { type: "button", class: `week-ev ${tone(o.event.kind)}${o.event.kind === "deadline" ? " point" : ""}${o.event._plan ? " plan" : ""}`, style: `top:${top}%;height:${h}%`, title: `${o.event.title} · ${clockTime(o.start)}`, onClick: () => pick(o.event) }, [el("b", { text: o.event.title }), el("span", { text: clockTime(o.start) })])
         );
       }
       if (sameDay(d, Date.now())) {
@@ -148,7 +164,7 @@ function renderMonth() {
     return el("button", { type: "button", class: `month-day${inMonth ? "" : " out"}${sameDay(d, Date.now()) ? " today" : ""}${sameDay(d, day) ? " picked" : ""}`, "aria-label": label, onClick: () => { day = startOfDay(d); setView("day"); } }, [
       el("b", { class: "num", text: String(d.getDate()) }),
       el("span", { class: "month-dots", "aria-hidden": "true" }, [
-        ...items.slice(0, 4).map((o) => el("i", { class: tone(o.event.kind), title: o.event.title })),
+        ...items.slice(0, 4).map((o) => el("i", { class: `${tone(o.event.kind)}${o.event._plan ? " plan" : ""}`, title: o.event.title })),
         items.length > 4 ? el("small", { text: `+${items.length - 4}` }) : null,
       ]),
       items[0] ? el("span", { class: "month-first", "aria-hidden": "true", text: items[0].event.title }) : null,
@@ -185,6 +201,7 @@ function renderCountdowns() {
 
 function render() {
   if (!bodyEl) return;
+  cached = null;
   renderCountdowns();
   titleEl.textContent = view === "day" ? longDate(day) : view === "month" ? day.toLocaleDateString(undefined, { month: "long", year: "numeric" }) : `Week of ${startOfWeek(day).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`;
   if (view === "day") renderDay();
@@ -354,6 +371,7 @@ export function mount(section, ctx) {
   );
   section.append(root);
   unsubs.push(redrawOn(root, render));
+  if (hasPlan()) loadBanks();
   render();
 }
 

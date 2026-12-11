@@ -8,7 +8,8 @@ import { el, openSheet, confirmSheet, showToast, chipGroup, reportError, emptySt
 import { store, api, redrawOn } from "../store.js";
 import { createGlobe } from "../world-render.js";
 import { globeDock } from "../globe-dock.js";
-import { buildWorld, weatherLine, LIFE } from "../model/world-model.js";
+import { buildWorld, weatherLine, LIFE, previewLayers, blendLayers, NIGHT_FEATURES } from "../model/world-model.js";
+import { reducedMotion } from "../motion.js";
 import { formatMinutes, dayKey, parseDayKey } from "../model/time.js";
 import { state } from "../../../src/state.js";
 import { activeDays } from "../model/world-model.js";
@@ -36,6 +37,59 @@ function world() {
   return buildWorld(worldInput());
 }
 
+// ---- The legend shows on the globe (11 Dec 2026) ---------------------------------------
+// Hover or focus a row: that feature eases up to full on the planet, with a
+// line under it saying so; leave and it eases back to what you've earned.
+const PEEK_MS = 520;
+let baseLayers = null;
+let baseMoons = [];
+let shownLayers = null;
+let shownNight = 0;
+let peekFeature = null;
+let peekFrame = 0;
+let peekEl = null;
+
+function easeTo(target, night) {
+  cancelAnimationFrame(peekFrame);
+  const from = shownLayers || target;
+  const fromNight = shownNight;
+  const put = (layers, n) => {
+    shownLayers = layers;
+    shownNight = n;
+    globe?.setLayers(layers, baseMoons);
+    globe?.setNightPeek?.(n);
+  };
+  if (!globe || reducedMotion()) return put(target, night);
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / PEEK_MS);
+    const eased = 1 - (1 - k) ** 3;
+    if (k < 1) put(blendLayers(from, target, eased), fromNight + (night - fromNight) * eased);
+    else put(target, night);
+    if (k < 1) peekFrame = requestAnimationFrame(step);
+  };
+  peekFrame = requestAnimationFrame(step);
+}
+
+function peek(feature) {
+  if (!baseLayers || feature === peekFeature) return;
+  peekFeature = feature;
+  const target = feature ? previewLayers(baseLayers, feature) : baseLayers;
+  if (peekEl) {
+    peekEl.textContent = feature && target !== baseLayers ? `${feature}, at full` : "";
+    peekEl.classList.toggle("on", !!peekEl.textContent);
+  }
+  easeTo(target, feature && NIGHT_FEATURES.has(feature) ? 1 : 0);
+}
+
+function showLayers(layers, moons) {
+  baseLayers = layers;
+  baseMoons = moons;
+  const target = peekFeature ? previewLayers(layers, peekFeature) : layers;
+  shownLayers = target;
+  globe?.setLayers(target, moons);
+}
+
 // The rest of life, last 30 days: what each area did to the world.
 const LIFE_EXPLAIN = {
   connect: "Time with family and friends: Earth's real cities light up at night, and arcs of light join them.",
@@ -53,6 +107,8 @@ function lifeRows(s) {
 // One line each (what, how much); what makes it, on tap. The list was the
 // longest thing in the app (the owner, 10 Dec 2026: less scrolling).
 function row(tone, name, value, explain) {
+  const show = () => peek(name);
+  const hide = () => peek(null);
   const why = el("small", { class: "legend-why", hidden: "", text: explain });
   const btn = el("button", {
     type: "button",
@@ -64,7 +120,7 @@ function row(tone, name, value, explain) {
       btn.setAttribute("aria-expanded", String(open));
     },
   }, [el("b", { text: name })]);
-  return el("li", { class: `legend-row ${tone}` }, [el("span", { class: "legend-swatch", "aria-hidden": "true" }), el("div", {}, [btn, why]), el("span", { class: "legend-val num", text: value })]);
+  return el("li", { class: `legend-row ${tone}`, onPointerenter: show, onPointerleave: hide, onFocusin: show, onFocusout: hide }, [el("span", { class: "legend-swatch", "aria-hidden": "true" }), el("div", {}, [btn, why]), el("span", { class: "legend-val num", text: value })]);
 }
 
 function render() {
@@ -72,7 +128,7 @@ function render() {
   const s = w.stats;
   titleEl.textContent = store.student?.world_name || "Your world";
   subEl.textContent = `${s.ageDays === 0 ? "Born today" : `${s.ageDays} day${s.ageDays === 1 ? "" : "s"} old`}. Study raises its land; the rest of your life lights, greens and colours it. Every feature here is something you actually did — drag to turn it.`;
-  globe?.setLayers(w.layers, w.moons);
+  showLayers(w.layers, w.moons);
   renderNumbers(w);
 
   legendEl.replaceChildren(
@@ -409,7 +465,8 @@ export function mount(section) {
   skyEl = el("div", { class: "sky-wrap" });
   journalEl = el("div");
   const canvas = el("canvas", { class: "world-globe", tabindex: "0", role: "img", "aria-label": "Your world. Drag it, or use the arrow keys to turn and tip it. The legend lists what each feature means." });
-  const stage = el("div", { class: "world-stage" }, [canvas]);
+  peekEl = el("p", { class: "world-peek", "aria-live": "polite" });
+  const stage = el("div", { class: "world-stage" }, [canvas, peekEl]);
   root.append(
     el("div", { class: "s-head" }, [
       el("div", {}, [el("p", { class: "kicker toned tone-world", text: "World" }), titleEl, subEl]),
@@ -468,6 +525,10 @@ export function show(param) {
 }
 
 export function destroy() {
+  cancelAnimationFrame(peekFrame);
+  peekFeature = null;
+  shownLayers = null;
+  shownNight = 0;
   unsubs.forEach((u) => u());
   unsubs = [];
   globe?.destroy();

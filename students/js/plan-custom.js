@@ -2,7 +2,7 @@
 // the same changes (model/rules.js); Pan's are shown first and applied
 // only when the student says so. Pan is functions/api/pan.js; without it
 // (no key set, offline) simple sentences are understood here instead.
-import { el, openSheet, reportError, showToast } from "./ui.js";
+import { el, openSheet, reportError, showToast, fill } from "./ui.js";
 import { supabaseClient } from "../../src/client.js";
 import * as R from "./model/rules.js";
 import { clockOfText } from "./model/time.js";
@@ -81,7 +81,7 @@ export function openCustomize() {
       showToast("Plan updated");
       refresh();
     });
-    preview.replaceChildren(
+    fill(preview,
       out.summary ? el("p", { class: "cz-summary", text: out.summary }) : null,
       el("ul", { class: "cz-changes" }, out.changes.map((c) => el("li", { text: R.describeChange(c, words()) })).filter((li) => li.textContent)),
       el("div", { class: "cz-row" }, [apply, el("button", { type: "button", class: "btn btn-quiet", id: "cz-cancel", text: "Not this", onClick: () => preview.replaceChildren() })])

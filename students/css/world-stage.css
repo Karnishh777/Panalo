@@ -1,0 +1,77 @@
+/* The World's stage (11 Dec 2026: "the world effect is not that great").
+   The globe sat below the fold, centred against the long legend. Now it
+   fits the first screen and stays in view while the legend scrolls past,
+   with a soft halo of its air and a faint orbit behind it. Hovering a row
+   of the legend previews that feature on the globe (world.js), named in
+   the caption at the top. Nothing here moves on its own. */
+
+.world-stage {
+  position: relative;
+  isolation: isolate;
+}
+.world-stage::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%, rgba(120, 186, 255, 0.16) 0, rgba(96, 206, 196, 0.07) 34%, transparent 62%);
+  pointer-events: none;
+}
+.world-stage::after {
+  content: "";
+  position: absolute;
+  inset: 31% -3% 35%;
+  z-index: -1;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.world-peek {
+  position: absolute;
+  top: 1%;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(8, 10, 20, 0.62);
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+.world-peek.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.legend-row {
+  border-radius: 10px;
+  transition: background-color 0.2s ease;
+}
+.legend-row:hover,
+.legend-row:focus-within {
+  background: rgba(255, 255, 255, 0.035);
+}
+@media (min-width: 1001px) {
+  .world-grid {
+    align-items: start;
+  }
+  .world-stage {
+    position: sticky;
+    top: calc(var(--bar-h) + 20px);
+  }
+  .world-globe {
+    width: min(100%, 620px, calc(100svh - var(--bar-h) - 150px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-peek,
+  .legend-row {
+    transition: none;
+  }
+}

@@ -3,10 +3,11 @@
 // topic. Original questions in the style of the papers, not past papers
 // (those are Cambridge's). Each mark ticked or not moves the topic, as
 // answers do (model/learner.js), and the marks grow the world (phase 37).
-import { el, openSheet, reportError, showToast } from "./ui.js";
+import { el, openSheet, reportError, showToast, fill } from "./ui.js";
 import * as P from "./model/plan.js";
 import * as PP from "./model/papers.js";
 import * as L from "./model/learner.js";
+import { noteScores } from "./model/question-bank.js";
 import { nameOf, syllabi, scopeOf, stateOf, saveTopic, colourOf, profile } from "./planner.js";
 import { api } from "./store.js";
 import { dayKey } from "./model/time.js";
@@ -142,7 +143,7 @@ export function openTopical(block, { during = false } = {}) {
  * or, with `block`, just that topical set: a jump grid, flags, and a
  * running total as each answer is marked.
  */
-export function openExamQuestions(subjectId, { block = null } = {}) {
+export function openExamQuestions(subjectId, { block = null, start = null } = {}) {
   const set = block ? topicalQuestions(block) : null;
   const all = set || examQuestionsOf(subjectId);
   if (!all.length) return showToast(set ? "This chapter has no exam-style questions on your papers yet." : "No exam-style questions for this subject yet.");
@@ -225,7 +226,7 @@ export function openExamQuestions(subjectId, { block = null } = {}) {
     topicSel.value = topic;
     topicSel.addEventListener("change", () => ((topic = topicSel.value), list()));
     const total = shown.reduce((n, q) => n + q.marks, 0);
-    stage.replaceChildren(
+    fill(stage,
       paperIds.length > 1 ? chips("Paper", [["all", "All papers"], ...paperIds.map((id) => [id, `Paper ${id}${PP.paperOf(code, id) ? ` · ${PP.paperOf(code, id).name}` : ""}`])], paper, (v) => ((paper = v), list()), "xq-papers") : null,
       chips("Marks", MARKS, band, (v) => ((band = v), list()), "xq-marks"),
       topicSel,
@@ -306,7 +307,7 @@ export function openExamQuestions(subjectId, { block = null } = {}) {
       });
       showScore();
       verdict.hidden = false;
-      verdict.replaceChildren(
+      fill(verdict,
         el("p", { class: "pp-h", text: out.legible ? "Examiner's comment" : "Pan couldn't read it" }),
         el("p", { text: out.examiner }),
         out.next ? el("p", {}, [el("b", { text: "Next: " }), out.next]) : null,
@@ -325,8 +326,9 @@ export function openExamQuestions(subjectId, { block = null } = {}) {
       let t = stateOf(subjectId, q.topic);
       if (got * 2 >= q.marks) t = { ...t, covered: 1 };
       t = P.afterBlock(t, { kind: "practice", answers: ticks.map((correct) => ({ correct, options: 0 })), now });
-      // Remembered as done, so the next topical set moves on to others.
-      t = { ...t, asked: L.noteAsked(t.asked, [L.questionId(q)], now) };
+      // Remembered with its marks, so the next topical set moves on to
+      // others and a question half missed comes back on the retry ladder.
+      t = { ...t, asked: noteScores(t.asked, [{ id: L.questionId(q), score: q.marks ? got / q.marks : 0 }], now) };
       const { error } = await saveTopic(subjectId, q.topic, t);
       save.disabled = false;
       if (error) return reportError(error, "Couldn't save your marks.");
@@ -340,7 +342,7 @@ export function openExamQuestions(subjectId, { block = null } = {}) {
       else list();
     });
     const at = shown.indexOf(q);
-    stage.replaceChildren(
+    const parts = [
       el("button", { type: "button", class: "link-btn xq-back", text: set ? "← The whole set" : "← All questions", onClick: list }),
       set ? grid(q) : null,
       set ? el("div", { class: "xq-nav" }, [el("span", { class: "faint small", text: `Question ${at + 1} of ${shown.length}` }), flagButton(q, () => one(q, shown))]) : null,
@@ -351,11 +353,15 @@ export function openExamQuestions(subjectId, { block = null } = {}) {
       advice,
       el("div", { class: "xq-row" }, [reveal, snap, save, file]),
       verdict,
-      scheme
-    );
+      scheme,
+    ];
+    fill(stage, ...parts);
     reveal.focus();
   }
 
-  list();
+  // Opened at one question (the question bank's checklist, 11 Dec 2026).
+  const first = start ? all.find((q) => q.key === start) : null;
+  if (first) one(first, all);
+  else list();
   return sheet;
 }

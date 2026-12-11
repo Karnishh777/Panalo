@@ -47,16 +47,33 @@ export function questionId(q) {
 const dayNo = (ms) => Math.floor(ms / DAY);
 export const REPEAT_DAYS = 14; // a question asked within this many days is a repeat
 
-/** asked: [[id, day], ...] cleaned, newest last, at most 60. */
-export function cleanAsked(a) {
-  const out = (Array.isArray(a) ? a : []).filter((x) => Array.isArray(x) && typeof x[0] === "string" && x[0].length <= 12 && Number.isInteger(x[1]));
-  return out.slice(-60);
+// At most this many entries. The column allows 2,048 bytes: measured with
+// PGlite (11 Dec 2026), 30 four-field entries with 7-character ids are
+// 1,808 bytes, while the old 60 two-field ones reached 2,166 and could no
+// longer be saved. No topic has more than 14 questions.
+export const ASKED_MAX = 30;
+const STAGES = 3; // the retry ladder's last stage (model/question-bank.js)
+
+/** One entry, cleaned: [id, day] or [id, day, score %] or [id, day, score %, stage]; or null. */
+function cleanEntry(x) {
+  if (!Array.isArray(x) || typeof x[0] !== "string" || x[0].length > 12 || !Number.isInteger(x[1])) return null;
+  const pct = Number.isInteger(x[2]) && x[2] >= 0 && x[2] <= 100 ? x[2] : null;
+  if (pct == null) return [x[0], x[1]];
+  const stage = Number.isInteger(x[3]) && x[3] >= 0 && x[3] <= STAGES ? x[3] : null;
+  return stage == null ? [x[0], x[1], pct] : [x[0], x[1], pct, stage];
 }
 
-/** The asked list after asking `ids` at `now`. */
+/** asked: [[id, day, score %?, stage?], ...] cleaned, newest last, at most ASKED_MAX. */
+export function cleanAsked(a) {
+  return (Array.isArray(a) ? a : []).map(cleanEntry).filter(Boolean).slice(-ASKED_MAX);
+}
+
+/** The asked list after asking `ids` at `now`; each keeps its score and stage. */
 export function noteAsked(asked, ids, now) {
   const set = new Set(ids);
-  return cleanAsked([...cleanAsked(asked).filter((x) => !set.has(x[0])), ...ids.map((id) => [id, dayNo(now)])]);
+  const was = cleanAsked(asked);
+  const prior = new Map(was.map((x) => [x[0], x]));
+  return cleanAsked([...was.filter((x) => !set.has(x[0])), ...ids.map((id) => [id, dayNo(now), ...(prior.get(id)?.slice(2) || [])])]);
 }
 
 /**

@@ -4,7 +4,7 @@
 // tuition and any exams coming up -- and saves it to the study profile
 // (phase 29). It replaces the old intro film.
 import { stillSky } from "./sky.js";
-import { el, chipGroup, showToast, reportError } from "./ui.js";
+import { el, chipGroup, showToast, reportError, fill } from "./ui.js";
 import { api, store } from "./store.js";
 import { BOARDS, STAGES, AIMS, LEVELS, subjectsFor, gradesFor, stageOf } from "./model/subjects.js";
 import * as PP from "./model/papers.js";
@@ -319,7 +319,7 @@ export function runSetup({ onDone, editing = false }) {
         if (!a.prepSlots.length) a.prepSlots = [{ start: a.prepStart || "18:00", end: a.prepEnd || "19:30", days: [...a.schoolDays].sort() }];
         const slots = el("div", { class: "setup-activities setup-preps" });
         const drawSlots = () =>
-          slots.replaceChildren(
+          fill(slots,
             ...a.prepSlots.map((x, i) =>
               el("div", { class: "setup-activity setup-prep", "data-prep": String(i) }, [
                 el("div", { class: "setup-activity-head" }, [
@@ -453,7 +453,7 @@ export function runSetup({ onDone, editing = false }) {
         const DAYS = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [0, "Sun"]];
         const list = el("div", { class: "setup-activities" });
         const draw = () => {
-          list.replaceChildren(
+          fill(list,
             ...a.activities.map((x, i) =>
               el("div", { class: "setup-activity" }, [
                 el("div", { class: "setup-activity-head" }, [

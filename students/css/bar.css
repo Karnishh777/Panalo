@@ -1,0 +1,258 @@
+/* Panalo Students — the app's header and footer (11 Dec 2026).
+ *
+ * The owner marked three things on the Study page: the bar (pages slid
+ * under it and were cut off hard), the level and the clock (two loose
+ * pieces), and the task picker (a native select in another style). The
+ * bar is now one calm strip: the destinations in a quiet track, the
+ * level and the time in one pill, every control the same height, and a
+ * soft fade below it so content passes under instead of being sliced.
+ * The footer is new: where the small print lives inside the app.
+ */
+
+:root {
+  --bar-ctl: 36px;
+}
+
+/* ---- The bar ------------------------------------------------------------ */
+
+body.in-app .bar {
+  gap: 16px;
+}
+/* Content passes under the bar through a short fade, not a hard edge. */
+body.in-app .bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 26px;
+  background: linear-gradient(to bottom, rgba(5, 6, 12, 0.6), rgba(5, 6, 12, 0));
+  pointer-events: none;
+}
+html[data-look="signal"] body.in-app .bar::after,
+html[data-look="verse"] body.in-app .bar::after {
+  display: none;
+}
+/* Room between the bar and a page's first line. */
+body.in-app .stage {
+  padding-top: calc(var(--bar-h) + 22px);
+}
+
+/* Glass: one hairline that fades at both ends, instead of the coloured
+   line that showed only in part. */
+html[data-look="glass"] body.in-app .bar {
+  background-image: none;
+  border-bottom-color: transparent;
+  animation: none;
+}
+html[data-look="glass"] body.in-app .bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12) 18%, rgba(255, 255, 255, 0.12) 82%, transparent);
+  pointer-events: none;
+}
+
+/* Glass: the destinations sit in a quiet track; the page you're on is a
+   pane of glass inside it (the glider, details.js). */
+html[data-look="glass"] body.in-app .bar-nav {
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+html[data-look="glass"] body.in-app .bar-nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font: 500 14px/1 var(--f-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
+}
+html[data-look="glass"] body.in-app .bar-nav a:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+}
+html[data-look="glass"] body.in-app .bar-nav a[aria-current="page"] {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+html[data-look="glass"] body.in-app .bar-nav a[aria-current="page"]::after {
+  display: none;
+}
+html.has-ink[data-look="glass"] body.in-app .bar-nav a[aria-current="page"] {
+  background: none;
+  box-shadow: none;
+}
+html[data-look="glass"] body.in-app .bar-nav .nav-ink {
+  top: 4px;
+  bottom: 4px;
+  height: auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  clip-path: none;
+}
+
+/* Every control on the right is the same height. */
+body.in-app .bar-right {
+  gap: 8px;
+}
+body.in-app .bar-right :is(.look-btn, .warp-btn) {
+  height: var(--bar-ctl);
+}
+body.in-app .bar-right .me-btn {
+  width: var(--bar-ctl);
+  height: var(--bar-ctl);
+}
+
+/* The level and the time: one pill. */
+body.in-app .bar-level {
+  height: var(--bar-ctl);
+  gap: 0;
+  padding: 0 4px 0 3px;
+}
+.bar-level-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+}
+.bar-level .bar-level-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.bar-level .bar-clock {
+  padding: 0 9px 0 10px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+.bar-level .rg {
+  width: 30px;
+  height: 30px;
+}
+@media (max-width: 1180px) {
+  .bar-level-main {
+    padding-right: 6px;
+  }
+}
+@media (max-width: 1100px) {
+  .bar-level .bar-level-sep {
+    display: none;
+  }
+  .bar-level-main {
+    padding-right: 0;
+  }
+}
+
+/* ---- Pickers ----------------------------------------------------------- */
+
+/* A select reads as the field beside it, with a quiet chevron. */
+body.in-app :is(.surface, dialog) select.input,
+html[data-look] body.in-app .surface select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23a5acc4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 12px 8px;
+  color-scheme: dark;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+body.in-app select option {
+  background: #0e1120;
+  color: #e9ecf5;
+}
+/* Study's "what are you working on" and task: one pair of fields. */
+html[data-look] body.in-app .study-what .input {
+  min-height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.03);
+  box-shadow: none;
+  font-size: 15px;
+}
+html[data-look] body.in-app .study-what .input:focus {
+  border-color: rgba(154, 216, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(154, 216, 255, 0.12);
+}
+html[data-look] body.in-app .study-what select.input {
+  padding-left: 16px;
+  text-align: left;
+}
+
+/* ---- The footer ---------------------------------------------------------- */
+
+.app-foot {
+  display: none;
+}
+body.in-app .app-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  max-width: 1320px;
+  margin: 72px auto 0;
+  padding: 18px var(--gutter) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 13px;
+  color: var(--text-3);
+}
+.af-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-weight: 600;
+}
+.af-version {
+  font-weight: 400;
+  color: var(--text-3);
+}
+.af-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+body.in-app .app-foot a {
+  color: var(--text-3);
+  font-weight: 500;
+}
+body.in-app .app-foot a:hover {
+  color: var(--text);
+  background: none;
+}
+.af-hint kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  font: 600 11px/1.3 var(--f-body);
+  color: var(--text-2);
+}
+/* Pages that are the whole screen, and Go dark, keep it out of the way. */
+body.in-app:is([data-view="world"], .midnight) .app-foot {
+  display: none;
+}
+@media (max-width: 899px) {
+  body.in-app .app-foot {
+    justify-content: center;
+    margin-top: 48px;
+    text-align: center;
+  }
+  .af-hint {
+    display: none;
+  }
+}

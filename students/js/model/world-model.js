@@ -297,3 +297,41 @@ export function weatherLine(stats) {
   if (d < 7) return `Clouds have drifted in over ${d} days. They clear the moment you do anything here.`;
   return "Overcast. Your world kept everything you built — it's just waiting under the clouds.";
 }
+
+// ---- The legend's preview (11 Dec 2026) ------------------------------------------------
+// Hovering or focusing a row of the legend shows that feature at full on
+// the globe, then eases back: what each habit grows, seen rather than read.
+// Only layers that are uniforms change ("land" and "lights" repaint
+// textures, so they're left alone: Land shows through "earth").
+const PREVIEW = {
+  Land: { earth: 1 },
+  Forests: { forest: 0.9 },
+  "Glowing seas": { glow: 1 },
+  Aurora: { aurora: 1 },
+  Atmosphere: { atmosphere: 1 },
+  "City lights": { cities: 1, arcs: 1 },
+  "Green valleys": { vital: 1 },
+  Stars: { stars: 1 },
+  Moonlight: { moonlight: 1 },
+  "Coloured air": { hue: 1 },
+  "Clear skies": { outdoors: 1, clouds: 0.03 },
+  Towns: { towns: 1 },
+  Ring: { ring: 1 },
+};
+export const PREVIEW_FEATURES = Object.keys(PREVIEW);
+// Seen on the night side: their preview turns the world to night too.
+export const NIGHT_FEATURES = new Set(["Aurora", "City lights", "Moonlight", "Towns"]);
+
+/** The layers with one legend feature at full; the same object if nothing changes. */
+export function previewLayers(layers, feature) {
+  const at = PREVIEW[feature];
+  if (!at || Object.entries(at).every(([k, v]) => layers[k] === v)) return layers;
+  return { ...layers, ...at };
+}
+
+/** Layers part-way (t: 0..1) from `a` to `b`, number by number. */
+export function blendLayers(a, b, t) {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) if (typeof v === "number" && typeof a[k] === "number") out[k] = a[k] + (v - a[k]) * t;
+  return out;
+}

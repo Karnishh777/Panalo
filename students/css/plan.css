@@ -1303,7 +1303,8 @@ body.in-app[data-view="plan"] .wall {
   gap: 4px;
   margin-top: 8px;
 }
-.pl-papers-line {
+.pl-papers-line,
+.pl-bank-line {
   margin: 0;
   color: var(--text-2);
 }

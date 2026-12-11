@@ -34,6 +34,8 @@ import { setSky } from "../nebula.js";
 import { cheerResult } from "../cheer.js";
 import { subjectIcon } from "../subject-icons.js";
 import { starBurstOn } from "../stars.js";
+import { reasonFor, todayDiff, blockKey } from "../model/adapt.js";
+import { openQuestionBank, bankCounts, notebookDue } from "../question-bank-ui.js";
 
 let root;
 let body;
@@ -254,11 +256,52 @@ function dayNote(d) {
   return parts.join(" · ");
 }
 
+// Why a block of today's is there (model/adapt.js), from its topic's state.
+function whyOf(b) {
+  if (b.own) return "";
+  return reasonFor(b, stateOf(b.subject, b.topic), { target: P.TARGET[profile().aim] || P.TARGET.good });
+}
+
+// Today's plan as it stood this morning, kept on this device, to say what
+// the day's work changed: blocks done, moved on, or added.
+const MORNING_KEY = "panalo.plan.morning";
+function sinceMorning(d) {
+  const day = new Date(d.date).toDateString();
+  const who = store.student?.user_id || "";
+  const now = d.blocks.map((b) => ({ key: blockKey(b), label: `${P.blockTitle(b)} (${P.KINDS[b.kind]?.label || b.kind})`, subject: b.subject, topic: b.topic }));
+  let snap = null;
+  try {
+    snap = JSON.parse(localStorage.getItem(MORNING_KEY) || "null");
+  } catch {
+    snap = null;
+  }
+  if (!snap || snap.day !== day || snap.who !== who) {
+    try {
+      localStorage.setItem(MORNING_KEY, JSON.stringify({ day, who, blocks: now }));
+    } catch {
+      /* private window: nothing to compare with */
+    }
+    return null;
+  }
+  const { gone, added } = todayDiff(snap.blocks, now);
+  if (!gone.length && !added.length) return null;
+  const startOfToday = new Date(d.date).setHours(0, 0, 0, 0);
+  const done = gone.filter((x) => (stateOf(x.subject, x.topic)?.last || 0) >= startOfToday);
+  const moved = gone.filter((x) => !done.includes(x));
+  const line = (word, list) => (list.length ? el("li", {}, [el("b", { text: word }), ` ${list.map((x) => x.label).join(", ")}`]) : null);
+  return el("div", { class: "pl-since" }, [
+    el("p", { class: "pl-since-head", text: "Since this morning" }),
+    el("ul", {}, [line("Done:", done), line("Moved on:", moved), line("Added:", added)].filter(Boolean)),
+  ]);
+}
+
 function dayCard(d, i) {
   return el("li", { class: `pl-day${i === 0 ? " today" : ""}${d.light ? " light" : ""}${d.off ? " off" : ""}${d.crash ? " crash" : ""}`, "data-weekday": String(d.weekday) }, [
     el("div", { class: "pl-day-head" }, [el("b", { text: dayLabel(d.date, i) }), el("span", { class: "faint", text: dayNote(d) })]),
     easedNote(d),
-    d.blocks.length ? sessionList(d, { more: (b) => moreButton(b, d.date, i === 0) }) : i === 0 ? el("p", { class: "faint small", text: d.off ? "Today's off." : "Nothing more today." }) : null,
+    i === 0 ? sinceMorning(d) : null,
+    i === 0 ? notebookLine(Date.now()) : null,
+    d.blocks.length ? sessionList(d, { more: (b) => moreButton(b, d.date, i === 0), why: i === 0 ? whyOf : null }) : i === 0 ? el("p", { class: "faint small", text: d.off ? "Today's off." : "Nothing more today." }) : null,
     d.life?.length ? el("p", { class: "pl-life faint small", text: `Also ${i === 0 ? "today" : "this day"}: ${lifeText(d.life, formatMinutes)}` }) : null,
   ]);
 }
@@ -417,6 +460,7 @@ function subjectCard(s, now, v = subjectView(s, now)) {
   const details = el("div", { class: "pl-subject-body", id: `pl-subj-body-${s.id}`, hidden: isOpen ? null : "" }, [
     dots,
     v.own ? null : checkInLine(s.id, v),
+    v.own ? null : bankRow(s.id, now),
     paperRow(s.id, v, now),
     s.custom ? customRow(s) : null,
     v.pace?.n >= 3 ? el("p", { class: "faint small", text: v.pace.pace > 1.15 ? `You take a little longer here (×${v.pace.pace.toFixed(1)}): your plan allows for it.` : v.pace.pace < 0.85 ? `You move quickly here (×${v.pace.pace.toFixed(1)}).` : "Your pace here is about typical." }) : null,
@@ -450,6 +494,30 @@ function subjectCard(s, now, v = subjectView(s, now)) {
     el("i", { class: "pl-chev", "aria-hidden": "true" }),
   ]);
   return el("article", { class: "pl-subject", id: `pl-subj-${s.id}`, style: `--subj:${colour}` }, [toggle, details]);
+}
+
+// The subject's question bank: how many tried, and the way in.
+function bankRow(id, now) {
+  const c = bankCounts(id, now);
+  if (!c.total) return null;
+  const due = c.book.due ? ` · ${c.book.due} to retry` : "";
+  // Its own line class: .pl-papers-line is the papers' (and QA reads it).
+  return el("div", { class: "pl-papers pl-bank" }, [
+    el("p", { class: "small pl-bank-line", text: `${c.done} of ${c.total} questions tried · ${c.solved + c.strong} strong or solved${due}` }),
+    el("div", { class: "pl-papers-acts" }, [el("button", { type: "button", class: "link-btn", "data-bank": id, text: "Question bank", onClick: () => openQuestionBank(id) })]),
+  ]);
+}
+
+// Today: the notebook's retries, when there are any.
+function notebookLine(now) {
+  const due = notebookDue(now);
+  if (!due) return null;
+  const first = profile().subjects.find((s) => bankCounts(s.id, now).book.due);
+  return el("p", { class: "pl-notebook small" }, [
+    el("span", { text: `${due} ${due === 1 ? "question you missed is" : "questions you missed are"} due again.` }),
+    " ",
+    el("button", { type: "button", class: "link-btn", text: "Retry them", onClick: () => openQuestionBank(first.id) }),
+  ]);
 }
 
 // Which subjects are open (for this visit), so a re-plan doesn't fold them.

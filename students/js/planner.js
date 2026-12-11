@@ -3,6 +3,7 @@
 // changed. The plan itself is never stored: it is rebuilt from the
 // student's state whenever it is shown.
 import { store, api, on, emit } from "./store.js";
+import { planAsEvents, papersAsEvents } from "./model/plan-events.js";
 import { fromRow, toRow } from "./model/profile.js";
 import * as L from "./model/learner.js";
 import * as P from "./model/plan.js";
@@ -135,6 +136,16 @@ export function missedYesterday(now = Date.now()) {
 export function currentPlan({ now = Date.now(), days = 7 } = {}) {
   if (!hasPlan()) return [];
   return P.buildPlan({ profile: profile(), syllabi: syllabi(), topics: topicStates(), pace: paceOf(), events: store.events, doneToday: focusedToday(now), now, days, rules: planRules(now), papersDone: papersDone(), habits: habitsOf(store.sessions, now) });
+}
+
+/**
+ * The plan and the chosen papers' dates as calendar rows (model/plan-events.js),
+ * or [] before there is a plan or while its banks load.
+ */
+export function planEvents(now = Date.now()) {
+  if (!hasPlan() || !banksReady()) return [];
+  const subjects = profile().subjects.map((s) => ({ id: s.id, name: nameOf(s.id), papers: papersOfSubject(s.id) }));
+  return [...planAsEvents(currentPlan({ now })), ...papersAsEvents(subjects, store.events)];
 }
 
 /** A past paper's result is titled "Paper 5 · …" (past-paper.js). */

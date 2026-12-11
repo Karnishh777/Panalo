@@ -1,0 +1,405 @@
+/* Panalo Students — the plan everywhere (11 Dec 2026): the plan's sessions
+ * on the calendar, Now's month, and practice. Calm, essential, one accent
+ * per subject.
+ */
+
+/* ---- The plan on the calendar ------------------------------------------- */
+
+.agenda-body.from-plan .tag {
+  background: color-mix(in srgb, var(--focus, #7ee2a8) 16%, transparent);
+  color: var(--focus, #7ee2a8);
+}
+.agenda-blocks {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.agenda-blocks li::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 8px 2px 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+/* A short entry kept its words: its rows were squeezed to nothing. */
+.week-ev {
+  grid-auto-rows: max-content;
+  min-height: 22px;
+}
+.week-ev.plan {
+  border-left-style: dashed;
+}
+.month-dots i.plan {
+  opacity: 0.7;
+}
+
+/* ---- Now's month ------------------------------------------------------------ */
+
+.mg {
+  display: grid;
+  gap: 8px;
+}
+.mg-heads,
+.mg-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.mg-heads span {
+  padding: 0 8px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.mg-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mg-day {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 56px;
+  padding: 6px 7px 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mg-date {
+  justify-self: start;
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.mg-day.ahead .mg-date {
+  color: var(--text-3);
+}
+.mg-day.today .mg-date {
+  background: var(--text);
+  color: var(--bg, #05060c);
+  font-weight: 700;
+}
+.mg-day.today {
+  background: rgba(255, 255, 255, 0.035);
+}
+.mg-exam {
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffc47a;
+  transform: rotate(45deg);
+}
+.mg-line,
+.mg-plan {
+  grid-row: 3;
+  align-self: end;
+  display: flex;
+  width: calc(var(--w) * 100%);
+  min-width: 10px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.mg-line i {
+  flex: var(--p) 0 0;
+  background: var(--c);
+}
+.mg-plan {
+  height: 0;
+  border-top: 2px dashed rgba(255, 255, 255, 0.32);
+  border-radius: 0;
+}
+.mg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.mg-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mg-key i {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.mg-key.planned i {
+  height: 0;
+  border-top: 2px dashed rgba(255, 255, 255, 0.4);
+  background: none;
+}
+.mg-key.exam i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffc47a;
+  transform: rotate(45deg);
+}
+@media (max-width: 599px) {
+  .mg-day {
+    min-height: 48px;
+    padding: 5px 4px 6px;
+  }
+  .mg-heads span {
+    padding: 0 4px 6px;
+    font-size: 10px;
+  }
+}
+
+/* ---- The plan says why, and what changed ------------------------------------- */
+
+.sl-why {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.pl-since {
+  margin: 4px 0 12px;
+  padding: 10px 14px;
+  border-left: 2px solid color-mix(in srgb, var(--focus, #7ee2a8) 60%, transparent);
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 13px;
+}
+.pl-since-head {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.pl-since ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+}
+.pl-since b {
+  font-weight: 600;
+  color: var(--text);
+}
+.plan-credit {
+  margin-top: 6px;
+}
+
+/* ---- Question bank, notebook, sets ------------------------------------------ */
+
+.question-bank {
+  --st-solved: #7ee2a8;
+  --st-strong: #8fc7ff;
+  --st-review: #ffc47a;
+  --st-seen: rgba(255, 255, 255, 0.35);
+}
+.qb {
+  display: grid;
+  gap: 22px;
+}
+.qb-top {
+  display: grid;
+  gap: 10px;
+}
+.qb-done {
+  margin: 0;
+  font-size: 15px;
+}
+.qb-done b {
+  font-size: 22px;
+}
+.qb-bar {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.qb-bar .s-solved,
+.qb-key .s-solved i,
+.qb-sq.s-solved {
+  background: var(--st-solved);
+}
+.qb-bar .s-strong,
+.qb-key .s-strong i,
+.qb-sq.s-strong {
+  background: var(--st-strong);
+}
+.qb-bar .s-review,
+.qb-key .s-review i,
+.qb-sq.s-review {
+  background: var(--st-review);
+}
+.qb-bar .s-seen,
+.qb-sq.s-seen {
+  background: var(--st-seen);
+}
+.qb-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--text-2);
+}
+.qb-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qb-k i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.qb-key .s-unseen i {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.qb-book {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+.qb-book h3,
+.qb-make h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.qb-book p {
+  margin: 0;
+}
+.qb-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qb-topic-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.qb-topic-head b {
+  font-weight: 500;
+}
+.qb-squares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.qb-sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font: 500 12px/1 var(--font-body, inherit);
+  cursor: pointer;
+}
+.qb-sq:not(.s-unseen) {
+  border-color: transparent;
+  color: #0b0d16;
+}
+.qb-sq.long {
+  border-radius: 8px 8px 8px 2px;
+}
+.qb-sq.due::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--bg, #0b0d16);
+  border-radius: 50%;
+  background: var(--st-review);
+}
+.qb-sq:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.qb-sq:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.qb-make {
+  display: grid;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.qb-make p {
+  margin: 0;
+}
+.qb-make-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.qb-make .chip[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--subj, #8fc7ff) 70%, transparent);
+  background: color-mix(in srgb, var(--subj, #8fc7ff) 18%, transparent);
+  color: var(--text);
+}
+.qr-clock {
+  margin-left: auto;
+  font-size: 13px;
+}
+.qr-score {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.qr-score b {
+  font-size: 26px;
+}
+.qr-missed {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.pl-notebook {
+  margin: 0 0 12px;
+  color: var(--text-2);
+}
+.bc-retry {
+  border-color: color-mix(in srgb, #ffc47a 50%, transparent);
+  color: #ffc47a;
+}
