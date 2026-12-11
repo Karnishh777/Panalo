@@ -11,6 +11,7 @@ import { el, openSheet, reportError, showToast } from "./ui.js";
 import { reducedMotion } from "./motion.js";
 import { store, api } from "./store.js";
 import * as L from "./model/learner.js";
+import * as QB from "./model/question-bank.js";
 import * as P from "./model/plan.js";
 import { questionsFor, topicName, nameOf, stateOf, saveTopic, savePace, colourOf, currentPlan } from "./planner.js";
 import { openPastPaper, openPaperMarks } from "./paper-sheets.js";
@@ -65,7 +66,8 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone, n
   // small bank asks fewer at a time, so it lasts longer between repeats.
   const bank = own || noQuestions ? [] : questionsFor(block.subject, block.topic);
   const want = Math.min(COUNT[block.kind] || 3, bank.length <= 4 ? 2 : bank.length <= 8 ? 3 : 5);
-  const questions = own ? [] : L.pickQuestions(bank, stateOf(block.subject, block.topic).asked, want, Date.now());
+  // Missed questions that are due again come first (model/question-bank.js).
+  const questions = own ? [] : QB.pick(bank, stateOf(block.subject, block.topic).asked, want, Date.now());
   const answers = [];
   let covered = null;
   let rating = null;
@@ -115,6 +117,7 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone, n
       el("p", { class: "bc-count faint", text: `Question ${i + 1} of ${questions.length}` }),
       pips(),
       LEVELS[q.d] ? el("span", { class: "bc-tag", text: LEVELS[q.d] }) : null,
+      q.retry ? el("span", { class: "bc-tag bc-retry", title: "You missed this one a few days ago", text: "Back again" }) : null,
     ]);
     for (const o of order) {
       const isRight = o.idx === q.a;

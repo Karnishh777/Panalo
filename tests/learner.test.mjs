@@ -108,7 +108,7 @@ const T0 = Date.UTC(2026, 9, 1, 4, 30);
   ok("a question asked weeks ago isn't a repeat", L.pickQuestions(bank, asked, 5, T0 + 20 * DAY).every((p) => !p.repeat));
   const order = L.staleFirst(bank, L.noteAsked(asked, [ids[0]], T0 + DAY)).map(L.questionId);
   ok("stale first: never asked in their own order, then the oldest asked", order.join() === [ids[3], ids[4], ids[1], ids[2], ids[0]].join(), order.join());
-  ok("the list stays small", L.noteAsked(Array.from({ length: 80 }, (_, k) => [`q${k}`, 1]), ["new"], T0).length === 60);
+  ok("the list stays small", L.noteAsked(Array.from({ length: 80 }, (_, k) => [`q${k}`, 1]), ["new"], T0).length === L.ASKED_MAX);
   const t = L.newTopic(2);
   const fresh = L.answer(t, { correct: true, now: T0 });
   const again = L.answer(t, { correct: true, now: T0, repeat: true });

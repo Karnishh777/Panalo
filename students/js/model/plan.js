@@ -28,6 +28,7 @@
 // Nothing new in a subject in the last two days before its exam; nothing
 // at all for it on the exam day.
 import * as L from "./learner.js";
+import { noteScores } from "./question-bank.js";
 import { dateCapacity, activitiesOn, busyWithin, dinnerOn, caps } from "./capacity.js";
 import { stageOf, subjectName } from "./subjects.js";
 import { minutesOf, cleanRoutine } from "./profile.js";
@@ -583,7 +584,8 @@ export const nextBlock = (plan) => plan[0]?.blocks[0] || null;
 export function afterBlock(t, { kind, answers = [], covered = null, rating = null, minutes = 0, now = Date.now() }) {
   let next = { ...t, minutes: Math.min(100000, (t.minutes || 0) + Math.max(0, Math.round(minutes))) };
   for (const a of answers) next = L.answer(next, { correct: !!a.correct, options: a.options || 4, difficulty: Number(a.d) || 0, repeat: !!a.repeat, now });
-  if (answers.some((a) => a.id)) next.asked = L.noteAsked(t.asked, answers.filter((a) => a.id).map((a) => a.id), now);
+  // Each question keeps its result, for its status and the retry ladder.
+  if (answers.some((a) => a.id)) next.asked = noteScores(t.asked, answers.filter((a) => a.id).map((a) => ({ id: a.id, score: a.correct ? 1 : 0 })), now);
   const score = answers.length ? answers.filter((a) => a.correct).length / answers.length : null;
   if (kind === "check") {
     next.covered = score != null && score >= 0.67 ? 1 : Math.max(next.covered, 0);

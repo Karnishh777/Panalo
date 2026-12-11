@@ -7,6 +7,7 @@ import { el, openSheet, reportError, showToast } from "./ui.js";
 import * as P from "./model/plan.js";
 import * as PP from "./model/papers.js";
 import * as L from "./model/learner.js";
+import { noteScores } from "./model/question-bank.js";
 import { nameOf, syllabi, scopeOf, stateOf, saveTopic, colourOf, profile } from "./planner.js";
 import { api } from "./store.js";
 import { dayKey } from "./model/time.js";
@@ -325,8 +326,9 @@ export function openExamQuestions(subjectId, { block = null } = {}) {
       let t = stateOf(subjectId, q.topic);
       if (got * 2 >= q.marks) t = { ...t, covered: 1 };
       t = P.afterBlock(t, { kind: "practice", answers: ticks.map((correct) => ({ correct, options: 0 })), now });
-      // Remembered as done, so the next topical set moves on to others.
-      t = { ...t, asked: L.noteAsked(t.asked, [L.questionId(q)], now) };
+      // Remembered with its marks, so the next topical set moves on to
+      // others and a question half missed comes back on the retry ladder.
+      t = { ...t, asked: noteScores(t.asked, [{ id: L.questionId(q), score: q.marks ? got / q.marks : 0 }], now) };
       const { error } = await saveTopic(subjectId, q.topic, t);
       save.disabled = false;
       if (error) return reportError(error, "Couldn't save your marks.");
