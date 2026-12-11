@@ -1,0 +1,218 @@
+/* Plan in motion (the owner, 11 Dec 2026: "work on some animations too,
+   especially ... the plan page"). Small, quick, and only where they say
+   something: the tab pill slides to where you tapped, a part arrives in
+   order, the week's rings fill one after another, a subject's chapters
+   light up in syllabus order, and the hero has a little depth under the
+   pointer. Reduced motion stops all of it; lite mode already does
+   (base.css). Loaded after now-game.css. */
+
+:root {
+  --spring: cubic-bezier(0.3, 1.3, 0.45, 1);
+  --glide: cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+/* ---- The tabs: one pill that slides (plan.js tabbed) ---- */
+html[data-look] body.in-app .pl-tabs.has-ink {
+  isolation: isolate;
+}
+/* Glass makes the bar static; the pill needs a box to sit in. Elsewhere
+   the bar is sticky, which already is one. */
+html[data-look="glass"] body.in-app .pl-tabs.has-ink {
+  position: relative;
+  top: auto;
+}
+.pl-tab-ink {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: -1;
+  width: var(--w, 0);
+  border-radius: 999px;
+  /* The same fill the chosen tab had: the look's accent, Glass's ink. */
+  background: var(--accent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transform: translateX(var(--x, 0));
+  transition: transform 0.5s var(--spring), width 0.5s var(--spring);
+  pointer-events: none;
+}
+html[data-look="glass"] body.in-app .pl-tab-ink {
+  background: var(--ink);
+}
+.pl-tabs:not(.has-ink) .pl-tab-ink {
+  display: none;
+}
+html[data-look] body.in-app .pl-tabs.has-ink .pl-tab[aria-selected="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+.pl-tab {
+  transition: color 0.3s ease, transform 0.15s ease;
+}
+.pl-tab:active {
+  transform: scale(0.96);
+}
+.pl-tab {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  html[data-look] body.in-app .pl-tab {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
+
+/* ---- A part arrives in order ---- */
+.pl-panel:not([hidden]) > * {
+  animation: pl-rise 0.55s var(--glide) both;
+}
+.pl-panel:not([hidden]) > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.pl-panel:not([hidden]) > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.pl-subjects > .pl-subject {
+  animation: pl-rise 0.55s var(--glide) both;
+}
+.pl-subjects > .pl-subject:nth-child(2) {
+  animation-delay: 50ms;
+}
+.pl-subjects > .pl-subject:nth-child(3) {
+  animation-delay: 100ms;
+}
+.pl-subjects > .pl-subject:nth-child(4) {
+  animation-delay: 150ms;
+}
+.pl-subjects > .pl-subject:nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+@keyframes pl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---- The rest of the week: rings fill one after another ---- */
+.pl-strip .pl-day-chip {
+  animation: pl-pop 0.5s var(--spring) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+.pl-strip .pl-day-chip .rg-arc {
+  animation-delay: calc(150ms + var(--i, 0) * 70ms);
+}
+.pl-strip .pl-day-chip .rg {
+  transition: transform 0.35s var(--spring), filter 0.35s ease;
+}
+.pl-strip .pl-day-chip:hover .rg {
+  transform: translateY(-3px) scale(1.06);
+}
+.pl-strip .pl-day-chip[aria-pressed="true"] .rg {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--rg) 55%, transparent));
+}
+@keyframes pl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.85);
+  }
+}
+.pl-days-others > li {
+  animation: pl-rise 0.45s var(--glide) both;
+}
+
+/* ---- A subject's chapters light up in syllabus order ---- */
+.pl-subject-body:not([hidden]) .pl-topic {
+  animation: pl-dot 0.45s var(--spring) both;
+  animation-delay: calc(var(--i, 0) * 16ms);
+}
+@keyframes pl-dot {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+.pl-topic {
+  transition: transform 0.25s var(--spring);
+}
+.pl-topic:hover {
+  transform: scale(1.35);
+}
+
+/* ---- The hero: a little depth under the pointer, a breath at rest ---- */
+.pl-stage .st-figure {
+  transform: translate(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 8px));
+  transition: transform 0.6s var(--glide);
+}
+.pl-stage .st-fig {
+  animation: pl-breathe 7s ease-in-out infinite;
+}
+@keyframes pl-breathe {
+  50% {
+    translate: 0 -4px;
+  }
+}
+.pl-stage .st-face {
+  transition: transform 0.3s var(--spring);
+}
+.pl-stage .st-face:hover {
+  transform: translateY(-4px);
+}
+#plan-start {
+  position: relative;
+  overflow: hidden;
+}
+#plan-start::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%) -150% 0 / 60% 100% no-repeat;
+  animation: pl-shine 6s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes pl-shine {
+  35%,
+  100% {
+    background-position: 250% 0;
+  }
+}
+
+/* ---- Text actions on Plan as quiet pills, not underlines ---- */
+body.in-app .pl-papers-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.in-app .pl-papers-acts .link-btn,
+body.in-app .pl-checkin .link-btn,
+body.in-app .pl-day-all {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-2);
+  font-size: 12.5px;
+  box-shadow: none;
+}
+body.in-app .pl-papers-acts .link-btn:hover,
+body.in-app .pl-checkin .link-btn:hover,
+body.in-app .pl-day-all:hover {
+  background: color-mix(in srgb, var(--sky, #7fd6c2) 16%, transparent);
+  color: var(--text);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-tab-ink,
+  .pl-panel:not([hidden]) > *,
+  .pl-subjects > .pl-subject,
+  .pl-strip .pl-day-chip,
+  .pl-days-others > li,
+  .pl-subject-body:not([hidden]) .pl-topic,
+  .pl-stage .st-figure,
+  .pl-stage .st-fig,
+  #plan-start::after {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1046,3 +1046,28 @@ html:not([data-look="verse"]) .now .intention-set:hover {
     grid-column: span 2;
   }
 }
+
+/* No underlines inside the app (the owner, 11 Dec 2026: "still many
+   things are underlined"). Text actions are the sky colour and semibold,
+   with a soft wash on hover, the way a system app marks them; links in
+   running text take the same colour. The public pages keep theirs. */
+body.in-app :is(main, dialog) .link-btn,
+body.in-app :is(main, dialog) a:not([class]) {
+  color: color-mix(in srgb, var(--sky, #7fd6c2) 85%, var(--text));
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+body.in-app :is(main, dialog) .link-btn:hover,
+body.in-app :is(main, dialog) a:not([class]):hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--sky, #7fd6c2) 12%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky, #7fd6c2) 12%, transparent);
+}
+body.in-app :is(main, dialog) a {
+  text-decoration: none;
+}
+body.in-app :is(main, dialog) a.faint:hover {
+  color: var(--text);
+}

@@ -66,6 +66,10 @@ dialog.sheet .sheet-foot {
 dialog.sheet .sheet-body {
   flex: 1 1 auto;
   min-height: 0;
+  /* Rows as tall as what's in them: with a fixed height, auto rows were
+     squeezed to fit, and the quick check's answer card collapsed under
+     the Next button instead of overflowing into the scroll. */
+  grid-auto-rows: max-content;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -565,9 +569,8 @@ html[data-look="signal"] dialog.sheet {
 dialog.sheet .sheet-body .ci-foot,
 dialog.sheet .sheet-body .bc-foot {
   position: sticky;
-  bottom: -26px;
+  bottom: 0;
   z-index: 2;
-  margin-bottom: -26px;
-  padding-bottom: 22px;
+  padding-bottom: 4px;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--sheet-bg) 0%, transparent), var(--sheet-bg) 26%);
 }

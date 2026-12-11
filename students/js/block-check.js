@@ -8,6 +8,7 @@
 // Quick checks and reviews are only questions, so they open here directly;
 // learn and practice blocks come here when their focus block ends.
 import { el, openSheet, reportError, showToast } from "./ui.js";
+import { reducedMotion } from "./motion.js";
 import { store, api } from "./store.js";
 import * as L from "./model/learner.js";
 import * as P from "./model/plan.js";
@@ -129,7 +130,10 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone, n
           head.replaceChild(pips(), head.querySelector(".bc-pips"));
           feedback.replaceChildren(feedbackCard(isRight, q));
           next.hidden = false;
-          next.focus();
+          next.focus({ preventScroll: true });
+          // Bring the why and Next into view on a short screen.
+          const scroller = stage.closest(".sheet-body");
+          requestAnimationFrame(() => scroller?.scrollTo({ top: scroller.scrollHeight, behavior: reducedMotion() ? "auto" : "smooth" }));
         },
       }, [el("span", { class: "bc-letter", "aria-hidden": "true" }), el("span", { class: "bc-text", text: o.text })]);
       if (isRight) rightBtn.push(btn);

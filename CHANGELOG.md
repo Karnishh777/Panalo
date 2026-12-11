@@ -10,6 +10,20 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **The quick check scrolls, no underlines, Plan in motion** (11
+  December, the seventh round). The quick check's answer card was still
+  cut off: the sheet's body is a grid with a fixed height, so its rows
+  shrank to fit and the card slid under the Next button rather than
+  overflowing into the scroll. Sheet rows are now as tall as what's in
+  them, and answering scrolls to the explanation and Next. Links inside
+  the app no longer have underlines: text actions are the sky colour and
+  semibold, and Plan's subject links (Papers & dates, Exam-style
+  questions, Past-paper marks, Redo check-in) and "The whole week" are
+  quiet pills. Plan moves: one pill slides to the tab you pick, each part
+  rises in order, the rest of the week's rings fill one after another, a
+  subject's chapters light up in syllabus order, the hero figure drifts a
+  little under the pointer and breathes at rest, and Start has a slow
+  shine. Reduced motion and lite mode stop all of it.
 - **One grid on Now, Other days beside Results, sheets that scroll**
   (11 December, the sixth round). Now's first screen (head, game card,
   four tiles) sits on one four-column grid: the head ends where Results

@@ -158,6 +158,18 @@ function stage(plan, fams) {
   const figure = painted ? el("div", { class: "st-figure", "aria-hidden": "true" }, fams.map((f) => artImg(`guardian-${f}`, { cls: "st-fig" }))) : null;
   const right = el("div", { class: "st-right" }, [feature, figure, row].filter(Boolean));
   const root = el("section", { class: "pl-stage", "aria-labelledby": "pl-next" }, [sceneA, sceneB, info, right]);
+  // The figure and the room drift a little against the pointer, for depth.
+  if (!reducedMotion()) {
+    root.addEventListener("pointermove", (e) => {
+      const r = root.getBoundingClientRect();
+      root.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      root.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    });
+    root.addEventListener("pointerleave", () => {
+      root.style.setProperty("--px", "0");
+      root.style.setProperty("--py", "0");
+    });
+  }
   const big = new Map();
   let playing = null;
   const aura = painted ? null : createAura({ always: lively });
@@ -296,6 +308,7 @@ function week(plan) {
         el("button", {
           type: "button",
           class: "pl-day-chip",
+          style: `--i:${k}`,
           "data-weekday": String(d.weekday),
           "aria-pressed": String(shown.has(d.weekday)),
           "aria-label": `${k === 0 ? "Tomorrow" : new Date(d.date).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}: ${d.off ? "off" : d.blocks.length ? formatMinutes(d.minutes) : "free"}`,
@@ -388,7 +401,7 @@ function subjectCard(s, now, v = subjectView(s, now)) {
     : el(
         "ol",
         { class: "pl-topics", "aria-label": `${v.name} topics` },
-        v.list.map((tp) => {
+        v.list.map((tp, i) => {
           const t = v.states[tp.id];
           const met = t && !(t.n === 0 && t.covered === 0 && t.minutes === 0);
           const m = met ? L.mastery(t) : 0;
@@ -400,7 +413,7 @@ function subjectCard(s, now, v = subjectView(s, now)) {
             el("button", {
               type: "button",
               class: `pl-topic${met ? " met" : ""}${due && due <= now ? " due" : ""}`,
-              style: met ? `--m:${m.toFixed(2)}` : null,
+              style: `--i:${i}${met ? `;--m:${m.toFixed(2)}` : ""}`,
               "aria-label": `${tp.name}: ${state}`,
               title: `${tp.name} — ${state}`,
               onClick: () => topicSheet(s.id, tp),
@@ -638,19 +651,36 @@ function tabbed(parts) {
     } catch {
       /* private window: chosen for this visit */
     }
-    for (const b of bar.children) {
+    for (const b of bar.querySelectorAll(".pl-tab")) {
       const on = b.dataset.tab === id;
       b.setAttribute("aria-selected", String(on));
       b.tabIndex = on ? 0 : -1;
       if (on && focus) b.focus();
     }
     for (const p of panels) p.hidden = p.id !== `pl-panel-${id}`;
+    moveInk();
+  };
+  // A pill that slides to the chosen tab (the owner, 11 Dec 2026: "work
+  // on some animations").
+  const ink = el("span", { class: "pl-tab-ink", "aria-hidden": "true" });
+  const moveInk = () => {
+    const on = bar.querySelector('[aria-selected="true"]');
+    if (!on || !on.offsetWidth) return;
+    ink.style.setProperty("--x", `${on.offsetLeft}px`);
+    ink.style.setProperty("--w", `${on.offsetWidth}px`);
+    bar.classList.add("has-ink");
   };
   const bar = el(
     "div",
     { class: "pl-tabs", role: "tablist", "aria-label": "Your plan" },
     TABS.map(([id, label]) => el("button", { type: "button", role: "tab", class: "pl-tab", id: `pl-tab-${id}`, "data-tab": id, "aria-controls": `pl-panel-${id}`, "aria-selected": String(id === current), tabIndex: id === current ? 0 : -1, text: label, onClick: () => pick(id) }))
   );
+  bar.prepend(ink);
+  // Fonts and looks change a tab's width: follow every tab, not only the bar.
+  if (typeof ResizeObserver === "function") {
+    const watch = new ResizeObserver(moveInk);
+    for (const n of [bar, ...bar.querySelectorAll(".pl-tab")]) watch.observe(n);
+  }
   // Arrow keys move along the tabs, as a tab list should.
   bar.addEventListener("keydown", (e) => {
     const k = TABS.findIndex(([id]) => id === tabNow());
