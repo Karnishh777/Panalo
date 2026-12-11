@@ -10,6 +10,33 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **A plan that answers back, a question bank, a world you can read**
+  (11 December, the tenth round). The owner: the calendar ignored the
+  plan, Now's little calendar was childish, the plan should react to what
+  a student does, the question backend was weak, and the world "not that
+  great". The Calendar now shows the plan's sessions and the chosen
+  papers' dates in the day, week and month views. Now's month reads like
+  a planner: dates, one thin line a day in its subjects' colours for time
+  studied, dashed for what's planned, a mark for an exam, today ringed.
+  Today's blocks each say why they're there, Today lists what's done,
+  moved on and added since the morning, and a free focus session on a
+  subject with work today can count toward that block. Every question now
+  keeps its result: a status (not tried, needs review under 75%, strong,
+  solved) and a retry ladder (missed, again in 3 days, a checkup a week
+  later, mastered), with due retries asked first. That fixed a fault: a
+  topic's list of asked questions could outgrow the 2,048 bytes its
+  column allows (2,166 at 60 entries, measured), after which the topic
+  couldn't be saved; it keeps 30 now, and no topic has more than 14
+  questions. From that, after topiqal.in but only the essentials: a
+  question bank for each subject (every question numbered by topic, one
+  square each by how it went), a mistakes notebook, and sets made from
+  chosen topics, 5, 10 or 15 questions, timed by a clock that counts up.
+  No points, no ranking, no streak. In World, hovering a row of the legend
+  shows that feature at full on the globe, turning it to night for the
+  aurora and the lights; the globe fits the first screen and stays in
+  view. The header is calmer (the level and the clock in one pill, the
+  nav a quiet track), Study's pickers match, and the app has a footer.
+  Pieces left out of a card no longer print as the word "null".
 - **Calm motion, smoother pages, ready to launch** (11 December, the ninth
   round). Plan's motion was "too random": it now has one easing and two
   lengths, and moves only what changed (the tab pill, a part fading up
