@@ -1,0 +1,55 @@
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px;">
+    <span style="display: flex; align-items: center; gap: 9px;">
+      <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 34% 32%, #DCD6FF 0%, #7B6CF6 55%, #2A1F66 100%); box-shadow: 0 0 14px rgba(123,108,246,0.55);"></span>
+      <span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 19px; letter-spacing: -0.01em;">panalo</span>
+    </span>
+    <span style="display: flex; align-items: center; gap: 8px;">
+      <button type="button" aria-label="Warp: search and jump" style="width: 44px; height: 44px; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; background: rgba(255,255,255,0.04); color: #ECEAF4; display: grid; place-items: center;">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-3.5-3.5"/></svg>
+      </button>
+      <a href="Me.dc.html" aria-label="You" style="width: 44px; height: 44px; border-radius: 999px; background: rgba(123,108,246,0.22); border: 1px solid rgba(169,156,255,0.45); display: grid; place-items: center; font-weight: 700; text-decoration: none;">A</a>
+    </span>
+  </header>
+  <div style="padding: 6px 18px 0; display: flex; flex-direction: column; gap: 16px;">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #A19DB4;">Wed 2 December</span>
+        <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 31px; line-height: 1.02; letter-spacing: -0.02em;">Afternoon,<br>Alex.</h1>
+      </div>
+      <a href="World.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;">
+        <span aria-hidden="true" style="width: 62px; height: 62px; border-radius: 50%; background: url(assets/earth-albedo-1024.jpg) 38% 50% / auto 100%; box-shadow: inset -16px -8px 22px rgba(0,0,0,0.85), inset 3px 2px 8px rgba(255,255,255,0.18), 0 0 26px rgba(110,150,255,0.35);"></span>
+        <span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #A19DB4;">this week 3 h 40</span>
+      </a>
+    </div>
+    <section aria-labelledby="t-next" style="background: linear-gradient(160deg, rgba(123,108,246,0.16), rgba(255,255,255,0.03) 55%); border: 1px solid rgba(169,156,255,0.28); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+      <span style="display: flex; align-items: center; gap: 8px;">
+        <span style="padding: 2px 10px; border-radius: 999px; background: rgba(169,156,255,0.16); color: #C9C0FF; font-size: 12px; font-weight: 600;">JEE Physics</span>
+        <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A19DB4;">Up next · 16:25</span>
+      </span>
+      <h2 id="t-next" style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 25px; line-height: 1.08; letter-spacing: -0.015em;">Kinematics</h2>
+      <p style="margin: 0; font-size: 14px; color: #A19DB4;">Quick check · 5 questions · about 10 minutes</p>
+      <a href="Practice.dc.html" style="margin-top: 6px; display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px; background: #7B6CF6; color: #FFFFFF; font-weight: 600; font-size: 16px; text-decoration: none; box-shadow: 0 8px 24px rgba(123,108,246,0.35);">Start</a>
+    </section>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; background: rgba(255,255,255,0.04); color: #ECEAF4; font: 500 14px 'Geist', sans-serif;"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #7CC7E8; box-shadow: 0 0 10px #7CC7E8;"></span>A breathing minute</button>
+      <button type="button" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; background: rgba(255,255,255,0.04); color: #ECEAF4; font: 500 14px 'Geist', sans-serif;"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #F5B85C;"></span>Question of the day</button>
+    </div>
+    <section aria-labelledby="t-day" style="background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; padding: 14px 18px 4px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 id="t-day" style="margin: 0; font-size: 16px; font-weight: 600;">Later today</h2>
+        <a href="Plan.dc.html" style="font-size: 13px; color: #A19DB4;">The week</a>
+      </div>
+      <ol style="list-style: none; margin: 6px 0 0; padding: 0;">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+          <li style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,0.07);">
+            <span style="width: 42px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A19DB4;">{{ r.time }}</span>
+            <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{ r.dot }}; box-shadow: 0 0 8px {{ r.dot }};"></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+              <span style="font-weight: 600; font-size: 14px;">{{ r.title }}</span>
+              <span style="font-size: 12px; color: #A19DB4;">{{ r.meta }}</span>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+  </div>

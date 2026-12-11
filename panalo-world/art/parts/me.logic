@@ -1,0 +1,26 @@
+  renderVals() {
+    const ACTIVE = 'me';
+@@TABS@@
+    return {
+      trackers: [
+        { label: 'Focus', value: '6 h 10', note: 'study time', dot: '#A99CFF' },
+        { label: 'Football', value: '3 sessions', note: '4 h 30', dot: '#5FD3A0' },
+        { label: 'Piano', value: '85 min', note: '5 days', dot: '#F5B85C' },
+        { label: 'Reading', value: '2 books', note: 'this month', dot: '#F5B85C' },
+        { label: 'Sleep', value: '8 h 20', note: 'average · private', dot: '#6F8EF0' },
+        { label: 'Mood', value: 'Steady', note: 'private', dot: '#7CC7E8' }
+      ],
+      record: [
+        { label: 'School football team', hours: '4.5 h/wk' },
+        { label: 'Piano', hours: '2 h/wk' },
+        { label: 'Science club', hours: '1 h/wk' }
+      ],
+      rows: [
+        { label: 'Look', value: 'Glass', ink: '#ECEAF4' },
+        { label: 'Privacy and data', value: '', ink: '#ECEAF4' },
+        { label: 'Need help now', value: '', ink: '#7CC7E8' }
+      ],
+      tabs: TABS
+    };
+  }
+}

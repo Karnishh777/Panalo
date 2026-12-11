@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07060D}
+a{color:#ECEAF4}a:hover{color:#C9C0FF}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background-color: #07060D; background-image: radial-gradient(1px 1px at 23px 41px, rgba(255,255,255,0.75) 50%, transparent 51%), radial-gradient(1px 1px at 141px 97px, rgba(255,255,255,0.5) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 87px 163px, rgba(206,198,255,0.85) 50%, transparent 51%), radial-gradient(1px 1px at 196px 14px, rgba(255,255,255,0.4) 50%, transparent 51%), radial-gradient(1px 1px at 58px 212px, rgba(255,255,255,0.35) 50%, transparent 51%), radial-gradient(1px 1px at 172px 188px, rgba(255,255,255,0.55) 50%, transparent 51%), radial-gradient(70% 40% at 95% -6%, rgba(112,98,240,0.24), transparent 70%), radial-gradient(60% 35% at -10% 104%, rgba(70,150,210,0.13), transparent 70%); background-size: 220px 230px, 220px 230px, 220px 230px, 220px 230px, 220px 230px, 220px 230px, 100% 100%, 100% 100%; color: #ECEAF4; font-family: 'Geist', system-ui, sans-serif; font-size: 15px; line-height: 1.45;">
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px;">
+    <span style="display: flex; align-items: center; gap: 9px;">
+      <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 34% 32%, #DCD6FF 0%, #7B6CF6 55%, #2A1F66 100%); box-shadow: 0 0 14px rgba(123,108,246,0.55);"></span>
+      <span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 19px; letter-spacing: -0.01em;">panalo</span>
+    </span>
+    <span style="display: flex; align-items: center; gap: 8px;">
+      <button type="button" aria-label="Warp: search and jump" style="width: 44px; height: 44px; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; background: rgba(255,255,255,0.04); color: #ECEAF4; display: grid; place-items: center;">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-3.5-3.5"></path></svg>
+      </button>
+      <a href="Me.dc.html" aria-label="You" style="width: 44px; height: 44px; border-radius: 999px; background: rgba(123,108,246,0.22); border: 1px solid rgba(169,156,255,0.45); display: grid; place-items: center; font-weight: 700; text-decoration: none;">A</a>
+    </span>
+  </header>
+  <div style="padding: 6px 18px 0; display: flex; flex-direction: column; gap: 16px;">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #A19DB4;">Wed 2 December</span>
+        <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 31px; line-height: 1.02; letter-spacing: -0.02em;">Afternoon,<br>Alex.</h1>
+      </div>
+      <a href="World.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;">
+        <span aria-hidden="true" style="width: 62px; height: 62px; border-radius: 50%; background: url(assets/earth-albedo-1024.jpg) 38% 50% / auto 100%; box-shadow: inset -16px -8px 22px rgba(0,0,0,0.85), inset 3px 2px 8px rgba(255,255,255,0.18), 0 0 26px rgba(110,150,255,0.35);"></span>
+        <span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #A19DB4;">this week 3 h 40</span>
+      </a>
+    </div>
+    <section aria-labelledby="t-next" style="background: linear-gradient(160deg, #6CF68829, rgba(255,255,255,0.03) 55%); border: 1px solid rgba(169,156,255,0.28); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; align-items: center; gap: 8px; color: #eceaf4">
+        <span style="padding: 2px 10px; border-radius: 999px; background: rgba(169,156,255,0.16); color: #C9C0FF; font-size: 12px; font-weight: 600;">JEE Physics</span>
+        <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A19DB4;">Up next · 16:25</span>
+      </span>
+      <h2 id="t-next" style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 25px; line-height: 1.08; letter-spacing: -0.015em;">Kinematics</h2>
+      <p style="margin: 0; font-size: 14px; color: #A19DB4;">Quick check · 5 questions · about 10 minutes</p>
+      <a href="Practice.dc.html" style="margin-top: 6px; display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px; color: #FFFFFF; font-weight: 600; font-size: 16px; text-decoration: none; box-shadow: 0 8px 24px rgba(123,108,246,0.35); background-color: #c9c5d8">Start</a>
+    </section>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; background: rgba(255,255,255,0.04); color: #ECEAF4; font: 500 14px 'Geist', sans-serif;"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #7CC7E8; box-shadow: 0 0 10px #7CC7E8;"></span>A breathing minute</button>
+      <button type="button" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; background: rgba(255,255,255,0.04); color: #ECEAF4; font: 500 14px 'Geist', sans-serif;"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #F5B85C;"></span>Question of the day</button>
+    </div>
+    <section aria-labelledby="t-day" style="background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.10); border-radius: 22px; padding: 14px 18px 4px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 id="t-day" style="margin: 0; font-size: 16px; font-weight: 600;">Later today</h2>
+        <a href="Plan.dc.html" style="font-size: 13px; color: #A19DB4;">The week</a>
+      </div>
+      <ol style="list-style: none; margin: 6px 0 0; padding: 0;">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+          <li style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,0.07);">
+            <span style="width: 42px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A19DB4;">{{ r.time }}</span>
+            <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{ r.dot }}; box-shadow: 0 0 8px {{ r.dot }};"></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+              <span style="font-weight: 600; font-size: 14px;">{{ r.title }}</span>
+              <span style="font-size: 12px; color: #A19DB4;">{{ r.meta }}</span>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+  </div>
+  <nav aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 14px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 6px; border: 1px solid rgba(255,255,255,0.12); border-radius: 26px; background: rgba(16,14,26,0.82); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <a href="{{ t.href }}" aria-current="{{ t.current }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; border-radius: 20px; background: {{ t.fill }}; color: {{ t.ink }}; font-size: 11px; font-weight: 600; text-decoration: none;">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.icon }}"></path></svg>
+        {{ t.label }}
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ACTIVE = 'today';
+    const ICON = {
+      today: 'M12 3v2 M12 19v2 M5 12H3 M21 12h-2 M6.3 6.3l1.4 1.4 M16.3 16.3l1.4 1.4 M6.3 17.7l1.4-1.4 M16.3 7.7l1.4-1.4 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+      plan: 'M4 6h16v14H4z M4 10h16 M9 3v5 M15 3v5',
+      practice: 'M6 3h9l3 3v15H6z M9 12l2 2 4-4',
+      world: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18',
+      me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'
+    };
+    const tab = (key, label, href) => {
+      const on = key === ACTIVE;
+      return { label, href, icon: ICON[key], current: on ? 'page' : 'false', fill: on ? 'rgba(123,108,246,0.22)' : 'transparent', ink: on ? '#C9C0FF' : '#A19DB4' };
+    };
+    const TABS = [
+      tab('today', 'Today', 'Today.dc.html'),
+      tab('plan', 'Plan', 'Plan.dc.html'),
+      tab('practice', 'Practice', 'Practice.dc.html'),
+      tab('world', 'World', 'World.dc.html'),
+      tab('me', 'Me', 'Me.dc.html')
+    ];
+    return {
+      rows: [
+        { time: '17:00', title: 'Football training', meta: '90 min · counts as your hour of movement', dot: '#5FD3A0' },
+        { time: '18:45', title: 'Piano', meta: 'Scales, then one piece · 20 min', dot: '#F5B85C' },
+        { time: '19:30', title: 'Limits and continuity', meta: 'JEE Maths · learn it, then a short check', dot: '#A99CFF' },
+        { time: '22:30', title: 'Sleep', meta: '8 h 30 planned · screens off at 22:00', dot: '#6F8EF0' }
+      ],
+      tabs: TABS
+    };
+  }
+}
+</script>
+</body>
+</html>

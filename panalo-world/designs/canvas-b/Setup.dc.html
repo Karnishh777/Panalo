@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF7F2}
+a{color:#1A1816}a:hover{color:#D95D39}
+button{cursor:pointer}
+.wc{transition:opacity 700ms ease}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background-color: #FAF7F2; background-image: radial-gradient(120% 55% at 50% -10%, #FFFDF9 0%, rgba(250,247,242,0) 60%), radial-gradient(rgba(26,24,22,0.035) 0.6px, transparent 0.8px); background-size: 100% 100%, 5px 5px; color: #1A1816; font-family: 'Geist', system-ui, sans-serif; font-size: 15px; line-height: 1.45;">
+<div style="padding: 18px 22px 0; display: flex; flex-direction: column; gap: 14px;"><div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="font-family: 'Newsreader', Georgia, serif; font-style: italic; font-size: 24px;">Panalo.</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B645B; color: #6B645B;">Step 2 of 6</span></div><span style="display: block; height: 3px; border-radius: 99px; background: rgba(26,24,22,0.08); overflow: hidden;"><i style="display: block; height: 100%; width: 33%; background: #1A1816; border-radius: 99px;"></i></span><h1 style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: 34px; line-height: 1.05; letter-spacing: -0.015em;">What leads your week?</h1><p style="margin: 0; color: #6B645B;">Pick the one you would protect first. Panalo plans everything else around it, and you can change it whenever you like.</p><div role="radiogroup" aria-label="What leads your week" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;"><sc-for list="{{ archetypes }}" as="a" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ a.checked }}" onClick="{{ a.pick }}" style="position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 132px; padding: 14px; border: {{ a.border }}; border-radius: 16px; background: {{ a.fill }}; color: #1A1816; text-align: left; font-family: 'Geist', sans-serif; transition: background 200ms, border-color 200ms;"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ a.accent }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ a.icon }}"/></svg><span style="font-family: 'Newsreader', Georgia, serif; font-size: 20px; font-weight: 500;">{{ a.name }}</span><span style="font-size: 12.5px; line-height: 1.35; color: #6B645B;">{{ a.line }}</span><span aria-hidden="true" style="position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 50%; background: {{ a.accent }}; opacity: {{ a.on }}; display: grid; place-items: center; transition: opacity 200ms;"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFDF9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></span></button></sc-for></div><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B645B; color: #6B645B;">Your sports · pick any, or none</span><div style="display: flex; flex-wrap: wrap; gap: 6px;"><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid #1A1816; border-radius: 999px; background: #1A1816; color: #FAF7F2; font-size: 13px; font-weight: 500;">Football</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid #1A1816; border-radius: 999px; background: #1A1816; color: #FAF7F2; font-size: 13px; font-weight: 500;">Swimming</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(26,24,22,0.12); border-radius: 999px; background: #FFFDF9; color: #1A1816; font-size: 13px; font-weight: 500;">Cricket</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(26,24,22,0.12); border-radius: 999px; background: #FFFDF9; color: #1A1816; font-size: 13px; font-weight: 500;">Basketball</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(26,24,22,0.12); border-radius: 999px; background: #FFFDF9; color: #1A1816; font-size: 13px; font-weight: 500;">Badminton</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(26,24,22,0.12); border-radius: 999px; background: #FFFDF9; color: #1A1816; font-size: 13px; font-weight: 500;">Tennis</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(26,24,22,0.12); border-radius: 999px; background: #FFFDF9; color: #1A1816; font-size: 13px; font-weight: 500;">Athletics</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(26,24,22,0.12); border-radius: 999px; background: #FFFDF9; color: #1A1816; font-size: 13px; font-weight: 500;">Table tennis</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(26,24,22,0.12); border-radius: 999px; background: #FFFDF9; color: #1A1816; font-size: 13px; font-weight: 500;">+ Other</span><span style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(26,24,22,0.12); border-radius: 999px; background: #FFFDF9; color: #1A1816; font-size: 13px; font-weight: 500;">None, purely academic</span></div><button type="button" style="margin-top: 4px; min-height: 50px; border: 0; border-radius: 999px; background: {{ cta }}; color: #FFFDF9; font: 600 16px 'Geist', sans-serif; transition: background 250ms;">{{ ctaLabel }}</button></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { arch: 'balanced' };
+  }
+  renderVals() {
+    const A = [
+      { id: 'academic', name: 'Academic', line: 'Exams and deep study lead. Sport and hobbies keep their share.', accent: '#D95D39', tint: '#F6E3DB', icon: 'M3 6c3-2 6-2 9 0v13c-3-2-6-2-9 0z M12 6c3-2 6-2 9 0v13c-3-2-6-2-9 0z' },
+      { id: 'athlete', name: 'Athlete', line: 'Training and recovery lead. Study fits the windows around them.', accent: '#2D6A4F', tint: '#DDEBE3', icon: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l3 2 M10 2h4' },
+      { id: 'maker', name: 'Maker', line: 'Studio time leads: music, code, art or writing.', accent: '#D97706', tint: '#F8E8CC', icon: 'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
+      { id: 'balanced', name: 'Balanced', line: 'A bit of everything, kept even across the week.', accent: '#1A1816', tint: '#ECE6DC', icon: 'M12 3v18 M6 21h12 M4 7h16 M4 7l-2.5 6h5z M20 7l-2.5 6h5z' }
+    ];
+    const on = A.find(a => a.id === this.state.arch) || A[3];
+    return {
+      archetypes: A.map(a => {
+        const sel = a.id === on.id;
+        return { ...a, checked: sel ? 'true' : 'false', on: sel ? '1' : '0',
+          fill: sel ? a.tint : '#FFFDF9', border: sel ? '1.5px solid ' + a.accent : '1px solid rgba(26,24,22,0.12)',
+          pick: () => this.setState({ arch: a.id }) };
+      }),
+      cta: on.accent,
+      ctaLabel: 'Continue as ' + on.name
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Files Cloudflare must not serve when this repo deploys as a Worker with
+# static assets (wrangler.toml, directory = "./"). Same syntax as .gitignore.
+# panalo-world/ is a separate project kept here for safe keeping; it is not
+# part of the Panalo Students site.
+panalo-world/

@@ -1,0 +1,43 @@
+  constructor(props) {
+    super(props);
+    this.state = { outcome: null, mood: null };
+  }
+  renderVals() {
+    const ACTIVE = 'today';
+@@TABS@@
+    const { outcome, mood } = this.state;
+    const LOGGED = {
+      did: 'Logged: football, 90 min. Your hour of movement is done.',
+      short: 'Logged: football, cut short. Tonight stays as planned.',
+      skipped: 'Logged as skipped. Your week still has two more sessions.'
+    };
+    const outcomes = [['did', 'Did it', '#C8EBD2'], ['short', 'Cut short', '#FFE1C2'], ['skipped', 'Skipped', '#FFFDF8']]
+      .map(([key, label, fill]) => ({ label, fill, pick: () => this.setState({ outcome: key }) }));
+    const FACES = [
+      ['rough', 'Rough', '#F9D3DA', 'M8.5 16.5c2-2 5-2 7 0'],
+      ['meh', 'Meh', '#FFE1C2', 'M8.5 15.5h7'],
+      ['okay', 'Okay', '#FFFDF8', 'M9 15c1.5 1 4.5 1 6 0'],
+      ['good', 'Good', '#C8EBD2', 'M8.5 14.5c2 2.5 5 2.5 7 0'],
+      ['great', 'Great', '#FFE066', 'M8 14h8c-1 3.5-7 3.5-8 0z']
+    ];
+    const moods = FACES.map(([key, label, color, mouth]) => {
+      const on = mood === key;
+      return {
+        label, mouth, pressed: on ? 'true' : 'false',
+        fill: on ? color : '#FFFDF8', shadow: on ? '3px 3px 0 #161412' : 'none',
+        pick: () => this.setState({ mood: on ? null : key })
+      };
+    });
+    return {
+      asking: outcome === null,
+      logged: outcome !== null,
+      checkTitle: outcome === null ? 'How did training go?' : 'Got it, thanks.',
+      loggedLine: outcome ? LOGGED[outcome] : '',
+      outcomes,
+      undo: () => this.setState({ outcome: null }),
+      moodTitle: mood ? 'Mood saved. Only you can see it.' : 'And how is today feeling? One tap.',
+      moods,
+      tabs: TABS
+    };
+  }
+}

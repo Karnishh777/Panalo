@@ -1,0 +1,36 @@
+  constructor(props) {
+    super(props);
+    this.state = { best: 0 };
+  }
+  renderVals() {
+    const ACTIVE = 'me';
+@@TABS@@
+    const FEED_ICON = {
+      practice: 'M6 3h9l3 3v15H6z M9 12l2 2 4-4',
+      ball: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7l4 3-1.5 5h-5L8 10z',
+      moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'
+    };
+    const BESTS = [
+      { what: 'JEE Physics', value: '80%', change: '↑ from 60%', note: 'Kinematics quick check, today at 16:37' },
+      { what: 'Focus', value: '52 min', change: '↑ from 41 min', note: 'Longest unbroken session, Monday' },
+      { what: 'SAT Math', value: '9 / 10', change: '↑ from 7 / 10', note: 'Linear equations set, Sunday' }
+    ];
+    const n = BESTS.length;
+    const i = ((this.state.best % n) + n) % n;
+    return {
+      story: [
+        { day: 'Today', text: 'Slept a solid eight hours, got four of five kinematics questions right, then ninety minutes of football. The Observatory is close to level five.' },
+        { day: 'Tue 1', text: 'A quieter day: twenty minutes of piano and the last chapter of your book. The Library grew a shelf.' }
+      ],
+      best: BESTS[i],
+      prevBest: () => this.setState({ best: i - 1 }),
+      nextBest: () => this.setState({ best: i + 1 }),
+      feed: [
+        { what: 'Sleep, 22:50 to 06:55', how: 'From your bedtime · one tap to confirm', amount: '8 h 05', fill: '#DCEBF0', icon: FEED_ICON.moon },
+        { what: 'Kinematics check', how: 'From Practice · 4 of 5 right', amount: '12 min', fill: '#CFE0FF', icon: FEED_ICON.practice },
+        { what: 'Football training', how: 'From your plan · you tapped “Did it”', amount: '90 min', fill: '#C8EBD2', icon: FEED_ICON.ball }
+      ],
+      tabs: TABS
+    };
+  }
+}

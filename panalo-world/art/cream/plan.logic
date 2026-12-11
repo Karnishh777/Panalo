@@ -1,0 +1,32 @@
+  renderVals() {
+    const ACTIVE = 'plan';
+@@TABS@@
+    const FILL = { school: '#EDE6D8', study: '#CFE0FF', sport: '#C8EBD2', hobby: '#FFE066', free: 'transparent', sleep: '#DCEBF0' };
+    const block = (time, title, meta, kind, h, done) => ({
+      time, title, meta, h: h + 'px', fill: FILL[kind], done,
+      border: kind === 'free' ? 'dashed' : 'solid', opacity: done ? '0.72' : '1'
+    });
+    const day = (name, num, sport, hobby, on) => ({
+      name, num, pressed: on ? 'true' : 'false',
+      fill: on ? '#161412' : '#FFFDF8', ink: on ? '#F6F1E7' : '#161412', ring: '#161412',
+      sport: sport ? '#C8EBD2' : 'transparent', sportRing: sport ? '#161412' : 'transparent',
+      hobby: hobby ? '#FFE066' : 'transparent', hobbyRing: hobby ? '#161412' : 'transparent'
+    });
+    return {
+      days: [
+        day('Mon', '30', true, false, false), day('Tue', '1', false, true, false), day('Wed', '2', true, true, true),
+        day('Thu', '3', false, true, false), day('Fri', '4', true, false, false), day('Sat', '5', true, true, false), day('Sun', '6', false, false, false)
+      ],
+      blocks: [
+        block('07:40', 'School', 'Until 14:30 · home by 15:10', 'school', 40, true),
+        block('16:25', 'Kinematics', 'JEE Physics · quick check · 12 min', 'study', 40, true),
+        block('17:00', 'Football training', '90 min · your hour of movement', 'sport', 58, true),
+        block('18:45', 'Piano', 'Scales, then one piece · 20 min', 'hobby', 40, false),
+        block('19:30', 'Limits and continuity', 'JEE Maths · learn, then check · 45 min', 'study', 46, false),
+        block('20:15', 'Your time', 'Kept free: a fifth of free time stays yours', 'free', 40, false),
+        block('22:30', 'Sleep', 'Until 07:00 · 8 h 30', 'sleep', 40, false)
+      ],
+      tabs: TABS
+    };
+  }
+}
