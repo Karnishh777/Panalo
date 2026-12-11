@@ -172,6 +172,13 @@ vec3 shadeEarth(vec3 n, vec3 f, vec3 L, vec3 V, vec2 uv, vec3 P) {
   float wobble = (fbm(P * 38.0, 3) - 0.5) * 0.02;
   float land = smoothstep(uEarthT - 0.005, uEarthT + 0.005, e + wobble) * isLand;
   vec3 map = texture2D(uMoist, eu).rgb;
+  // Sharper than the map it has (the owner, 11 Dec 2026: "make the higher
+  // definition earth compatible for most of the devices by creating an
+  // illusion"). An unsharp mask against the map's own softer mip level
+  // lifts coasts, rivers and ridges, so the 1024 and 2048 maps that most
+  // devices load read like a bigger one; no extra download.
+  vec3 soft = texture2D(uMoist, eu, 1.8).rgb;
+  map = clamp(map + (map - soft) * 0.6, 0.0, 1.0);
   map = map * map * (0.8 + 0.2 * map);             // to linear light
   // Relief (v0.3): the land's own elevation (NASA's) tilts the ground
   // towards or away from the sun, so ranges, plateaus and valleys show,
@@ -197,6 +204,15 @@ vec3 shadeEarth(vec3 n, vec3 f, vec3 L, vec3 V, vec2 uv, vec3 P) {
   vec3 landCol = mix(map, mix(dry, map, 0.45 + 0.55 * uForest), green);
   // Sport and movement: the valleys come greener.
   landCol = mix(landCol, landCol * vec3(0.85, 1.18, 0.88), uVital * green * 0.7);
+  // Seen close, where one texel of the map spans several pixels, a fine
+  // grain of ground (the tiling detail noise, two scales) fades in, so the
+  // land keeps texture instead of going smooth: detail the eye reads as
+  // a higher-resolution map.
+  float closeK = clamp(1.0 - gPx * 260.0, 0.0, 1.0) * land;
+  if (closeK > 0.0) {
+    float grain = (tn(P * 420.0) - 0.5) * 0.7 + (tn(P * 1500.0) - 0.5) * 0.3;
+    landCol *= 1.0 + grain * 0.32 * closeK;
+  }
   // The sea: the map's own ocean, depths shaded in; and above land that
   // hasn't risen yet, shallow water over a sunken continent.
   // Before any land has risen the sea is one deep ocean; the real seafloor

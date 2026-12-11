@@ -22,6 +22,7 @@ import { hasPlan, currentPlan, loadBanks, banksReady, colourOf, focusedToday, wo
 import { weekCapacity } from "../model/capacity.js";
 import { ring } from "../rings.js";
 import { workGrid } from "../work-grid.js";
+import { kpiStrip, heatPanel, sharePanel } from "../dash-cards.js";
 import { nextBlock, blockTitle, blockSub, blockTask } from "../model/plan.js";
 import { startBlock } from "../block-check.js";
 import { onArt, guardianOf } from "../art.js";
@@ -37,6 +38,9 @@ let subEl;
 let stepEl;
 let pulseEl;
 let workEl;
+let kpiEl;
+let heatEl;
+let shareEl;
 let globe = null;
 let unsubs = [];
 let minuteTimer = null;
@@ -253,6 +257,11 @@ function renderLog() {
   logEl.replaceChildren(...parts);
   pulseEl.replaceChildren(...pulse(now, w));
   workEl.replaceChildren(...workPanel(now));
+  const subjects = subjectList();
+  const at = new Date(now);
+  kpiEl.replaceChildren(kpiStrip({ sessions: store.sessions, results: store.results, subjects, now: at }));
+  heatEl.replaceChildren(...heatPanel({ sessions: store.sessions, now: at }));
+  shareEl.replaceChildren(...sharePanel({ sessions: store.sessions, subjects, now: at }));
 
   // The one-line summary under the greeting.
   const bits = [];
@@ -302,8 +311,13 @@ function pulse(now, w) {
   ];
 }
 
+// The student's subjects by name and colour, as sessions record them.
+function subjectList() {
+  return hasPlan() ? profile().subjects.map((x) => ({ name: nameOf(x.id), colour: colourOf(x.id) })) : [];
+}
+
 function workPanel(now) {
-  const subjects = hasPlan() ? profile().subjects.map((x) => ({ name: nameOf(x.id), colour: colourOf(x.id) })) : [];
+  const subjects = subjectList();
   return [
     el("div", { class: "panel-head" }, [el("h2", { text: "How you've worked" }), el("a", { href: "#/calendar", text: "Calendar" })]),
     workGrid({ sessions: store.sessions, subjects, now }),
@@ -389,12 +403,16 @@ export function mount(section, ctx) {
   logEl = el("div", { class: "now-log" });
   pulseEl = el("section", { class: "now-pulse panel", "aria-label": "Today at a glance" });
   workEl = el("section", { class: "now-work panel tone-focus", "aria-label": "How you've worked" });
+  kpiEl = el("section", { class: "now-kpis", "aria-label": "Your study at a glance" });
+  heatEl = el("section", { class: "now-heat panel", "aria-label": "When you study" });
+  shareEl = el("section", { class: "now-share panel", "aria-label": "Where the time goes" });
   // Idle, Pan dozes beside your world.
   const sleeper = el("div", { class: "now-sleeper", "aria-hidden": "true" });
   onArt(() => sleeper.replaceChildren(panArt("sleep", { size: 140 })));
   root.append(
     el("div", { class: "s-head now-top" }, [el("div", { class: "now-head" }, [el("p", { class: "kicker toned tone-time", text: longDate(new Date()) }), greetEl, subEl, stepEl, captureForm()]), pulseEl]),
-    el("div", { class: "now-grid" }, [el("div", { class: "now-instrument" }, [sleeper, orbitSlot, el("p", { class: "orbit-legend faint" }, [legend("time", "classes & events"), legend("focus", "focus done"), legend("alert", "deadlines"), legend("hand", "now")])]), workEl, logEl])
+    kpiEl,
+    el("div", { class: "now-grid" }, [el("div", { class: "now-instrument" }, [sleeper, orbitSlot, el("p", { class: "orbit-legend faint" }, [legend("time", "classes & events"), legend("focus", "focus done"), legend("alert", "deadlines"), legend("hand", "now")])]), workEl, heatEl, shareEl, logEl])
   );
   section.append(root);
   try {

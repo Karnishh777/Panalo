@@ -443,6 +443,17 @@ html[data-look="glass"] body.in-app .pl-stat small {
   gap: 2px;
   margin: 0;
 }
+/* The tile is name, ring, minutes in every look. The old four-row grid
+   (name, dots, bar, minutes) squeezed the minutes in behind the ring, and
+   Signal and Verse showed them as a stray glyph beside the date. */
+.pl-side-card .pl-day-chip {
+  grid-template-rows: none;
+  justify-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px 2px;
+  text-align: center;
+}
 html[data-look="glass"] body.in-app .pl-side-card .pl-day-chip {
   display: grid;
   grid-template-rows: none;

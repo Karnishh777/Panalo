@@ -82,41 +82,60 @@ export function openBlockCheck(block, { minutes = 0, sessionId = null, onDone, n
   sheet.dialog.classList.add("block-check");
   sheet.dialog.style.setProperty("--subj", tone);
 
+  // A question laid out the way a good past-paper tool does it (the owner,
+  // 11 Dec 2026, after topiqal.in): a row of pips for where you are, the
+  // question on its own card, lettered answers, and, once you answer, a
+  // card that says which is right and why.
+  const LEVELS = { 1: "Core", 2: "Core", 3: "Extended" };
+  function pips() {
+    return el("ol", { class: "bc-pips", "aria-hidden": "true" }, questions.map((_, k) => {
+      const a = answers[k];
+      const state = a ? (a.correct ? "right" : "wrong") : k === i ? "now" : "";
+      return el("li", { class: state });
+    }));
+  }
+
+  function feedbackCard(right, q) {
+    return el("div", { class: `bc-card bc-why ${right ? "is-right" : "is-wrong"}` }, [
+      el("p", { class: "bc-why-head" }, [el("span", { class: "bc-why-mark", "aria-hidden": "true", text: right ? "✓" : "✗" }), el("b", { text: right ? "Right" : "Not quite" })]),
+      right ? null : el("p", { class: "bc-why-answer" }, [el("span", { class: "bc-why-label", text: "The answer" }), q.o[q.a]]),
+      q.why ? el("p", { class: "bc-why-text" }, [el("span", { class: "bc-why-label", text: "Why" }), q.why]) : null,
+    ]);
+  }
+
   function question() {
     const q = questions[i];
     const order = shuffle(q.o.map((text, idx) => ({ text, idx })));
     const opts = el("div", { class: "bc-options", role: "group", "aria-label": "Answers" });
     const feedback = el("div", { class: "bc-feedback" });
     const next = el("button", { type: "button", class: "btn btn-primary", id: "bc-next", text: i + 1 < questions.length ? "Next question" : "Continue", hidden: true, onClick: () => (++i < questions.length ? question() : after()) });
-    for (const o of order) {
-      opts.append(
-        el("button", {
-          type: "button",
-          class: "bc-option",
-          "data-correct": o.idx === q.a ? "1" : null,
-          text: o.text,
-          onClick: (e) => {
-            const right = o.idx === q.a;
-            answers.push({ correct: right, options: q.o.length, id: q.id, repeat: q.repeat, d: q.d });
-            for (const b of opts.children) {
-              b.disabled = true;
-              if (b.dataset.correct) b.classList.add("is-right");
-            }
-            if (!right) e.currentTarget.classList.add("is-wrong");
-            feedback.replaceChildren(el("b", { text: right ? "Right." : `Not quite. It's “${q.o[q.a]}”.` }), " ", q.why);
-            next.hidden = false;
-            next.focus();
-          },
-        })
-      );
-    }
-    stage.replaceChildren(
+    const rightBtn = [];
+    const head = el("div", { class: "bc-head" }, [
       el("p", { class: "bc-count faint", text: `Question ${i + 1} of ${questions.length}` }),
-      el("p", { class: "bc-q", text: q.q }),
-      opts,
-      feedback,
-      el("div", { class: "bc-foot" }, [next])
-    );
+      pips(),
+      LEVELS[q.d] ? el("span", { class: "bc-tag", text: LEVELS[q.d] }) : null,
+    ]);
+    for (const o of order) {
+      const isRight = o.idx === q.a;
+      const btn = el("button", {
+        type: "button",
+        class: "bc-option",
+        "data-correct": isRight ? "1" : null,
+        onClick: (e) => {
+          answers.push({ correct: isRight, options: q.o.length, id: q.id, repeat: q.repeat, d: q.d });
+          for (const b of opts.children) b.disabled = true;
+          rightBtn[0]?.classList.add("is-right");
+          if (!isRight) e.currentTarget.classList.add("is-wrong");
+          head.replaceChild(pips(), head.querySelector(".bc-pips"));
+          feedback.replaceChildren(feedbackCard(isRight, q));
+          next.hidden = false;
+          next.focus();
+        },
+      }, [el("span", { class: "bc-letter", "aria-hidden": "true" }), el("span", { class: "bc-text", text: o.text })]);
+      if (isRight) rightBtn.push(btn);
+      opts.append(btn);
+    }
+    stage.replaceChildren(head, el("div", { class: "bc-card bc-qcard" }, [el("p", { class: "bc-q", text: q.q })]), opts, feedback, el("div", { class: "bc-foot" }, [next]));
     opts.firstChild?.focus();
   }
 

@@ -121,7 +121,12 @@ export function openCheckIn(subjectId, { then = [] } = {}) {
       el("h3", { class: "ci-h", text: "Any exams or tests so far?" }),
       el("p", { class: "faint small", text: "School tests, mocks, past papers: the total and what you got. Skip it if there aren't any yet." }),
       list,
-      el("div", { class: "ci-exam-row" }, [title, got, total, add]),
+      el("div", { class: "ci-exam-row" }, [
+        el("label", { class: "field ci-f-title" }, [el("span", { text: "Which exam" }), title]),
+        el("label", { class: "field" }, [el("span", { text: "Marks" }), got]),
+        el("label", { class: "field" }, [el("span", { text: "Out of" }), total]),
+        add,
+      ]),
     ];
   }
 
@@ -203,6 +208,7 @@ export function openCheckIn(subjectId, { then = [] } = {}) {
     step = Math.max(1, n);
     const last = v.own || step === 2;
     steps.textContent = v.own ? "" : `Step ${step} of 2`;
+    steps.style.setProperty("--p", String(step / 2));
     back.hidden = step === 1;
     next.textContent = last ? (then.length ? "Save and next subject" : "Save") : "Next";
     next.disabled = false;

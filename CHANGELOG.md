@@ -10,6 +10,30 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **Room to think, each look its own, a fuller dashboard** (11 December,
+  the fourth round). Sheets have room and a system (`css/sheets.css`):
+  wider, ruled section labels, labelled fields, a progress bar in
+  Check-in, each question its own block, the chosen answer tinted in the
+  subject's colour instead of a white pill; Papers are cards with a tick.
+  A quick-check question follows the shape of a good past-paper tool: a
+  pip for each question, the question on its own card, lettered answers,
+  and a card that names the answer and says why. Signal and Verse have
+  their own art and sky (`look-art.js`, `css/look-art.css`): in Signal the
+  guardians are white LED dots and Pan is red, over a black dot grid with a
+  slow red scan; in Verse they are inked like a comic, over two torn
+  universes with speed lines. The week's day tiles lay out name, ring and
+  minutes in every look (the minutes had slipped behind the ring and showed
+  as a stray glyph by the date). Now gains four tiles (this week against
+  last, results, your best time of day, subjects touched), "When you study"
+  (a heat map of the last four weeks by weekday and part of day) and
+  "Where the time goes" (a ring by subject), each with one plain line of
+  insight (`dash-cards.js`, `model/dash-stats.js`; no streaks, no ranks).
+  The Today card no longer counts days ("5 of the last 7 days", "today's
+  star is still unlit"): a tally of days is a streak by another name.
+  The Earth looks sharper on every device: the shader sharpens the map it
+  has against its own softer copy and adds a fine grain of ground seen
+  close, and the 2D globe gets crisper colour and an atmosphere, with no
+  bigger download.
 - **Rewarding, and Now as a dashboard** (10 December, the third round:
   "the app is not rewarding except the globe"). A result gets a word: full
   marks "Full marks. Nice one, bud.", a low mark "No problem, dude. Let's

@@ -644,3 +644,296 @@ html[data-look="glass"] .wall.has-nebula .nebula::after {
     animation: none !important;
   }
 }
+
+/* ---- The dashboard: tiles, when you study, where the time goes (js/dash-cards.js) ---- */
+.now-kpis {
+  margin: 22px 0 6px;
+}
+.dk-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.dk-tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  overflow: hidden;
+}
+html[data-look="glass"] body.in-app .dk-tile,
+html[data-look="glass"] body.in-app .now-heat,
+html[data-look="glass"] body.in-app .now-share {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(18, 22, 32, 0.72), rgba(10, 12, 18, 0.62));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html[data-look="glass"] body.in-app .now-heat,
+html[data-look="glass"] body.in-app .now-share {
+  border-radius: 24px;
+  padding: 20px 22px;
+}
+.dk-label {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dk-value {
+  margin: 0;
+  font: 600 28px/1.1 var(--f-tech, var(--f-body));
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.dk-sub {
+  margin: 0;
+  color: var(--text-3, var(--text-2));
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.dk-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dk-chip.up {
+  background: rgba(127, 214, 194, 0.16);
+  color: #9fe6d4;
+}
+.dk-spark {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 6px;
+}
+.dk-spark rect {
+  fill: color-mix(in srgb, var(--sky, #7fd6c2) 38%, transparent);
+}
+.dk-spark rect.today {
+  fill: var(--sky, #7fd6c2);
+}
+.dk-line .stroke {
+  fill: none;
+  stroke: var(--sky, #7fd6c2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dk-line .fill {
+  fill: color-mix(in srgb, var(--sky, #7fd6c2) 16%, transparent);
+}
+.dk-line circle {
+  fill: var(--sky, #7fd6c2);
+  stroke: var(--bg, #000);
+  stroke-width: 2;
+}
+.dk-dots {
+  display: flex;
+  gap: 6px;
+}
+.dk-dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent);
+}
+.dk-dots i.on {
+  background: var(--c);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.dk-note {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sky, #7fd6c2) 9%, transparent);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dk-spark-ico {
+  color: var(--sky, #7fd6c2);
+}
+
+/* When you study: a heat map, weekday rows, parts of the day across. */
+.hm-grid {
+  display: grid;
+  grid-template-columns: 36px repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+.hm-col {
+  overflow: hidden;
+  color: var(--text-3, var(--text-2));
+  font-size: 10.5px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hm-row {
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+.hm-cell {
+  aspect-ratio: 1.6;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.hm-cell.lit {
+  background: color-mix(in srgb, var(--sky, #7fd6c2) calc(var(--v) * 100%), color-mix(in srgb, var(--text) 5%, transparent));
+  box-shadow: 0 0 calc(var(--v) * 14px) color-mix(in srgb, var(--sky, #7fd6c2) calc(var(--v) * 60%), transparent);
+}
+.hm-split {
+  display: flex;
+  gap: 3px;
+  margin-top: 14px;
+}
+.hm-split span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 3px solid color-mix(in srgb, var(--sky, #7fd6c2) 35%, transparent);
+}
+.hm-split span.best {
+  border-top-color: var(--sky, #7fd6c2);
+}
+.hm-split b {
+  font-size: 13px;
+}
+.hm-split small {
+  overflow: hidden;
+  color: var(--text-3, var(--text-2));
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Where the time goes: a ring by subject and its legend. */
+.sh-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 22px;
+}
+.sh-donut {
+  position: relative;
+  flex: none;
+  width: 132px;
+  height: 132px;
+}
+.sh-track {
+  stroke: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.sh-arc {
+  stroke-linecap: butt;
+  filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.4));
+  transition: stroke-dasharray 0.9s var(--ease-out, ease);
+}
+.sh-mid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.sh-mid b {
+  font: 600 19px/1.1 var(--f-tech, var(--f-body));
+}
+.sh-mid small {
+  color: var(--text-3, var(--text-2));
+  font-size: 11px;
+}
+.sh-legend {
+  flex: 1 1 150px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sh-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.sh-legend i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.sh-legend span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sh-legend b {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.now .now-kpis,
+.now .now-heat,
+.now .now-share {
+  transition: opacity 1.2s ease;
+}
+.now.is-idle .now-kpis,
+.now.is-idle .now-heat,
+.now.is-idle .now-share {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 1099px) {
+  .dk-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 759px) {
+  .now-heat,
+  .now-share {
+    margin-top: 16px;
+  }
+  .dk-strip {
+    gap: 10px;
+  }
+  .dk-tile {
+    padding: 14px 14px 12px;
+    border-radius: 16px;
+  }
+  .dk-value {
+    font-size: 22px;
+  }
+}

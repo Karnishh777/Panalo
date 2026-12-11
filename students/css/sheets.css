@@ -1,0 +1,527 @@
+/* Sheets with room and one system (v0.3, 11 Dec 2026: "pop things like
+   questions are so congested and cramped. give enough space and it should
+   be systematic"). Every sheet (js/ui.js openSheet) follows the same
+   order: a head (title, one line of lead), a body of sections, each led by
+   a small ruled label, fields labelled above their boxes, and a foot with
+   the way back on the left and the way on at the right. Loaded last, so it
+   applies to all three looks; the looks keep their own surfaces. */
+
+dialog.sheet {
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(90vh, 880px);
+}
+dialog.sheet.wide {
+  width: min(880px, calc(100vw - 40px));
+}
+.sheet-head {
+  gap: 16px;
+  padding: 28px 30px 8px;
+}
+.sheet-head h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.sheet-head p {
+  max-width: 62ch;
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.sheet-body {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 18px 30px 26px;
+}
+.sheet-body > p,
+.sheet-body > h3 {
+  margin-block: 0;
+}
+.sheet-body > .faint.small {
+  margin-top: -12px;
+  line-height: 1.5;
+}
+.sheet-foot {
+  gap: 12px;
+  padding: 18px 30px 24px;
+}
+.sheet-foot .btn,
+.ci-foot .btn {
+  min-height: 44px;
+  padding-inline: 22px;
+}
+
+/* Fields: the label above, a box with room to tap. */
+dialog.sheet .field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+dialog.sheet .field > span {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+dialog.sheet .input {
+  min-height: 46px;
+}
+
+/* Section labels: small, ruled, the same in every sheet. */
+dialog.sheet .pp-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 -8px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+dialog.sheet .pp-h::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ---- Check-in (js/check-in.js) ---- */
+.check-in .sheet-body {
+  gap: 22px;
+}
+.ci-steps:not(:empty) {
+  display: grid;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ci-steps:not(:empty)::after {
+  content: "";
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--subj, var(--sky)) calc(var(--p, 0.5) * 100%), var(--line) 0);
+  transition: background-position var(--dur-2, 0.3s);
+}
+.ci-stage {
+  gap: 14px;
+}
+.ci-h {
+  font-size: 19px !important;
+  line-height: 1.3;
+}
+.ci-exam-row {
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--subj, var(--sky)) 5%, transparent);
+}
+.ci-exam-row .btn {
+  min-height: 46px;
+}
+.ci-marks li {
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.ci-foot {
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.ci-foot #ci-next {
+  margin-left: auto;
+}
+.ci-chapter {
+  padding: 14px 0;
+}
+
+/* ---- Papers (js/paper-sheets.js): cards with a tick, not filled pills ---- */
+dialog.sheet .pp-papers {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+html dialog.sheet .pp-paper {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 14px 16px 14px 46px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  white-space: normal;
+}
+html dialog.sheet .pp-paper::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 6px;
+}
+html dialog.sheet .pp-paper b {
+  font-size: 13px;
+  color: var(--text-2);
+}
+html dialog.sheet .pp-paper span {
+  font-size: 15px;
+  font-weight: 600;
+}
+html dialog.sheet .pp-paper[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--subj, var(--sky)) 65%, transparent);
+  background: color-mix(in srgb, var(--subj, var(--sky)) 13%, transparent);
+  color: var(--text);
+}
+html dialog.sheet .pp-paper[aria-pressed="true"]::before {
+  border-color: transparent;
+  background: var(--subj, var(--sky)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.5l3 3 6-7' fill='none' stroke='%230b0d14' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+dialog.sheet .pp-series {
+  gap: 10px;
+}
+dialog.sheet .pp-dates {
+  display: grid;
+}
+dialog.sheet .pp-date {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 200px);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+dialog.sheet .pp-date:first-child {
+  border-top: 0;
+}
+
+/* Phones: one column, the primary action full width. */
+@media (max-width: 640px) {
+  .sheet-head {
+    padding: 22px 20px 6px;
+  }
+  .sheet-body {
+    gap: 18px;
+    padding: 14px 20px 22px;
+  }
+  .sheet-foot {
+    padding-inline: 20px;
+  }
+  .ci-exam-row {
+    grid-template-columns: 1fr 1fr;
+    padding: 14px;
+  }
+  .ci-exam-row > .ci-f-title,
+  .ci-exam-row .btn {
+    grid-column: 1 / -1;
+  }
+  dialog.sheet .pp-date {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* Check-in step 2: each question its own block, a ruled label over its
+   answers; the way to answer is a segmented switch; answers are tiles,
+   the chosen one tinted in the subject's colour, never a white blob. */
+html dialog.sheet .ci-stage {
+  display: grid;
+  gap: 18px;
+}
+html dialog.sheet .ci-going {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+html dialog.sheet .ci-h {
+  margin: 0;
+  font-size: 18px;
+}
+html dialog.sheet .ci-q {
+  margin: 8px 0 0;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html dialog.sheet .ci-q:first-child {
+  margin-top: 0;
+}
+html dialog.sheet .ci-going > .faint.small {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+html dialog.sheet .ci-ways {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  justify-self: start;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+html dialog.sheet .ci-taught,
+html dialog.sheet .ci-feel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+html dialog.sheet .ci-stage .chip {
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+}
+html dialog.sheet .ci-ways .chip {
+  border-color: transparent;
+}
+html dialog.sheet .ci-stage .chip[aria-checked="true"],
+html dialog.sheet .ci-stage .chip[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--subj, var(--sky)) 70%, transparent);
+  background: color-mix(in srgb, var(--subj, var(--sky)) 18%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--subj, var(--sky)) 40%, transparent);
+}
+/* The exam row's button lines up with the inputs. */
+html dialog.sheet .ci-exam-row .btn {
+  min-height: 46px;
+}
+
+/* ---- A question (block-check.js): pips, a question card, lettered answers,
+   a why card. The same structure in every look; each look restyles the
+   card (Signal: hairline tiles; Verse: caption box and ink). ---- */
+html dialog.sheet .bc-stage {
+  gap: 16px;
+}
+.bc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.bc-pips {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bc-pips li {
+  width: 26px;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.bc-pips li.now {
+  background: var(--subj, var(--sky));
+}
+.bc-pips li.right {
+  background: var(--world, #7fd6c2);
+}
+.bc-pips li.wrong {
+  background: var(--alert, #ff8f80);
+}
+.bc-tag {
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--line-2, var(--line));
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.bc-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+}
+.bc-qcard {
+  border-left: 3px solid var(--subj, var(--sky));
+}
+html dialog.sheet .bc-q {
+  font-size: 18px;
+  line-height: 1.55;
+}
+html dialog.sheet .bc-options {
+  gap: 10px;
+  counter-reset: bc-opt;
+}
+html dialog.sheet .bc-option {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 14px;
+  line-height: 1.45;
+}
+.bc-letter {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-2, var(--line));
+  border-radius: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.bc-letter::before {
+  counter-increment: bc-opt;
+  content: counter(bc-opt, upper-alpha);
+}
+.bc-option:hover:not(:disabled) .bc-letter,
+.bc-option:focus-visible .bc-letter {
+  border-color: var(--subj, var(--sky));
+  color: var(--text);
+}
+.bc-option.is-right .bc-letter {
+  border-color: var(--world, #7fd6c2);
+  background: var(--world, #7fd6c2);
+  color: #04130e;
+}
+.bc-option.is-wrong .bc-letter {
+  border-color: var(--alert, #ff8f80);
+  background: var(--alert, #ff8f80);
+  color: #1a0503;
+}
+html dialog.sheet .bc-feedback {
+  min-height: 0;
+}
+.bc-why {
+  display: grid;
+  gap: 10px;
+  border-left: 3px solid var(--world, #7fd6c2);
+  animation: bc-why-in 0.35s var(--ease-out, ease) both;
+}
+.bc-why.is-wrong {
+  border-left-color: var(--alert, #ff8f80);
+}
+.bc-why p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.bc-why-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bc-why-head b {
+  color: var(--text);
+  font-size: 15.5px;
+}
+.bc-why-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--world, #7fd6c2);
+  color: #04130e;
+  font-size: 12px;
+  font-weight: 800;
+}
+.bc-why.is-wrong .bc-why-mark {
+  background: var(--alert, #ff8f80);
+  color: #1a0503;
+}
+.bc-why-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-3, var(--text-2));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.bc-why-answer {
+  color: var(--text) !important;
+}
+@keyframes bc-why-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-why {
+    animation: none;
+  }
+}
+
+/* Signal: hairline tiles, square letters, red for wrong, white for right. */
+html[data-look="signal"] .bc-card,
+html[data-look="signal"] dialog.sheet .bc-option {
+  border-radius: 10px;
+}
+html[data-look="signal"] .bc-qcard {
+  border-left-color: #ff3b30;
+}
+html[data-look="signal"] .bc-letter {
+  border-radius: 4px;
+  font-family: var(--f-mono);
+}
+html[data-look="signal"] .bc-pips li {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+html[data-look="signal"] .bc-pips li.now,
+html[data-look="signal"] .bc-pips li.wrong {
+  background: #ff3b30;
+}
+html[data-look="signal"] .bc-pips li.right {
+  background: #f4f4f4;
+}
+
+/* Verse: the question in a caption box, answers as inked panels. */
+html[data-look="verse"] .bc-qcard {
+  border: 2px solid var(--ink);
+  border-left: 6px solid var(--hot);
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+html[data-look="verse"] .bc-qcard .bc-q {
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-weight: 600;
+}
+html[data-look="verse"] dialog.sheet .bc-option {
+  border: 2px solid var(--line-3);
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-look="verse"] .bc-letter {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--cyan);
+  color: var(--ink);
+  font: 900 15px/1 var(--f-body);
+}
+html[data-look="verse"] .bc-why {
+  border-radius: 3px;
+  box-shadow: 4px 4px 0 var(--ink);
+}

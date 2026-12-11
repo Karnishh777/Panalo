@@ -1,0 +1,167 @@
+/* The art and the sky in each look's own style (js/look-art.js says why).
+   Glass keeps the paintings and its nebula; Signal and Verse redraw the same
+   images and lay their own sky in place of the painted wallpaper. */
+
+/* ---- Signal: an LED panel ------------------------------------------------ */
+/* The guardians and scenes in white dots; Pan alone is red. */
+html[data-look="signal"] img[src*="art/guardian-"],
+html[data-look="signal"] img[src*="art/scene-"] {
+  filter: grayscale(1) contrast(1.45) brightness(1.18);
+  -webkit-mask-image: radial-gradient(circle, #000 1.35px, transparent 1.85px);
+  mask-image: radial-gradient(circle, #000 1.35px, transparent 1.85px);
+  -webkit-mask-size: 4px 4px;
+  mask-size: 4px 4px;
+}
+html[data-look="signal"] img[src*="art/pan-"] {
+  filter: grayscale(1) contrast(1.3) brightness(1.25) sepia(1) saturate(7) hue-rotate(-32deg) drop-shadow(0 0 10px rgba(255, 59, 48, 0.55));
+  -webkit-mask-image: radial-gradient(circle, #000 1.1px, transparent 1.55px);
+  mask-image: radial-gradient(circle, #000 1.1px, transparent 1.55px);
+  -webkit-mask-size: 3px 3px;
+  mask-size: 3px 3px;
+}
+/* Small marks keep a finer pitch, or the dots eat them. */
+html[data-look="signal"] .st-face-pic img,
+html[data-look="signal"] .cast-img {
+  -webkit-mask-size: 3px 3px;
+  mask-size: 3px 3px;
+}
+
+/* Signal's sky: black, a fine dot grid that fades toward the edges, a red
+   planet drawn in dots low on the right, and one slow scan line. */
+html[data-look="signal"] .wall {
+  background: #000;
+}
+html[data-look="signal"] .wall.painted,
+html[data-look="signal"] .wall .nebula,
+html[data-look="signal"] .wall .embers {
+  background-image: none !important;
+}
+html[data-look="signal"] .wall .nebula,
+html[data-look="signal"] .wall .embers {
+  display: none;
+}
+html[data-look="signal"] .wall::before,
+html[data-look="signal"] .wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+html[data-look="signal"] .wall::before {
+  background:
+    radial-gradient(circle at 92% 96%, rgba(255, 59, 48, 0.55) 0 9%, rgba(255, 59, 48, 0.18) 15%, transparent 21%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.34) 1px, transparent 1.4px) 0 0 / 14px 14px;
+  -webkit-mask-image: radial-gradient(circle, #000 1.6px, transparent 2.1px), radial-gradient(120% 90% at 50% 40%, #000 30%, transparent 85%);
+  -webkit-mask-size: 7px 7px, 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(circle, #000 1.6px, transparent 2.1px), radial-gradient(120% 90% at 50% 40%, #000 30%, transparent 85%);
+  mask-size: 7px 7px, 100% 100%;
+  mask-composite: intersect;
+  opacity: 0.75;
+}
+html[data-look="signal"] .wall::after {
+  height: 30vh;
+  background: linear-gradient(to bottom, transparent, rgba(255, 59, 48, 0.07) 70%, rgba(255, 59, 48, 0.16) 99%, transparent);
+  animation: signal-scan 14s linear infinite;
+}
+@keyframes signal-scan {
+  from {
+    transform: translateY(-30vh);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+/* ---- Verse: comic ink ------------------------------------------------------ */
+html[data-look="verse"] img[src*="art/guardian-"],
+html[data-look="verse"] img[src*="art/scene-"],
+html[data-look="verse"] img[src*="art/pan-"] {
+  filter: url(#verse-ink) contrast(1.08);
+}
+html[data-look="verse"] img[src*="art/pan-"] {
+  filter: url(#verse-ink) drop-shadow(3px 3px 0 var(--ink)) drop-shadow(-2px 0 0 rgba(41, 240, 255, 0.7)) drop-shadow(2px 0 0 rgba(255, 46, 99, 0.7));
+}
+
+/* Verse's sky: two universes torn apart on a diagonal, magenta print on one
+   side, cyan on the other, speed lines rushing to a point, Ben-Day dots. */
+html[data-look="verse"] .wall {
+  background: var(--void);
+}
+html[data-look="verse"] .wall .nebula,
+html[data-look="verse"] .wall .embers {
+  display: none;
+}
+html[data-look="verse"] .wall.painted {
+  background-image: none !important;
+}
+html[data-look="verse"] .wall::before,
+html[data-look="verse"] .wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* The magenta universe, upper left, with its speed lines. */
+html[data-look="verse"] .wall::before {
+  background:
+    repeating-conic-gradient(from 0deg at 72% 38%, rgba(247, 244, 255, 0.07) 0 1.2deg, transparent 1.2deg 7deg),
+    radial-gradient(circle, rgba(255, 46, 99, 0.55) 1.5px, transparent 2px) 0 0 / 11px 11px,
+    linear-gradient(135deg, #2a0a1a, #12060f 60%);
+  clip-path: polygon(0 0, 100% 0, 100% 18%, 92% 24%, 84% 21%, 74% 30%, 66% 27%, 57% 37%, 49% 34%, 41% 45%, 33% 42%, 25% 53%, 17% 50%, 9% 61%, 0 58%);
+}
+/* The cyan universe, lower right, drifting slowly against the other. */
+html[data-look="verse"] .wall::after {
+  background:
+    repeating-conic-gradient(from 0deg at 30% 70%, rgba(247, 244, 255, 0.06) 0 1deg, transparent 1deg 6deg),
+    radial-gradient(circle, rgba(41, 240, 255, 0.42) 1.3px, transparent 1.8px) 0 0 / 10px 10px,
+    linear-gradient(315deg, #03181c, #06090f 65%);
+  clip-path: polygon(100% 100%, 0 100%, 0 64%, 8% 67%, 16% 56%, 24% 59%, 32% 48%, 40% 51%, 48% 40%, 56% 43%, 65% 33%, 73% 36%, 83% 27%, 91% 30%, 100% 24%);
+  animation: verse-drift 40s ease-in-out infinite alternate;
+}
+@keyframes verse-drift {
+  to {
+    transform: translate(-1.2%, 0.8%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-look="signal"] .wall::after,
+  html[data-look="verse"] .wall::after {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .wall::after,
+html[data-lite] .wall::after {
+  animation: none !important;
+}
+
+/* Signal's charts: white light, red for what's now. No teal, no amber. */
+html[data-look="signal"] .now-kpis,
+html[data-look="signal"] .now-heat,
+html[data-look="signal"] .now-share {
+  --sky: #f4f4f4;
+}
+html[data-look="signal"] .dk-spark rect.today,
+html[data-look="signal"] .hm-split span.best {
+  fill: #ff3b30;
+  border-top-color: #ff3b30;
+}
+html[data-look="signal"] .dk-chip.up {
+  background: rgba(255, 59, 48, 0.14);
+  color: #ff6b62;
+}
+html[data-look="signal"] .hm-cell.lit {
+  border-radius: 50%;
+}
+
+/* ---- The Earth on devices without a usable GPU ---------------------------- */
+/* The 2D globe (world-render.js) is drawn small. A touch more contrast and
+   colour and a thin blue atmosphere make it read crisper and rounder: the
+   same illusion the GPU globe gets in its shader, done by the compositor. */
+canvas[data-renderer="2d"] {
+  filter: contrast(1.12) saturate(1.15) drop-shadow(0 0 1.5px rgba(150, 200, 255, 0.55)) drop-shadow(0 0 16px rgba(90, 150, 255, 0.28));
+}
+html[data-lite] canvas[data-renderer="2d"] {
+  filter: contrast(1.12) saturate(1.15);
+}
