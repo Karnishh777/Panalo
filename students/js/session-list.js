@@ -16,7 +16,7 @@ const MAX_CARD_PX = 140;
 
 /** One task in a session: what it is, in a few words. */
 function taskLine(b, more) {
-  return el("li", { class: `sl-task k-${b.kind}${b.pinned ? " pinned" : ""}`, title: P.blockLabel(b) }, [
+  return el("li", { class: `sl-task k-${b.kind}${b.pinned ? " pinned" : ""}`, title: P.blockLabel(b), "data-key": [b.subject, b.topic, b.kind].join("~") }, [
     el("span", { class: "sl-task-what" }, [el("b", { text: P.blockTask(b) }), " ", el("span", { class: "faint", text: P.blockTitle(b) })]),
     el("span", { class: "sl-task-min num faint", text: `${b.minutes}m` }),
     more ? more(b) : null,
@@ -41,7 +41,7 @@ export function sessionList(day, { more = null, icons = false, nowMin = null } =
       const span = s.end - s.start;
       const height = Math.round(Math.min(MAX_CARD_PX, Math.max(MIN_CARD_PX, span * PX_PER_MINUTE)));
       const when = nowMin == null ? "" : nowMin >= s.end ? " past" : nowMin >= s.start ? " live" : "";
-      return el("li", { class: `sl-row${when}`, style: `--subj:${colourOf(s.subject)}` }, [
+      return el("li", { class: `sl-row${when}`, style: `--subj:${colourOf(s.subject)}`, "data-subject": s.subject }, [
         el("span", { class: "sl-time num faint", text: clockOf(s.start) }),
         el("div", { class: "sl-card", style: `min-height:${height}px` }, [
           el("p", { class: "sl-head" }, [

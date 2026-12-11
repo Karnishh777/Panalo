@@ -26,6 +26,7 @@ import { art, artImg, onArt, GUARDIANS, guardianOf } from "../art.js";
 import { panArt } from "../pan-art.js";
 import { sessionList, easedNote } from "../session-list.js";
 import { createEmblem, createAura } from "../motion-art.js";
+import { snapshot, play } from "../plan-motion.js";
 import { lifeText } from "../model/world-model.js";
 import { kindLine } from "../model/kind-lines.js";
 import { ring } from "../rings.js";
@@ -441,6 +442,7 @@ function subjectCard(s, now, v = subjectView(s, now)) {
     onClick: () => {
       const open = details.hidden;
       details.hidden = !open;
+      details.classList.toggle("pl-open-now", open);
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", `${v.name}: ${open ? "hide" : "show"} topics and papers`);
       if (open) openSubjects.add(s.id);
@@ -555,8 +557,50 @@ function results() {
   ]);
 }
 
+// A block's progress, to tell a block that was done from one moved away.
+function progressSig(key) {
+  const [subject, topic] = key.split("~");
+  const t = stateOf(subject, topic);
+  return t ? [t.minutes || 0, t.n || 0, t.covered || 0, t.S ?? ""].join("|") : "";
+}
+
+// The first drawing after Plan opens arrives (parts rise, rings fill); a
+// redraw because something changed doesn't arrive again: only what changed
+// moves (plan-motion.js). Redraws in the first moments, as data comes in,
+// still count as the arrival.
+const ARRIVAL_MS = 1500;
+let arrivedAt = 0;
+// A change made in a sheet (a quick check saved, a block skipped) redraws
+// Plan behind it; the motion waits for the sheet to close, so it is seen.
+let pending = null;
+// Each of today's blocks' progress as it was when drawn: by the time Plan
+// redraws, the store already holds the new progress, so "before" must be
+// remembered, not read.
+let drawnSigs = new Map();
+const sigWhenDrawn = (key) => drawnSigs.get(key) ?? progressSig(key);
 function render() {
   if (!root) return;
+  const before = pending || (body.childElementCount ? snapshot(body, sigWhenDrawn) : null);
+  draw();
+  drawnSigs = new Map([...body.querySelectorAll(".pl-day.today .sl-task[data-key]")].map((n) => [n.dataset.key, progressSig(n.dataset.key)]));
+  const now = Date.now();
+  if (!arrivedAt) arrivedAt = now;
+  body.classList.toggle("pl-calm", now - arrivedAt > ARRIVAL_MS);
+  const sheet = document.querySelector("dialog[open]");
+  if (sheet && before) {
+    if (!pending) sheet.addEventListener("close", () => {
+      const was = pending;
+      pending = null;
+      if (was && root?.isConnected) play(body, was, progressSig);
+    }, { once: true });
+    pending = before;
+    return;
+  }
+  pending = null;
+  play(body, before, progressSig);
+}
+
+function draw() {
   if (!hasPlan()) {
     body.replaceChildren(emptyState("No plan yet.", "Answer a few questions about your subjects and your week, and Panalo plans it for you."), el("p", {}, [el("a", { class: "btn btn-primary", href: "#/settings", text: "Set up my plan" })]));
     return;
@@ -657,7 +701,10 @@ function tabbed(parts) {
       b.tabIndex = on ? 0 : -1;
       if (on && focus) b.focus();
     }
-    for (const p of panels) p.hidden = p.id !== `pl-panel-${id}`;
+    for (const p of panels) {
+      p.hidden = p.id !== `pl-panel-${id}`;
+      p.classList.toggle("pl-fresh", !p.hidden);
+    }
     moveInk();
   };
   // A pill that slides to the chosen tab (the owner, 11 Dec 2026: "work
@@ -842,6 +889,7 @@ export function mount(section) {
 }
 
 export function show() {
+  arrivedAt = 0;
   loadBanks();
   onArt(render);
   render();

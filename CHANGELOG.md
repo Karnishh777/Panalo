@@ -10,6 +10,20 @@ merge commit `students-vX.Y.0`.
 The owner asked (9 December 2026) for Panalo's original look back and a
 timetable a student can actually follow.
 
+- **Ticked off, and blocks that move** (11 December, the eighth round).
+  When a block leaves today because it was done (in a quick check or a
+  Study block: its topic moved on), its row stays a moment, a ring closes
+  round a tick in the subject's colour, and the row folds away. A block
+  that leaves today otherwise (skipped, moved, a day taken off) slides out;
+  one new to today slides in with its subject's glow; and every block on
+  screen before and after glides from where it was to where it is, its
+  session card as one. A change made in a sheet waits for the sheet to
+  close, so it is seen; a block finished in Study ticks off when you come
+  back to Plan the same day. The week card's numbers count to their new
+  values with lively effects, and give a small pulse otherwise. A redraw
+  no longer replays Plan's arrival (rises, rings, dots); only what
+  changed moves. The hero's breathing and Start's shine, which move on
+  their own, now play only with lively effects (Settings, Display).
 - **The quick check scrolls, no underlines, Plan in motion** (11
   December, the seventh round). The quick check's answer card was still
   cut off: the sheet's body is a grid with a fixed height, so its rows

@@ -153,3 +153,32 @@ export function studyCandles(sessions, now = new Date(), days = 14, window = 7) 
     return { date, open, high: Math.max(open, close), low: Math.min(low, close), close, minutes, up: close >= open };
   });
 }
+
+/**
+ * A stat as the week card shows it ("9h 45m", "40m", "2") as a number:
+ * minutes, or a plain count. Anything else ("Off") isn't one.
+ * @param {string} text
+ * @returns {{ n: number, unit: "min" | "" } | null}
+ */
+export function statValue(text) {
+  const t = String(text ?? "").trim();
+  if (/^\d+$/.test(t)) return { n: Number(t), unit: "" };
+  const h = /(\d+)\s*h/.exec(t);
+  const m = /(\d+)\s*m/.exec(t);
+  return h || m ? { n: (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0), unit: "min" } : null;
+}
+
+/**
+ * A number back as the card writes it, for a count-up's frames.
+ * @param {number} n minutes, or a count
+ * @param {"min" | ""} unit
+ * @returns {string}
+ */
+export function statText(n, unit) {
+  const all = Math.round(n);
+  if (!unit) return String(all);
+  const h = Math.floor(all / 60);
+  const m = all % 60;
+  if (!h) return `${m}m`;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}

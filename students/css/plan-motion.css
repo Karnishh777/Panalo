@@ -145,7 +145,8 @@ html[data-look] body.in-app .pl-tabs.has-ink .pl-tab[aria-selected="true"] {
   transform: translate(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 8px));
   transition: transform 0.6s var(--glide);
 }
-.pl-stage .st-fig {
+/* Moving on its own is decoration: only with lively effects (motion.js). */
+html[data-effects="lively"] .pl-stage .st-fig {
   animation: pl-breathe 7s ease-in-out infinite;
 }
 @keyframes pl-breathe {
@@ -163,7 +164,7 @@ html[data-look] body.in-app .pl-tabs.has-ink .pl-tab[aria-selected="true"] {
   position: relative;
   overflow: hidden;
 }
-#plan-start::after {
+html[data-effects="lively"] #plan-start::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -214,5 +215,88 @@ body.in-app .pl-day-all:hover {
   #plan-start::after {
     animation: none;
     transition: none;
+  }
+}
+
+/* ---- A redraw isn't an arrival (plan.js render) ----
+   Plan redraws when anything changes; only the first drawing after it
+   opens rises in. After that, a tab just picked (.pl-fresh) and a subject
+   just opened (.pl-open-now) still play; the rest stays put while
+   plan-motion.js moves only what changed. */
+.pl-calm .pl-panel:not(.pl-fresh),
+.pl-calm .pl-panel:not(.pl-fresh) > *,
+.pl-calm .pl-panel:not(.pl-fresh) :is(.pl-subject, .pl-day-chip, .pl-days-others > li, .rg-arc),
+.pl-calm .pl-subject-body:not(.pl-open-now) .pl-topic,
+.pl-calm .pl-lead .rg-arc {
+  animation: none;
+}
+
+/* ---- Ticked off: a ring closes round a tick, then the row folds ---- */
+.sl-ghost {
+  pointer-events: none;
+}
+.sl-ghost .pl-more {
+  visibility: hidden;
+}
+.sl-task.sl-ghost,
+.sl-ghost .sl-task {
+  position: relative;
+}
+.sl-ticked .sl-task-what,
+.sl-ticked.sl-task .sl-task-what {
+  opacity: 0.55;
+  transition: opacity 0.4s ease 0.3s;
+}
+.sl-tick {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--subj, #3ddc84) 60%, transparent));
+}
+.sl-tick-ring {
+  fill: color-mix(in srgb, var(--subj, #3ddc84) 18%, transparent);
+  stroke: var(--subj, #3ddc84);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 70;
+  stroke-dashoffset: 70;
+  transform: rotate(-90deg);
+  transform-origin: 14px 14px;
+  animation: sl-ring 0.55s cubic-bezier(0.3, 0.9, 0.4, 1) forwards;
+}
+.sl-tick-check {
+  fill: none;
+  stroke: var(--text, #fff);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: sl-ring 0.3s ease-out 0.45s forwards;
+}
+@keyframes sl-ring {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- New to today: in with its subject's glow ---- */
+.pl-day .sl-task {
+  border-radius: 8px;
+  transition: box-shadow 1.2s ease;
+}
+.sl-task.sl-arrived {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--subj, var(--sky)) 55%, transparent), 0 0 18px color-mix(in srgb, var(--subj, var(--sky)) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-tick-ring,
+  .sl-tick-check {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
