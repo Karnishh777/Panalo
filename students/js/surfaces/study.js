@@ -17,8 +17,9 @@ import { startOfDay, startOfWeek, addDays, formatMinutes, clockTime, DAY, relTim
 import { openBlockCheck } from "../block-check.js";
 import { openProof, loadProofs, proofs } from "../proof.js";
 import { needsProof } from "../model/proof.js";
-import { loadBanks, nameOf, topicName, colourOf, questionsFor } from "../planner.js";
-import { KINDS, chapterOf } from "../model/plan.js";
+import { loadBanks, nameOf, topicName, colourOf, questionsFor, hasPlan, banksReady, currentPlan, profile } from "../planner.js";
+import { KINDS, chapterOf, blockTitle } from "../model/plan.js";
+import { matchSubject } from "../model/adapt.js";
 import { openTopical } from "../exam-questions.js";
 
 let root;
@@ -253,6 +254,7 @@ async function finishOnce() {
         p ? ` Block ${p.done} of ${p.total}.` : "",
         allDone ? " That's the plan, kept." : " Rest your eyes for a few minutes.",
       ]),
+      planCredit(was),
       proveButton(sessionFor(was), was.subject),
       reflection(),
       el("div", { class: "chips" }, [
@@ -271,6 +273,28 @@ async function finishOnce() {
       );
     }
   }
+}
+
+// A free session on a subject the plan has work for today can count toward
+// that work: one tap opens the block's own check, and the plan moves on
+// as if the block had been started from Plan (11 Dec 2026).
+function planCredit(was) {
+  if (!was.subject || !hasPlan() || !banksReady()) return null;
+  const subjects = profile().subjects.map((s) => ({ id: s.id, name: nameOf(s.id) }));
+  const id = matchSubject(was.subject, subjects);
+  if (!id) return null;
+  const block = currentPlan({ days: 1 })[0]?.blocks.find((b) => b.subject === id && !["paper", "topical"].includes(b.kind));
+  if (!block) return null;
+  const minutes = Math.round(was.plannedMs / 60000);
+  return el("button", {
+    type: "button",
+    class: "btn btn-ghost btn-sm plan-credit",
+    text: `Count it toward ${blockTitle(block)}`,
+    onClick: (e) => {
+      e.currentTarget.remove();
+      openBlockCheck(block, { minutes, sessionId: sessionFor(was)?.id });
+    },
+  });
 }
 
 // How deep was it? Saved on the block just recorded (phase 26); optional.

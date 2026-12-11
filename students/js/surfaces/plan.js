@@ -34,6 +34,7 @@ import { setSky } from "../nebula.js";
 import { cheerResult } from "../cheer.js";
 import { subjectIcon } from "../subject-icons.js";
 import { starBurstOn } from "../stars.js";
+import { reasonFor, todayDiff, blockKey } from "../model/adapt.js";
 
 let root;
 let body;
@@ -254,11 +255,51 @@ function dayNote(d) {
   return parts.join(" · ");
 }
 
+// Why a block of today's is there (model/adapt.js), from its topic's state.
+function whyOf(b) {
+  if (b.own) return "";
+  return reasonFor(b, stateOf(b.subject, b.topic), { target: P.TARGET[profile().aim] || P.TARGET.good });
+}
+
+// Today's plan as it stood this morning, kept on this device, to say what
+// the day's work changed: blocks done, moved on, or added.
+const MORNING_KEY = "panalo.plan.morning";
+function sinceMorning(d) {
+  const day = new Date(d.date).toDateString();
+  const who = store.student?.user_id || "";
+  const now = d.blocks.map((b) => ({ key: blockKey(b), label: `${P.blockTitle(b)} (${P.KINDS[b.kind]?.label || b.kind})`, subject: b.subject, topic: b.topic }));
+  let snap = null;
+  try {
+    snap = JSON.parse(localStorage.getItem(MORNING_KEY) || "null");
+  } catch {
+    snap = null;
+  }
+  if (!snap || snap.day !== day || snap.who !== who) {
+    try {
+      localStorage.setItem(MORNING_KEY, JSON.stringify({ day, who, blocks: now }));
+    } catch {
+      /* private window: nothing to compare with */
+    }
+    return null;
+  }
+  const { gone, added } = todayDiff(snap.blocks, now);
+  if (!gone.length && !added.length) return null;
+  const startOfToday = new Date(d.date).setHours(0, 0, 0, 0);
+  const done = gone.filter((x) => (stateOf(x.subject, x.topic)?.last || 0) >= startOfToday);
+  const moved = gone.filter((x) => !done.includes(x));
+  const line = (word, list) => (list.length ? el("li", {}, [el("b", { text: word }), ` ${list.map((x) => x.label).join(", ")}`]) : null);
+  return el("div", { class: "pl-since" }, [
+    el("p", { class: "pl-since-head", text: "Since this morning" }),
+    el("ul", {}, [line("Done:", done), line("Moved on:", moved), line("Added:", added)].filter(Boolean)),
+  ]);
+}
+
 function dayCard(d, i) {
   return el("li", { class: `pl-day${i === 0 ? " today" : ""}${d.light ? " light" : ""}${d.off ? " off" : ""}${d.crash ? " crash" : ""}`, "data-weekday": String(d.weekday) }, [
     el("div", { class: "pl-day-head" }, [el("b", { text: dayLabel(d.date, i) }), el("span", { class: "faint", text: dayNote(d) })]),
     easedNote(d),
-    d.blocks.length ? sessionList(d, { more: (b) => moreButton(b, d.date, i === 0) }) : i === 0 ? el("p", { class: "faint small", text: d.off ? "Today's off." : "Nothing more today." }) : null,
+    i === 0 ? sinceMorning(d) : null,
+    d.blocks.length ? sessionList(d, { more: (b) => moreButton(b, d.date, i === 0), why: i === 0 ? whyOf : null }) : i === 0 ? el("p", { class: "faint small", text: d.off ? "Today's off." : "Nothing more today." }) : null,
     d.life?.length ? el("p", { class: "pl-life faint small", text: `Also ${i === 0 ? "today" : "this day"}: ${lifeText(d.life, formatMinutes)}` }) : null,
   ]);
 }

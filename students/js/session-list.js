@@ -15,9 +15,10 @@ const MIN_CARD_PX = 64;
 const MAX_CARD_PX = 140;
 
 /** One task in a session: what it is, in a few words. */
-function taskLine(b, more) {
+function taskLine(b, more, why) {
+  const reason = why ? why(b) : "";
   return el("li", { class: `sl-task k-${b.kind}${b.pinned ? " pinned" : ""}`, title: P.blockLabel(b), "data-key": [b.subject, b.topic, b.kind].join("~") }, [
-    el("span", { class: "sl-task-what" }, [el("b", { text: P.blockTask(b) }), " ", el("span", { class: "faint", text: P.blockTitle(b) })]),
+    el("span", { class: "sl-task-what" }, [el("b", { text: P.blockTask(b) }), " ", el("span", { class: "faint", text: P.blockTitle(b) }), reason ? el("small", { class: "sl-why", text: reason }) : null]),
     el("span", { class: "sl-task-min num faint", text: `${b.minutes}m` }),
     more ? more(b) : null,
   ]);
@@ -26,13 +27,13 @@ function taskLine(b, more) {
 /**
  * The sessions of one plan day.
  * @param {object} day a buildPlan() day
- * @param {{ more?: (block: object) => HTMLElement, icons?: boolean, nowMin?: number|null }} [o]
+ * @param {{ more?: (block: object) => HTMLElement, why?: (block: object) => string, icons?: boolean, nowMin?: number|null }} [o]
  *   more: a per-task control (Plan's ⋯); icons: the subject's mark on each
  *   card (Now's timeline); nowMin: minutes since midnight, to mark the
  *   sessions already past and the one running.
  * @returns {HTMLElement}
  */
-export function sessionList(day, { more = null, icons = false, nowMin = null } = {}) {
+export function sessionList(day, { more = null, why = null, icons = false, nowMin = null } = {}) {
   const sessions = day.sessions?.length ? day.sessions : [];
   return el(
     "ol",
@@ -49,7 +50,7 @@ export function sessionList(day, { more = null, icons = false, nowMin = null } =
             el("b", { text: s.subjectName }),
             el("span", { class: "num faint", text: `${clockOf(s.start)}–${clockOf(s.end)} · ${formatMinutes(s.minutes)}` }),
           ]),
-          el("ul", { class: "sl-tasks" }, s.blocks.map((b) => taskLine(b, more))),
+          el("ul", { class: "sl-tasks" }, s.blocks.map((b) => taskLine(b, more, why))),
         ]),
       ]);
     })
