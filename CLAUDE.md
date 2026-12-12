@@ -3,16 +3,20 @@
 ## Remind the owner, at the start of every session
 
 Pan (the AI: "Tell Pan what to change", "Other subject", and "Mark a photo
-of my answer") is switched off until the owner adds the Anthropic API key.
-In your first reply of each session, remind them in one line:
+of my answer") can't answer yet. The key is in Cloudflare (since 12 Dec
+2026, `/api/pan` and `/api/mark` pass the key check and stop at
+`sign-in-required`), but the Anthropic account has no credit, so every
+call fails and the app carries on without Pan. In your first reply of each
+session, remind them in one line:
 
-> Reminder: Pan and photo marking stay off until you add the secret
-> `ANTHROPIC_API_KEY` in Cloudflare (Pages → panalo → Settings → Variables
-> and secrets, type Secret, then redeploy). Make the key at
-> console.anthropic.com (pay as you go).
+> Reminder: Pan and photo marking stay off until you add credit to the
+> Anthropic account (console.anthropic.com → Billing, pay as you go; a
+> monthly spend limit there caps the cost). The key is already in
+> Cloudflare.
 
-Never ask for the key in chat. Remove this section once `/api/mark` on the
-live site no longer answers `{"error":"pan-not-configured"}`.
+Never ask for the key in chat. Remove this section once the owner says
+credit is added and Pan has answered on the live site (a photo of an
+answer comes back marked, not "Pan couldn't mark that photo").
 
 ## Order of work (set by the owner)
 
